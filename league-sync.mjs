@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=46';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=47';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=46';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=46';
+import { syncChampionship } from './championship.mjs?v=47';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=47';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -77,7 +77,7 @@ export function validLeagueEvent(event){
       validSeasonNumber(p.seasonNumber) && Number.isSafeInteger(p.number) && p.number>0 && event.key==='round:'+p.id+':'+p.number &&
       (!p.colorRiskHolder || p.seats.includes(p.colorRiskHolder)) && validApprovedRound(p.round,p.seats);
   }
-  if(event.kind!=='game' || !validRecordId(p.id) || p.id.startsWith('league-opening-') || event.key!=='game:'+p.id ||
+  if(event.kind!=='game' || !validRecordId(p.id) || (p.id.startsWith('league-opening-') && !/^league-opening-[1-5]$/.test(p.id)) || event.key!=='game:'+p.id ||
     !validSeatList(p.seats) || (p.seatOrder!=null && !validSeatOrder(p.seats,p.seatOrder)) ||
     !validSeatList(p.finalOrder) || !p.finalOrder.every(id=>p.seats.includes(id)) ||
     p.stage!=='done' || !validDate(p.finishedAt) || event.at!==p.finishedAt || !validSeasonNumber(p.seasonNumber??1) ||

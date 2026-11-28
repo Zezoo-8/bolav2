@@ -735,16 +735,23 @@ const openingResults = [
 
 export function completedLeagueGames(stateOrGames, records=openingResults) {
   const savedGames=Array.isArray(stateOrGames)?stateOrGames:savedLeagueScores(stateOrGames).games;
-  const savedIds = new Set(savedGames.map(game => game.id));
-  const opening = records.map(({number, date, order}) => ({
-    id: 'league-opening-' + number,
-    openingNumber: number,
-    placementsOnly: true,
-    finishedAt: date,
-    finalOrder: [...order],
-    leagueRules: {awards: [...placementPoints], streakBonus: defaultStreakBonus}
-  }));
-  return [...opening.filter(game => !savedIds.has(game.id)), ...savedGames];
+  const byId = new Map(savedGames.map(game => [game.id, game]));
+  const openingIds = new Set();
+  const opening = records.map(({number, date, order}) => {
+    const id = 'league-opening-' + number;
+    openingIds.add(id);
+    const saved = byId.get(id);
+    if (saved) return {...saved, openingNumber: number, placementsOnly: false};
+    return {
+      id,
+      openingNumber: number,
+      placementsOnly: true,
+      finishedAt: date,
+      finalOrder: [...order],
+      leagueRules: {awards: [...placementPoints], streakBonus: defaultStreakBonus}
+    };
+  });
+  return [...opening, ...savedGames.filter(game => !openingIds.has(game.id))];
 }
 
 export function leagueRows(state, games=state.games) {
