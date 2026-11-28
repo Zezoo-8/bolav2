@@ -1,0 +1,771 @@
+export const players = [
+  { id: 'boda', name: 'عبدالوهاب عمرو', alias: 'BODA', mark: 'و', ink: '#ecce8d', bg: '#382e1d' },
+  { id: 'dola', name: 'احمد عادل', alias: 'DOLA', mark: 'أ', ink: '#c3b6dd', bg: '#322c3e' },
+  { id: 'afify', name: 'على عفيفى', alias: 'AFIFY', mark: 'ف', ink: '#bfcba9', bg: '#313825' },
+  { id: 'zezo', name: 'عمر عبدالعزيز', alias: 'ZEZO', mark: 'ع', ink: '#abc8dd', bg: '#263540' },
+  { id: 'touka', name: 'محمد البيه', route: 'mohamed-el-beah', alias: '', mark: 'م', ink: '#a9c8b2', bg: '#23362b' },
+  { id: 'awas', name: 'محمد القواس', alias: 'AWAS', mark: 'ق', ink: '#e0b2a5', bg: '#402d28' }
+];
+export const suits = [
+  { id: 'sans', name: 'صنز', mark: '☀️' }, { id: 'spades', name: 'سبيد', mark: '♠' },
+  { id: 'hearts', name: 'هارت', mark: '♥' }, { id: 'diamonds', name: 'كارو', mark: '♦' },
+  { id: 'clubs', name: 'تريفل', mark: '♣' }
+];
+export const roles = { main:'Main Call', with:'With Call', dash:'Dash Call', super:'Super Call', normal:'Normal Call', risk:'Call Risk' };
+export const effectiveCallRole = (role,riskLevel) => role==='normal' && riskLevel>0?'risk':role;
+export const placementNames = ['King', 'Sub King', 'Up Coze', 'Coze'];
+export const placementPoints = Object.freeze([3,1,0,-1]);
+export const kingStreakTarget = 3;
+export const idMap = Object.fromEntries(players.map(p => [p.id, p]));
+export const guest = {id:'guest',name:'ضيف',alias:'',mark:'ض',ink:'#c2c6c0',bg:'#29312e'};
+export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.startsWith('guest:'));
+export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
+export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
+export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
+export const getSuit = id => suits.find(item => item.id === id);
+export const uniqueId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+export function integer(value) {
+  const s = String(value ?? '').trim().replace(/[٠-٩۰-۹]/g, c => String((c.charCodeAt(0) & 15)));
+  if (!/^[0-9]+$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isSafeInteger(n) ? n : null;
+}
+export function signedInteger(value) {
+  const s = String(value ?? '').trim().replace('−','-');
+  const n = integer(s.startsWith('-') ? s.slice(1) : s);
+  return n === null ? null : (s.startsWith('-') ? -n : n);
+}
+export function magnitude(value) {
+  const s=String(value??'').trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)).replace(/[٫,]/g,'.');
+  if(!/^(?:[0-9]+(?:\.[0-9]{1,3})?|\.[0-9]{1,3})$/.test(s))return null;
+  const n=Number(s);
+  return Number.isSafeInteger(Math.round(n*1000))?n:null;
+}
+export const fmt = value => new Intl.NumberFormat('ar-EG', {useGrouping:false}).format(value).replace(/\u061c/g, '');
+export const signed = value => value > 0 ? '+' + fmt(value) : fmt(value);
+const defaultStreakBonus = 1;
+export const blankSettings = () => ({
+  name: 'دوري متكسش', target: 20, awards: [...placementPoints], streakBonus: defaultStreakBonus, absence: 1, extraRounds:true,
+  names: Object.fromEntries(players.map(p=>[p.id,p.name])),
+  opening: Object.fromEntries(players.map(p=>[p.id,0]))
+});
+export const fresh = () => ({ format: 1, revision: 0, settings: blankSettings(), seasons:[{number:1}], games: [], paused: [], adjustments: [], active: null });
+export function shuffled(ids, random = Math.random) {
+  const seats = ids.slice();
+  for (let end = seats.length - 1; end > 0; --end) {
+    const other = Math.floor(random() * (end + 1));
+    [seats[end],seats[other]] = [seats[other],seats[end]];
+  }
+  return seats;
+}
+export function standardRounds() {
+  return [...Array.from({length:13},()=>({kind:'normal'})), {kind:'double'}, ...suits.map(s=>({kind:'color',suit:s.id}))];
+}
+export function newGame(seats,settings) {
+  const guestSeats=seats.filter(isGuestSeat);
+  if(seats.length!==4 || new Set(seats).size!==4 || guestSeats.length>1 ||
+      seats.some(id=>!Object.hasOwn(idMap,id)&&!isGuestSeat(id))) throw Error('اختار أربعة لاعبين مختلفين.');
+  const g={ id:uniqueId(), seats:[...seats], startedAt:new Date().toISOString(), stage:'calls', plan:standardRounds(),
+    rounds:[], draft:null, scoring:'outcomes', extraRounds:settings.extraRounds!==false,
+    leagueRules:{awards:[...placementPoints],streakBonus:settings.streakBonus}, finalOrder:null };
+  g.draft = callDraft(g,g.startedAt);
+  return g;
+}
+export function callDraft(g,startedAt=g.rounds.at(-1)?.finishedAt??(g.rounds.length?null:g.startedAt)) {
+  const auto=g.scoring==='outcomes';
+  return { ...(startedAt?{startedAt}:{}), ...(auto?{scoring:'outcomes'}:{}), change:false, changeBy:'', changeSuit:'',
+    calls:Object.fromEntries(g.seats.map(id=>[id,{role:auto?'normal':'',bid:'',suit:''}])), results:{} };
+}
+export const currentSpec = g => g.plan[g.rounds.length];
+export function validSeatOrder(seats,order) {
+  return Array.isArray(order) && order.length===4 && new Set(order).size===4 && order.every(id=>seats.includes(id));
+}
+export function setSeatOrder(g,order) {
+  if(!g || !['calls','results'].includes(g.stage))throw Error('تعديل الكراسي متاح أثناء لعب البولة.');
+  if(!validSeatOrder(g.seats,order))throw Error('اختار نفس الأربع لعيبة، كل واحد على كرسي مختلف.');
+  if(order.every((id,i)=>id===g.seats[i]))delete g.seatOrder;
+  else g.seatOrder=[...order];
+  if(g.stage==='calls')delete g.draft.seatOrder;
+}
+// The four original seats also give older score sheets their recorded order.
+export function roundSeats(g,index=g.rounds.length) {
+  if(g.rounds[index])return g.rounds[index].seatOrder??g.seats;
+  if(index===g.rounds.length && (g.stage==='results' || g.draft?.seatOrder))return g.draft?.seatOrder??g.seats;
+  return g.seatOrder??g.seats;
+}
+const isAuctionRound = spec => ['normal','double','extra','saeedaDouble'].includes(spec?.kind);
+export const canPickSuit = (spec,role) => isAuctionRound(spec) && ['main','super'].includes(role);
+export const canChange = spec => spec?.kind==='color' && !spec.saeedaReplay;
+export const minChangeBid=8;
+
+export function auctionOrder(g,index=g.rounds.length) {
+  if(!isAuctionRound(g.rounds[index]?.spec ?? g.plan[index]))return [];
+  const auctionsPlayed=g.rounds.slice(0,index).filter(round=>isAuctionRound(round.spec)).length;
+  const seats=roundSeats(g,index),first=auctionsPlayed%seats.length;
+  return seats.slice(first).concat(seats.slice(0,first));
+}
+export function changeDetails(round) {
+  // Previously saved Changes attached the new suit to the main caller.
+  const player=round.changeBy??round.main??'';
+  return {player, suit:round.changeSuit??round.calls[player]?.suit??''};
+}
+export function recordedCallTypes(round,id){
+  const call=round.calls?.[id],role=effectiveCallRole(call?.role,call?.riskLevel);
+  const types=Object.hasOwn(roles,role)?[role]:[];
+  if(call?.riskLevel>0 && role!=='risk')types.push('risk');
+  if(round.change && changeDetails(round).player===id)types.push('change');
+  return types;
+}
+export function playedColor(spec,round) {
+  if(spec.kind!=='color')return '';
+  const changed=round.change && getSuit(changeDetails(round).suit);
+  return changed ? changed.id : spec.suit;
+}
+
+export function chooseColorRiskHolder(g,id) {
+  if(!['calls','results'].includes(g.stage) || currentSpec(g)?.kind!=='color' || !g.seats.includes(id))
+    throw Error('اختار صاحب الـ٢ تريفل من الأربعة اللي قاعدين.');
+  if(g.colorRiskHolder && (g.stage!=='calls' || g.rounds.some(r=>r.spec?.kind==='color')))
+    throw Error('صاحب الـ٢ تريفل اتثبت في بداية الألوان.');
+  g.colorRiskHolder=id;
+  if(g.stage==='results' && g.scoring==='outcomes')g.draft.calls=scoredCalls(g,true);
+}
+
+export function colorCallOrder(g,spec,seats=roundSeats(g)) {
+  if(spec?.kind!=='color' || !seats.includes(g.colorRiskHolder))return [];
+  const step=suits.findIndex(s=>s.id===(spec.rotationSuit||spec.suit));
+  if(step<0)return [];
+  // Deferred suits and replays from older tables keep their original risk holder.
+  const sourceSeats=spec.deferred || spec.saeedaReplay ? (g.rounds[spec.deferredFrom]?.seatOrder??g.seats) : seats;
+  const riskPlayer=spec.riskSeat??sourceSeats[(sourceSeats.indexOf(g.colorRiskHolder)+step)%sourceSeats.length];
+  const risk=seats.indexOf(riskPlayer);
+  return seats.slice(risk+1).concat(seats.slice(0,risk+1));
+}
+export function declaredColorOrder(g,spec,round,seats=roundSeats(g)){
+  const order=colorCallOrder(g,spec,seats);
+  if(!order.length || !round?.change)return order;
+  const first=changeDetails(round).player;
+  const start=seats.indexOf(first);
+  return start<0?order:seats.slice(start).concat(seats.slice(0,start));
+}
+export const totals = g => Object.fromEntries(g.seats.map(id=>[id,g.rounds.reduce((sum,r)=>sum+Math.round(r.results[id].delta*1000),0)/1000]));
+export function scoreTimeline(game){
+  const balance=Object.fromEntries(game.seats.map(id=>[id,0]));
+  const length=Math.max(game.plan?.length??0,game.rounds.length);
+  return Array.from({length},(_,index)=>{
+    const round=game.rounds[index];
+    const spec=round?.spec??game.plan?.[index]??{kind:'normal'};
+    if(!round){
+      const current=index===game.rounds.length && ['calls','results'].includes(game.stage);
+      return {spec,status:current?'current':'upcoming',scores:null};
+    }
+    const scores=Object.fromEntries(game.seats.map(id=>{
+      const result=round.results[id];
+      balance[id]+=Math.round(result.delta*1000);
+      return [id,{outcome:result.outcome,delta:result.delta,total:balance[id]/1000}];
+    }));
+    return {spec,status:'recorded',scores};
+  });
+}
+export function applyDashBid(call) {
+  if(call.role==='dash')call.bid='0';
+}
+export function setRoundAvoid(g,id,selected){
+  if(g.stage!=='calls' || !g.seats.includes(id))return;
+  const marked=g.seats.filter(seat=>seat===id?selected:g.draft.avoidSeats?.includes(seat));
+  if(marked.length)g.draft.avoidSeats=marked;
+  else delete g.draft.avoidSeats;
+}
+export function validAvoidSeats(seats,marked){
+  return marked===undefined || (Array.isArray(marked) && marked.length<=seats.length &&
+    new Set(marked).size===marked.length && marked.every(id=>seats.includes(id)));
+}
+export function changeCaller(g) {
+  if(!g.draft?.change || !canChange(currentSpec(g)))return '';
+  const {player}=changeDetails(g.draft);
+  return g.seats.includes(player)?player:'';
+}
+export function canCallDash(g,id) {
+  if(currentSpec(g).kind!=='color')return true;
+  const caller=changeCaller(g);
+  return caller!=='' && caller!==id;
+}
+export function syncDashCalls(g) {
+  for(const [id,call] of Object.entries(g.draft.calls)){
+    if(call.role!=='dash')continue;
+    if(canCallDash(g,id))applyDashBid(call);
+    else Object.assign(call,{role:g.scoring==='outcomes'?'normal':'',bid:'',suit:''});
+  }
+}
+export function setChangeCaller(g,id) {
+  if(g.stage!=='calls' || !canChange(currentSpec(g)) || (id!=='' && !g.seats.includes(id)))return;
+  const d=g.draft;
+  const prior=changeCaller(g);
+  if(id!==prior || !id)d.changeSuit='';
+  d.change=!!id;
+  d.changeBy=id;
+  if(g.scoring==='outcomes'){
+    if(prior && id!==prior)d.calls[prior].role='normal';
+    if(id){
+      for(const seat of g.seats)if(isLeadCall(d.calls[seat].role))d.calls[seat].role='normal';
+      if(d.calls[id].role==='dash')d.calls[id].bid='';
+      d.calls[id].role='super';
+    }
+  }
+  syncDashCalls(g);
+}
+const isLeadCall=role=>role==='main' || role==='super';
+export function availableRoles(g,id){
+  const changer=changeCaller(g);
+  if(changer===id)return ['super'];
+  const taken=g.seats.some(seat=>seat!==id && isLeadCall(g.draft.calls[seat].role));
+  return Object.keys(roles).filter(role=>role!=='risk' && (!isLeadCall(role) || !taken) && (role!=='dash' || canCallDash(g,id)));
+}
+export function setRole(g,id,role) {
+  if(g.stage!=='calls')return;
+  const call=g.draft.calls[id];
+  if(!call || !Object.hasOwn(roles,role) || (role==='dash' && !canCallDash(g,id))) return;
+  if(g.scoring==='outcomes' && !availableRoles(g,id).includes(role))return;
+  if(call.role==='dash'&&role!=='dash')call.bid='';
+  call.role=role;
+  applyDashBid(call);
+  if(!canPickSuit(currentSpec(g),role)) call.suit='';
+}
+export function bidLimits(g,id) {
+  const role=g.draft.calls[id].role;
+  const fixed=currentSpec(g).kind==='color' && !g.draft.change;
+  if(role==='dash')return [0,0];
+  if(role==='super' || changeCaller(g)===id)return [minChangeBid,13];
+  if(!fixed && role==='main')return [4,7];
+  if(!fixed && role==='normal')return [0,7];
+  return [0,13];
+}
+export function stepBid(g,id,direction) {
+  if(g.stage!=='calls' || !g.seats.includes(id) || ![-1,1].includes(direction))return;
+  if(!g.draft.calls[id].role && g.scoring==='outcomes')g.draft.calls[id].role='normal';
+  const call=g.draft.calls[id], [min,max]=bidLimits(g,id);
+  if(call.role==='dash')return;
+  const n=integer(call.bid);
+  const next=n===null?(direction>0?Math.max(1,min):min):n+direction;
+  call.bid=String(Math.max(min,Math.min(max,next)));
+}
+export function validateCalls(g) {
+  const d=g.draft, spec=currentSpec(g);
+  if(spec.kind==='color' && !g.seats.includes(g.colorRiskHolder))return 'اختار مين كان معاه الـ٢ تريفل في بداية الألوان.';
+  const caller=changeCaller(g);
+  if(canChange(spec) && d.change){
+    if(!caller)return 'حدّد مين طلب Change.';
+    const bid=integer(d.calls[caller].bid);
+    if(bid===null || bid<minChangeBid || bid>13)return 'حدّد لصاحب الـChange من ٨ لـ١٣ لمّة.';
+    const suit=changeDetails(d).suit;
+    if(!getSuit(suit) || suit===spec.suit)return 'اختار لون مختلف جنب اللاعب اللي طلب Change.';
+  }
+  for(const id of g.seats){
+    const c=d.calls[id], n=integer(c.bid);
+    if(!Object.hasOwn(roles,c.role)) return 'اختار نوع الكول لكل لاعب.';
+    if(c.role==='dash' && !canCallDash(g,id))return 'في اللون الإجباري، Dash Call متاح لباقي اللعيبة بعد ما حد يطلب Change.';
+    if(n===null || n>13) return 'حدّد عدد اللمّات لكل لاعب من ٠ لـ١٣.';
+    if(canPickSuit(spec,c.role) && !getSuit(c.suit)) return 'اختار اللون جنب اللاعب اللي طلب '+roles[c.role]+'.';
+  }
+  if(g.scoring==='outcomes'){
+    const total=g.seats.reduce((sum,id)=>sum+integer(d.calls[id].bid),0);
+    if(total===13)return 'مجموع الطلبات ١٣. عدّل طلب عشان الراوند يبقى أندر أو أوفر.';
+    const fixed=spec.kind==='color' && !d.change;
+    const leaders=g.seats.filter(id=>isLeadCall(d.calls[id].role));
+    if(!fixed && leaders.length!==1)return 'حدّد صاحب الـMain Call أو الـSuper Call على الترابيزة.';
+    const superId=g.seats.find(id=>d.calls[id].role==='super');
+    if(superId && g.seats.some(id=>integer(d.calls[id].bid)>integer(d.calls[superId].bid)))
+      return 'طلب الـSuper Call لازم يكون أعلى طلب على الترابيزة.';
+    for(const id of g.seats){
+      const {role,bid}=d.calls[id],n=integer(bid);
+      if(role==='super' && n<8)return 'طلب الـSuper Call من ٨ لـ١٣ لمّة.';
+      if(!fixed && role==='main' && (n<4 || n>7))return 'طلب الـMain Call من ٤ لـ٧ لمّات.';
+      if(!fixed && n>=8 && !['super','with'].includes(role))return 'الطلب من ٨ لمّات محتاج Super Call أو With Call.';
+    }
+    if(d.change && d.calls[caller]?.role!=='super')return 'صاحب الـChange لازم يكون Super Call.';
+  }
+  return '';
+}
+export function bidRisk(g){
+  const {calls}=g.draft,spec=currentSpec(g);
+  const seats=roundSeats(g);
+  let order;
+  if(spec.kind==='color')order=declaredColorOrder(g,spec,g.draft,seats);
+  else{
+    const start=seats.findIndex(id=>isLeadCall(calls[id].role));
+    order=start<0?[]:seats.slice(start).concat(seats.slice(0,start));
+  }
+  const player=order.findLast(id=>calls[id].role!=='dash');
+  const bids=g.seats.map(id=>integer(calls[id].bid));
+  const total=bids.every(n=>n!==null && n<=13)?bids.reduce((sum,n)=>sum+n,0):null;
+  const level=player && total!==null && total%2===1 && total!==13?Math.abs(total-13)/2:0;
+  return {player,total,level};
+}
+
+function scoredCalls(g,keepDeclaredRoles=false){
+  const d=g.draft,spec=currentSpec(g);
+  const calls=Object.fromEntries(g.seats.map(id=>{
+    const {role,bid,suit}=d.calls[id];
+    return [id,{role:role==='risk'?'normal':role,bid:integer(bid),suit:canPickSuit(spec,role)?suit:''}];
+  }));
+  if(spec.kind==='color' && !d.change && !keepDeclaredRoles){
+    const order=colorCallOrder(g,spec);
+    const high=Math.max(...order.map(id=>calls[id].bid));
+    const superId=order.find(id=>calls[id].role==='super');
+    const leader=superId || order.find(id=>calls[id].bid===high);
+    const isSuper=!!superId || high>=8;
+    for(const id of order){
+      const c=calls[id];
+      if(id===leader)c.role=isSuper?'super':'main';
+      else if(c.role==='with' || c.bid===calls[leader].bid)c.role='with';
+      else if(c.role!=='dash')c.role='normal';
+    }
+  }
+  const {player,level}=bidRisk(g);
+  if(level){
+    calls[player].riskLevel=level;
+    calls[player].role=effectiveCallRole(calls[player].role,level);
+  }
+  return calls;
+}
+export function previewCalls(g){
+  const preview=validateCalls(g)?g.draft:{...g.draft,calls:scoredCalls(g)};
+  return preview.priorTargets?{...preview,results:{},doubleChoice:undefined,replayChoice:undefined}:preview;
+}
+function outcomeTargets(g){
+  const d=g.draft,leader=g.seats.find(id=>isLeadCall(d.calls[id].role));
+  return {suit:playedColor(currentSpec(g),d)||d.calls[leader]?.suit||'',bids:g.seats.map(id=>integer(d.calls[id].bid))};
+}
+export function reopenCalls(g){
+  if(g.stage!=='results' || !g.draft)throw Error('الرجوع للكولات متاح قبل اعتماد نتيجة الراوند.');
+  const d=g.draft;
+  d.priorTargets=outcomeTargets(g);
+  d.seatOrder=[...roundSeats(g)];
+  for(const id of g.seats){
+    const call=d.calls[id];
+    call.role=d.declaredRoles?.[id]??call.role;
+    if(call.role==='risk')call.role='normal'; // Recalculate Risk from the revised bids.
+    call.bid=String(call.bid);
+    delete call.riskLevel;
+  }
+  delete d.declaredRoles;
+  g.stage='calls';
+}
+export function lockCalls(g) {
+  if(g.stage!=='calls') throw Error('الكولات اتقفلت بالفعل.');
+  const d=g.draft,spec=currentSpec(g),seats=roundSeats(g);
+  for(const call of Object.values(d.calls)){
+    if(!call.role && g.scoring==='outcomes')call.role='normal';
+    applyDashBid(call);
+  }
+  const error=validateCalls(g);if(error) throw Error(error);
+  if(g.scoring==='outcomes'){
+    // A forced suit can promote an undeclared bidder to Main or With on each lock.
+    if(spec.kind==='color' && !d.change)d.declaredRoles=Object.fromEntries(g.seats.map(id=>[id,d.calls[id].role]));
+    d.calls=scoredCalls(g);
+  }
+  if(seats.some((id,i)=>id!==g.seats[i]))d.seatOrder=[...seats];
+  else delete d.seatOrder;
+  g.stage='results';
+  if(d.priorTargets){
+    const targets=outcomeTargets(g),newSuit=targets.suit!==d.priorTargets.suit;
+    g.seats.forEach((id,i)=>{
+      if(newSuit || targets.bids[i]!==d.priorTargets.bids[i])delete d.results[id];
+    });
+    if(newSuit || !canDistributeDouble(g.seats,d,spec))delete d.doubleChoice;
+    if(!replayChoices(g).includes(d.replayChoice))delete d.replayChoice;
+    delete d.priorTargets;
+  }
+}
+
+// Finished rounds keep their recorded deltas. Only the uncommitted form moves to outcome scoring.
+export function useOutcomeScoring(g){
+  if(!g || g.scoring==='outcomes' || !['calls','results','placement'].includes(g.stage))return;
+  g.scoring='outcomes';
+  const d=g.draft;
+  if(!d)return;
+  d.scoring='outcomes';
+  for(const id of g.seats)if(d.calls[id].role==='risk')d.calls[id].role='normal';
+  const changer=changeCaller(g);
+  if(changer)d.calls[changer].role='super';
+  if(g.stage==='results'){
+    // Previously locked calls can predate the current auction limits. Keep any declaration with a defined score.
+    const fixed=currentSpec(g).kind==='color' && !d.change;
+    const calls=g.seats.map(id=>d.calls[id]);
+    const bids=calls.map(c=>integer(c.bid));
+    const total=bids.reduce((sum,n)=>sum+n,0);
+    const usable=calls.every((c,i)=>Object.hasOwn(roles,c.role) && bids[i]!==null && bids[i]<=13 &&
+      (c.role!=='super' || bids[i]>=8) && (c.role!=='dash' || bids[i]===0));
+    if(!usable || total===13 || (!fixed && calls.filter(c=>isLeadCall(c.role)).length!==1)){
+      g.stage='calls';d.review=total===13?'مجموع الطلبات القديمة ١٣. راجع الكولات قبل حساب النقط.':'راجع الكولات المحفوظة قبل حساب النقط.';
+    }else d.calls=scoredCalls(g,true);
+  }
+}
+export function validResult(value) {
+  return value && ['win','loss'].includes(value.outcome) && magnitude(value.amount)!==null;
+}
+export function findOnlyOutcome(seats,results) {
+  if(seats.length!==4)return null;
+  const winners=seats.filter(id=>results[id]?.outcome==='win');
+  const losers=seats.filter(id=>results[id]?.outcome==='loss');
+  if(winners.length===1&&losers.length===3)return {playerId:winners[0],type:'onlyWin'};
+  if(losers.length===1&&winners.length===3)return {playerId:losers[0],type:'onlyLose'};
+  return null;
+}
+const specialCallRoles=new Set(['dash','main','risk','with','super']);
+
+export function isSaeeda(seats,round){
+  return seats.length===4 && seats.every(id=>round?.results?.[id]?.outcome==='loss');
+}
+
+function fourSpecialCalls(seats,round){
+  return seats.length===4 && seats.every(id=>specialCallRoles.has(round?.calls?.[id]?.role) || round?.calls?.[id]?.riskLevel>0);
+}
+export function canDistributeDouble(seats,round,spec=round?.spec){
+  return spec?.kind==='double' && round?.scoring==='outcomes' && fourSpecialCalls(seats,round) && !isSaeeda(seats,round);
+}
+export function carriesSplitDouble(seats,round){
+  return round?.doubleChoice==='split' && canDistributeDouble(seats,round);
+}
+export function needsDoubleChoice(g){
+  return canDistributeDouble(g.seats,g.draft,currentSpec(g)) && !['together','split'].includes(g.draft.doubleChoice);
+}
+function isFourCallSaeeda(seats,round){
+  if(!isSaeeda(seats,round) || !fourSpecialCalls(seats,round))return false;
+  if(round.scoring==='outcomes')return !allBidThree(seats,round.spec,round);
+  return new Set(seats.map(id=>round.calls[id].role)).size===4;
+}
+function doubleRoundNumber(seats,previousRound,twoRoundsBack){
+  if(isFourCallSaeeda(seats,previousRound))return 1;
+  if(isFourCallSaeeda(seats,twoRoundsBack))return 2;
+  return 0;
+}
+export const pendingSaeedaDouble = g => doubleRoundNumber(g.seats,g.rounds.at(-1),g.rounds.at(-2))>0;
+function allBidThree(seats,spec,round){
+  return spec?.kind==='color' && !round?.change && seats.length===4 && seats.every(id=>integer(round?.calls?.[id]?.bid)===3);
+}
+export function colorReplayFactor(spec,seats,previousRound){
+  if(!spec?.saeedaReplay)return 1;
+  if(spec.replayFactor)return spec.replayFactor;
+  return isSaeeda(seats,previousRound) && allBidThree(seats,previousRound?.spec,previousRound)?4:2;
+}
+export function roundWarnings(seats,round,previousRound,twoRoundsBack,spec=round?.spec){
+  const allThree=allBidThree(seats,spec,round);
+  const fourCalls=fourSpecialCalls(seats,round);
+  const afterSaeeda=isSaeeda(seats,previousRound);
+  const doubleNumber=doubleRoundNumber(seats,previousRound,twoRoundsBack);
+  const doubled=allThree || fourCalls || afterSaeeda || doubleNumber>0 || spec?.kind==='double' || spec?.kind==='saeedaDouble';
+  let factor=Math.max(doubled?2:1,colorReplayFactor(spec,seats,previousRound));
+  if(round?.scoring==='outcomes'){
+    const carry=spec?.saeedaReplay ? colorReplayFactor(spec,seats,previousRound) :
+      (afterSaeeda || doubleNumber || spec?.carriedDouble || spec?.kind==='saeedaDouble' ? 2 : 1);
+    const splitHere=round.doubleChoice==='split' && canDistributeDouble(seats,round,spec);
+    const specialFactor=(fourCalls||allThree) && !splitHere?2:1;
+    factor=carry*(spec?.kind==='double'?2:1)*specialFactor*(carriesSplitDouble(seats,previousRound)?2:1);
+  }
+  return {
+    saeeda:isSaeeda(seats,round),
+    afterSaeeda,fourCalls,allThree,doubleNumber,
+    fourCallSaeeda:isFourCallSaeeda(seats,{...round,spec}),factor
+  };
+}
+
+export function replayChoices(g){
+  if(!isSaeeda(g.seats,g.draft) || !allBidThree(g.seats,currentSpec(g),g.draft))return [];
+  const nextColor=g.plan[g.rounds.length+1]?.kind==='color';
+  return nextColor?['immediate','next-color','extra']:['immediate','extra'];
+}
+
+export function queueColorReplay(g) {
+  const last=g.rounds.at(-1);
+  if(last?.spec?.kind!=='color' || !isSaeeda(g.seats,last) || currentSpec(g)?.saeedaReplay)return false;
+  const suit=playedColor(last.spec,last);
+  const replay={...last.spec,suit,saeedaReplay:true};
+  if(last.scoring==='outcomes'){
+    delete replay.carriedDouble;
+    replay.replayFactor=last.replayChoice==='immediate'?4:2;
+    const risk=declaredColorOrder(g,last.spec,last,last.seatOrder??g.seats).at(-1);
+    if(risk)replay.riskSeat=risk;
+    if(last.replayChoice==='next-color' && currentSpec(g)?.kind==='color')currentSpec(g).carriedDouble=true;
+    if(last.replayChoice==='extra'){
+      const i=g.plan.findIndex((s,n)=>n>=g.rounds.length && s.kind==='extra');
+      g.plan.splice(i<0?g.plan.length:i,0,{kind:'saeedaDouble',afterColors:true});
+    }
+  }
+  if(suit!==last.spec.suit)replay.rotationSuit=last.spec.rotationSuit||last.spec.suit;
+  g.plan.splice(g.rounds.length,0,replay);
+  return true;
+}
+
+export function queueDeferredColor(g,round) {
+  if(!round.change || !canChange(round.spec))return false;
+  const suit=round.spec.suit;
+  const source=g.rounds.indexOf(round);
+  if(g.plan.some((spec,i)=>spec.deferred && (spec.deferredFrom===source ||
+    (spec.deferredFrom==null && spec.suit===suit && i>source))))return false;
+  const extra=g.plan.findIndex((spec,i)=>i>=g.rounds.length && (spec.kind==='extra' || spec.afterColors));
+  const deferred={kind:'color',suit,deferred:true,deferredFrom:source};
+  if(round.scoring==='outcomes'){
+    const risk=colorCallOrder(g,round.spec,round.seatOrder??g.seats).at(-1);
+    if(risk)deferred.riskSeat=risk;
+  }
+  g.plan.splice(extra<0?g.plan.length:extra,0,deferred);
+  return true;
+}
+
+const superLoss=[32,40,50,60,72,85];
+function primaryPoints(call,won,total,fixed){
+  const n=call.bid;
+  if(call.role==='dash')return won?(total<13?33:23):-23;
+  if(call.role==='super'){
+    if(fixed){const points=100+(n-8)*10;return won?points:-points/2;}
+    return won?n*n:-superLoss[n-8];
+  }
+  const bonus=call.role==='main' || call.role==='with'?10:0;
+  return won?10+bonus+n:-1-bonus;
+}
+export function outcomeScores(g){
+  const d=g.draft;
+  if(g.stage!=='results' || !g.seats.every(id=>['win','loss'].includes(d.results[id]?.outcome)))return null;
+  const spec=currentSpec(g),total=g.seats.reduce((sum,id)=>sum+d.calls[id].bid,0);
+  const only=findOnlyOutcome(g.seats,d.results),fixed=spec.kind==='color' && !d.change;
+  const {saeeda,factor}=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec);
+  return Object.fromEntries(g.seats.map(id=>{
+    const {outcome}=d.results[id],won=outcome==='win',sign=won?1:-1,call=d.calls[id];
+    const primary=primaryPoints(call,won,total,fixed);
+    const risk=sign*10*(call.riskLevel||0);
+    const onlyBonus=only?.playerId===id && !['dash','super'].includes(call.role)?sign*10:0;
+    const delta=saeeda?0:(primary+risk+onlyBonus)*factor;
+    return [id,{outcome,amount:Math.abs(delta),delta}];
+  }));
+}
+export function recordRound(g,at=new Date().toISOString()) {
+  if(g.stage!=='results') throw Error('الراوند ده اتسجل بالفعل.');
+  if(currentSpec(g).kind==='color' && !g.seats.includes(g.colorRiskHolder))throw Error('اختار صاحب الـ٢ تريفل قبل اعتماد راوند اللون.');
+  const d=g.draft;
+  const spec={...currentSpec(g)};
+  const auto=g.scoring==='outcomes';
+  let results;
+  if(auto){
+    if(needsDoubleChoice(g))throw Error('اختار توزيع الدابل قبل اعتماد الراوند.');
+    results=outcomeScores(g);
+    if(!results)throw Error('اختار كسب أو خسر لكل لاعب قبل اعتماد الراوند.');
+    const options=replayChoices(g);
+    if(options.length && !options.includes(d.replayChoice))throw Error('اختار طريقة إعادة اللون بعد الصعيدة.');
+  }else{
+    if(!g.seats.every(id=>validResult(d.results[id])))throw Error('نتيجة الراوند المحفوظة ناقصة.');
+    results=Object.fromEntries(g.seats.map(id=>{
+      const {outcome,amount:input}=d.results[id],amount=magnitude(input);
+      return [id,{outcome,amount,delta:amount===0?0:outcome==='win'?amount:-amount}];
+    }));
+  }
+  const calls=Object.fromEntries(g.seats.map(id=>{
+    const c=d.calls[id];
+    return [id,{role:effectiveCallRole(c.role,c.riskLevel),bid:integer(c.bid),suit:canPickSuit(spec,c.role)?(c.suit||''):'',...(c.riskLevel?{riskLevel:c.riskLevel}:{})}];
+  }));
+  const change=canChange(spec) && d.change;
+  const changed=change?changeDetails(d):null;
+  const onlyOutcome=findOnlyOutcome(g.seats,results);
+  const round={spec,calls,results,finishedAt:at,...(d.startedAt?{startedAt:d.startedAt}:{}),...(d.pausedMs?{pausedMs:d.pausedMs}:{}),onlyOutcome,change,changeBy:changed?.player||'',changeSuit:changed?.suit||''};
+  if(d.avoidSeats?.length)round.avoidSeats=[...d.avoidSeats];
+  if(d.seatOrder)round.seatOrder=[...d.seatOrder];
+  if(auto){
+    round.scoring='outcomes';
+    if(canDistributeDouble(g.seats,d,spec))round.doubleChoice=d.doubleChoice;
+    if(carriesSplitDouble(g.seats,g.rounds.at(-1)))round.splitFromDouble=true;
+    round.factor=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec).factor;
+    if(replayChoices(g).length)round.replayChoice=d.replayChoice;
+  }
+  g.rounds.push(round);
+  queueDeferredColor(g,round);
+  queueColorReplay(g);
+  prepareNextRound(g);
+}
+export function leadGap(g) {
+  const scores=totals(g);
+  const [king,subKing]=sortedSeats(g,scores);
+  return (Math.round(scores[king]*1000)-Math.round(scores[subKing]*1000))/1000;
+}
+export const needsEstimationRound = g => g.extraRounds && leadGap(g)<=13;
+export function prepareNextRound(g) {
+  if(!currentSpec(g)){
+    if(pendingSaeedaDouble(g) || (g.rounds.at(-1)?.scoring==='outcomes' && isSaeeda(g.seats,g.rounds.at(-1))))g.plan.push({kind:'saeedaDouble'});
+    else if(needsEstimationRound(g))g.plan.push({kind:'extra'});
+  }
+  if(currentSpec(g)){
+    g.stage='calls';g.draft=callDraft(g);
+  }else{
+    g.stage='placement';g.draft=null;
+  }
+}
+export function sortedSeats(g,scores=totals(g)) {
+  return [...g.seats].sort((a,b)=>scores[b]-scores[a]);
+}
+export function placementDecision(g,scores=totals(g)) {
+  const order=sortedSeats(g,scores);
+  const topScore=scores[order[0]];
+  const tied=order.filter(id=>scores[id]<topScore && order.some(other=>other!==id && scores[other]===scores[id]));
+  let wins=null;
+  if(tied.length && g.rounds.every(round=>tied.every(id=>['win','loss'].includes(round.results[id]?.outcome)))){
+    wins=Object.fromEntries(tied.map(id=>[id,g.rounds.filter(round=>round.results[id].outcome==='win').length]));
+    order.sort((a,b)=>scores[b]-scores[a] || (wins[b]??0)-(wins[a]??0));
+  }
+  // Players sharing a rank can still exchange those places at the table.
+  const ranks={};
+  for(const [index,id] of order.entries()){
+    const previous=order[index-1];
+    const sameRank=previous && scores[id]===scores[previous] && wins?.[id]===wins?.[previous];
+    ranks[id]=sameRank?ranks[previous]:index;
+  }
+  return {order,ranks,wins,automatic:new Set(Object.values(ranks)).size===order.length};
+}
+export function finalise(state,order,at=new Date().toISOString()) {
+  const g=state.active;
+  if (!g||g.stage!=='placement'||g.rounds.length!==g.plan.length) throw Error('لازم تخلّص كل الراوندات الأول.');
+  const t=totals(g);
+  if(order.length!==4||new Set(order).size!==4||order.some((id,i)=>!g.seats.includes(id)||(i>0&&t[order[i-1]]<t[id]))) throw Error('راجع ترتيب اللاعبين المتعادلين.');
+  const decision=placementDecision(g,t);
+  if(order.some((id,i)=>decision.ranks[id]!==decision.ranks[decision.order[i]]))
+    throw Error('راجع المراكز. اللي كسب راوندات أكتر في البُولة دي ياخد المركز الأعلى بين المتعادلين.');
+  if(decision.wins)g.placementWins=decision.wins;
+  g.finalOrder=[...order];g.finishedAt=at;g.stage='done';
+  if(!state.games.some(x=>x.id===g.id))state.games.push(g);
+  state.active=null;
+}
+export function approveRound(state,at=new Date().toISOString()) {
+  const g=state.active;
+  if(!g)throw Error('البُولة دي اتقفلت بالفعل.');
+  recordRound(g,at);
+  if(g.stage==='placement'){
+    const decision=placementDecision(g);
+    if(decision.automatic)finalise(state,decision.order,at);
+  }
+}
+function savedRounds(state){
+  const snapshots=state.leagueSync?.rounds??{};
+  return Object.values(snapshots).map(({entries,...info})=>{
+    const rounds=[];
+    while(Object.hasOwn(entries,rounds.length+1))rounds.push(entries[rounds.length+1]);
+    return {...info,stage:'archive',rounds,plan:rounds.map(r=>r.spec)};
+  }).filter(g=>g.rounds.length);
+}
+
+// A reported result and the original table can arrive from different devices, in either order.
+// Match only an unambiguous table that already existed when that result was reported.
+export function savedLeagueScores(state){
+  const completed=state.games.filter(g=>!g.recoveryPending);
+  const ongoing=[...state.paused,state.active].filter(Boolean);
+  const known=new Set(completed.map(g=>g.id));
+  const tables=new Map();
+  for(const g of [...ongoing,...savedRounds(state)]){
+    if(!known.has(g.id) && g.rounds?.length && (tables.get(g.id)?.rounds.length??0)<g.rounds.length)tables.set(g.id,g);
+  }
+  const reports=state.games.filter(g=>g.recoveryPending);
+  const games=state.games.slice(), used=new Set();
+  for(const report of reports){
+    const matches=g=>{
+      if(g.exhibition || hasGuest(g) || g.titlePlayoff || g.leaguePlayers || (g.seasonNumber??1)!==report.seasonNumber ||
+          !g.seats?.every(id=>report.finalOrder.includes(id)) || g.seats.length!==4 || !g.rounds?.length) return false;
+      const start=Date.parse(g.startedAt??g.finishedAt),end=Date.parse(g.finishedAt??g.startedAt);
+      if(!(start<=Date.parse(report.recordedAt)) || end<Date.parse(report.recoveryStartedAfter))return false;
+      return !g.finalOrder || g.finalOrder.every((id,i)=>id===report.finalOrder[i]);
+    };
+    const finished=completed.filter(matches);
+    const candidates=finished.length?finished:[...tables.values()].filter(matches);
+    if(candidates.length!==1 || used.has(candidates[0].id))continue;
+    const g=candidates[0];
+    // Two indistinguishable reported finishes must not silently claim the same score sheet.
+    if(reports.some(other=>other!==report && other.seasonNumber===report.seasonNumber &&
+        other.finalOrder.every((id,i)=>id===report.finalOrder[i]) &&
+        Date.parse(g.startedAt??g.finishedAt)<=Date.parse(other.recordedAt) &&
+        (!other.recoveryStartedAfter || Date.parse(g.finishedAt??g.startedAt)>=Date.parse(other.recoveryStartedAfter))))continue;
+    used.add(g.id);
+    const scores=totals(g);
+    const complete=!!g.finalOrder || (g.stage==='placement' && g.rounds.length===g.plan?.length &&
+      report.finalOrder.every((id,i,ids)=>!i || scores[ids[i-1]]>=scores[id]));
+    const restored={...g,...report,seats:g.seats,rounds:g.rounds,plan:complete?g.plan:g.rounds.map(r=>r.spec),placementsOnly:false,
+      recoveryPending:!complete,sourceGameId:g.id,finishedAt:g.finishedAt,startedAt:g.startedAt,partialRounds:!complete};
+    games[games.findIndex(item=>item.id===report.id)]=restored;
+  }
+  return {games:games.filter(g=>!used.has(g.id)),ongoing:[...tables.values()].filter(g=>!used.has(g.id))};
+}
+
+// Opening results were recorded before round-by-round scoring started.
+const openingResults = [
+  {number:1, date:'2026-11-21', order:['dola','awas','touka','afify']},
+  {number:2, date:'2026-11-22', order:['zezo','dola','touka','awas']},
+  {number:3, date:'2026-11-23', order:['awas','boda','dola','touka']},
+  {number:4, date:'2026-11-24', order:['zezo','awas','dola','boda']},
+  {number:5, date:'2026-11-24', order:['touka','awas','dola','boda']}
+];
+
+export function completedLeagueGames(stateOrGames, records=openingResults) {
+  const savedGames=Array.isArray(stateOrGames)?stateOrGames:savedLeagueScores(stateOrGames).games;
+  const savedIds = new Set(savedGames.map(game => game.id));
+  const opening = records.map(({number, date, order}) => ({
+    id: 'league-opening-' + number,
+    openingNumber: number,
+    placementsOnly: true,
+    finishedAt: date,
+    finalOrder: [...order],
+    leagueRules: {awards: [...placementPoints], streakBonus: defaultStreakBonus}
+  }));
+  return [...opening.filter(game => !savedIds.has(game.id)), ...savedGames];
+}
+
+export function leagueRows(state, games=state.games) {
+  const season=state.seasons?.at(-1)?.number??1;
+  const rows=Object.fromEntries(players.map(p=>[p.id,{id:p.id,points:Number(state.settings.opening[p.id]||0),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0}]));
+  for(const g of games){
+    if((g.seasonNumber??1)!==season || hasGuest(g) || g.exhibition || g.finalOrder?.length!==4)continue;
+    g.finalOrder.forEach((id,place)=>{
+      if(g.leaguePlayers && !g.leaguePlayers.includes(id))return;
+      const row=rows[id];
+      row.games++;
+      row.finishes[place]++;
+      row.points+=g.leagueRules.awards[place];
+      if(place===0){
+        row.streak++;
+        if(row.streak % kingStreakTarget === 0){
+          row.kingTriples++;
+          row.points+=g.leagueRules.streakBonus;
+        }
+      }else{
+        row.streak=0;
+      }
+    });
+  }
+  for(const a of state.adjustments)if((a.seasonNumber??1)===season)rows[a.id].points+=a.delta;
+  return Object.values(rows).map(row=>({...row,kings:row.finishes[0]}))
+    .sort((a,b)=>b.points-a.points || b.kings-a.kings || players.findIndex(p=>p.id===a.id)-players.findIndex(p=>p.id===b.id));
+}
+export function groupMatchups(games, selection) {
+  const ids = [...new Set(selection)];
+  const counts = Object.fromEntries(ids.map(id => [id, [0, 0, 0, 0]]));
+  const matches = [];
+  if (ids.length < 2 || ids.length > 4) return { counts, matches };
+
+  for (let i = games.length - 1; i >= 0; i--) {
+    const game = games[i];
+    if(hasGuest(game) || game.exhibition)continue;
+    const order = game.finalOrder;
+    if (!Array.isArray(order) || order.length !== 4 || new Set(order).size !== 4) continue;
+    const places = Object.fromEntries(ids.map(id => [id, order.indexOf(id)]));
+    if (ids.some(id => places[id] < 0)) continue;
+    for (const id of ids) counts[id][places[id]]++;
+    matches.push({ game, number: i + 1, places });
+  }
+  return { counts, matches };
+}
+
+export function roundName(spec,replayFactor=2) {
+  if(spec.kind==='double')return 'دابل';
+  if(spec.kind==='extra')return 'فرق استيميشن';
+  if(spec.kind==='saeedaDouble')return 'مزايدة عادية ×٢';
+  if(spec.kind==='color'){
+    const suit=getSuit(spec.suit);
+    if(spec.saeedaReplay)return 'إعادة · '+suit.mark+' '+suit.name+' ×'+fmt(replayFactor);
+    return (spec.deferred?'لون مؤجّل · ':'لون · ')+suit.mark+' '+suit.name;
+  }
+  return 'راوند عادي';
+}
