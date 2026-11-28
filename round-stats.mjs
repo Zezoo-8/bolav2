@@ -1,5 +1,5 @@
-import {completedLeagueGames,savedLeagueScores,hasGuest,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=42';
-import {watchTables} from './league-sync.mjs?v=42';
+import {completedLeagueGames,savedLeagueScores,hasGuest,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=43';
+import {watchTables} from './league-sync.mjs?v=43';
 
 // The shared feed may contain the same score sheet as the phone recording it.
 export function statisticsGames(state){
@@ -37,11 +37,11 @@ export function roundStatistics(games,{league=false}={}){
       if(isSaeeda(g.seats,round)){scratched++;continue;}
       counted++;
       for(const id of members){
-        const row=byPlayer.get(id),role=round.calls[id].role;
-        const called=role==='main' || role==='with',won=round.results[id].outcome==='win';
+        const row=byPlayer.get(id),types=recordedCallTypes(round,id);
+        const called=types.some(type=>type!=='normal'),won=round.results[id].outcome==='win';
         row[called?'led':'notLed']++;
         row[won?'wins':'losses']++;
-        for(const type of recordedCallTypes(round,id)){
+        for(const type of types){
           row.roles[type]++;
           if(won)row.winsByRole[type]++;
         }

@@ -1,17 +1,17 @@
 import { players,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
-  currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=42';
-import { icon,drawIcons } from './icons.mjs?v=42';
-import {currentSeason,seasonTable,titleRace,titleCount,followingSeason,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=42';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=42';
-import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=42';
+  currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
+  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=43';
+import { icon,drawIcons } from './icons.mjs?v=43';
+import {currentSeason,seasonTable,titleRace,titleCount,followingSeason,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=43';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=43';
+import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=43';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=42';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=42';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=42';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=42';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=43';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=43';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=43';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=43';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=42';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=43';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -552,8 +552,9 @@ function tableView(seats,{mode='calls',g=null,d=null}={}){
   const seatsHTML=seats.map((id,i)=>{
     const tag=mode==='preview'?'div':'button';
     const b=d?.calls[id];
-    const level=risk?.player===id?risk.level:0;
-    const caption=b?seatCaption(spec,d,id,level):'مقعد '+fmt(i+1);
+    const isRisk=risk?.player===id;
+    const level=isRisk?risk.level:0;
+    const caption=b?seatCaption(spec,d,id,isRisk?Math.max(1,level):0):'مقعد '+fmt(i+1);
     const flag=riskFlag(level);
     const avoid=d?.avoidSeats?.includes(id);
     const target=tag==='button'?'type="button" data-action="focus-seat" data-id="'+esc(id)+'" aria-controls="call-entry-'+esc(id)+'" aria-describedby="table-call-'+esc(id)+'" aria-label="تعديل كول '+name(id)+'"':'';
@@ -650,10 +651,13 @@ function seatEditorPage(g){
     '<div class="stack-actions">'+btn('save-seat-order','حفظ ترتيب الكراسي','primary','check',changed?'':'disabled')+
     btn('resume','إلغاء','quiet')+'</div>')+tableView(order,{mode:'preview'})+'</div>';
 }
-function callButton(id,role,selected,level=0){
-  const shown=effectiveCallRole(role,level);
-  return '<button type="button" class="call-button'+(shown==='risk'?' risk-choice':'')+'" id="call-role-'+esc(id)+'-'+role+'" data-action="pick-call" data-id="'+esc(id)+'" data-value="'+role+
-    '" aria-label="'+roles[shown]+' للاعب '+name(id)+'" aria-pressed="'+(role===selected)+'">'+roleLabel(shown)+'</button>';
+function callButton(id,role,selected){
+  return '<button type="button" class="call-button" id="call-role-'+esc(id)+'-'+role+'" data-action="pick-call" data-id="'+esc(id)+'" data-value="'+role+
+    '" aria-label="'+roles[role]+' للاعب '+name(id)+'" aria-pressed="'+(role===selected)+'">'+roleLabel(role)+'</button>';
+}
+function riskButton(id,active,disabled=false){
+  return '<button type="button" class="call-button risk-choice" id="call-risk-'+esc(id)+'" data-action="pick-risk" data-id="'+esc(id)+
+    '" aria-label="'+roles.risk+' للاعب '+name(id)+'" aria-pressed="'+active+'"'+(disabled?' disabled':'')+'>'+roleLabel('risk')+'</button>';
 }
 function suitButtons(id,selected,exclude,actionName,ariaLabel){
   const items=suits.filter(s=>s.id!==exclude).map(s=>{
@@ -681,10 +685,11 @@ function playerCallRow(g,id,risk,position,previewRole){
   const colorAction=isChanger?'pick-change-suit':'pick-suit';
   const color=(isChanger||canPickSuit(spec,call.role))?suitButtons(id,isChanger?changeDetails(g.draft).suit:call.suit,isChanger?spec.suit:'',colorAction,isChanger?'لون الـChange':'لون الكول'):'';
   const hint=isChanger?'<small id="bid-hint-'+id+'" class="change-minimum">أقل طلب '+fmt(minChangeBid)+'</small>':'';
-  const riskNote=risk.player!==id?'':risk.level?riskFlag(risk.level)+'<small class="risk-turn">الريسك اتحدّد تلقائيًا</small>':'<small class="risk-turn">'+(risk.total===13?'المجموع ١٣ · عدّل الطلب':risk.total===null?'دور الريسك · آخر كول':'دور الريسك · من غير ريسك')+'</small>';
-  const level=risk.player===id?risk.level:0;
-  const selected=level && ['main','with','super'].includes(previewRole) && choices.includes(previewRole)?previewRole:(call.role||'normal');
-  const otherCalls=choices.filter(role=>role!=='dash').map(role=>callButton(id,role,selected,level)).join('');
+  const isRisk=risk.player===id;
+  const riskNote=!isRisk?'':risk.level?riskFlag(risk.level)+'<small class="risk-turn">متحدّد عليه ريسك</small>':'<small class="risk-turn">'+(risk.total===13?'المجموع ١٣ · عدّل الطلب':risk.total===null?'كمّل لمّات الترابيزة لحساب مستوى الريسك':'المجموع زوجي · شيل Call Risk')+'</small>';
+  const baseRole=call.role||'normal';
+  const selected=baseRole==='normal' && isRisk?'':baseRole;
+  const otherCalls=choices.filter(role=>role!=='dash').map(role=>callButton(id,role,selected)).join('')+riskButton(id,isRisk,call.role==='dash');
   return '<div class="call-row'+(avoid?' has-avoid':'')+'" id="call-entry-'+esc(id)+'" role="group" aria-labelledby="call-player-'+esc(id)+'">'+
     '<div class="call-entry-head"><div class="call-identity"><span id="call-player-'+esc(id)+'">'+person(id,false)+'</span><small class="call-turn">'+callTurns[position]+'</small></div>'+
     '<div class="call-declarations">'+dash+avoidButton+toggle+'</div><div class="bid-entry">'+bidStepper(g,id)+hint+'</div></div>'+
@@ -723,15 +728,22 @@ function deferredColors(g){
 function callsPage(){
   const g=state.active;
   const spec=currentSpec(g);
-  const order=spec.kind==='color'?declaredColorOrder(g,spec,g.draft):auctionOrder(g);
+  const order=callsDisplayOrder(g,spec,g.draft);
   if(spec.kind==='color' && !order.length)return roundHead(g,'بداية الألوان')+avoidNotice(g.draft.avoidSeats)+colorHolderPicker(g);
-  const turn=spec.kind==='color'?colorTurnPanel(g,spec):auctionTurnPanel(order[0],spec.kind==='extra'?leadGap(g):undefined);
+  const turn=spec.kind==='color'?colorTurnPanel(g,spec):auctionTurnPanel(auctionOrder(g)[0],spec.kind==='extra'?leadGap(g):undefined);
   const changer=changeCaller(g);
   const pending=changer?'<p class="deferred-list">بعد اعتماد الراوند، '+suitLabel(spec.suit)+' هيترحّل لآخر الألوان بنفس صاحب الريسك.</p>':'';
   const review=g.draft.review?'<p class="info-strip">'+esc(g.draft.review)+'</p>':'';
   const risk=bidRisk(g),preview=previewCalls(g);
+  const riskMissing=risk.requiredLevel>0 && !risk.player;
+  const riskUnneeded=risk.total!==null && risk.total!==13 && risk.requiredLevel===0 && !!risk.player;
+  const riskBanner=riskMissing
+    ?'<p class="risk-required-note">'+icon('flag',16)+'<span>المجموع '+fmt(risk.total)+' · الراوند فيها ريسك ×'+fmt(risk.requiredLevel)+' — لازم تدوس <bdi lang="en">Call Risk</bdi> على لاعب عشان الراوند تبدأ.</span></p>'
+    :riskUnneeded
+    ?'<p class="risk-required-note">'+icon('info',16)+'<span>المجموع '+fmt(risk.total)+' ومفيش ريسك في الراوند ده — شيل <bdi lang="en">Call Risk</bdi> من '+name(risk.player)+'.</span></p>'
+    :'';
   const sheet=panel('call-sheet',boxHead('كولات اللاعبين','cards')+review+'<div class="call-players">'+order.map((id,i)=>playerCallRow(g,id,risk,i,preview.calls[id].role)).join('')+'</div>'+
-    pending+errLine()+'<div class="stack-actions">'+btn('lock','تثبيت الكولات','primary','lock')+'</div>');
+    pending+riskBanner+errLine()+'<div class="stack-actions">'+btn('lock','تثبيت الكولات','primary','lock',riskMissing||riskUnneeded?'disabled':'')+'</div>');
   return roundHead(g,'مين عايز إيه؟')+avoidNotice(g.draft.avoidSeats)+turn+deferredColors(g)+'<div class="calls-layout">'+sheet+tableView(roundSeats(g),{g,d:preview})+'</div>';
 }
 function requestedCall(spec,round,id,avoidSeats=round.avoidSeats){
@@ -1166,7 +1178,7 @@ function statsPage(){
     const msg=g?.placementsOnly?'البولة دي متسجّلة بالمراكز النهائية بس.':'الإحصائيات هتظهر بعد اعتماد أول راوند.';
     return head+panel('stat-empty','<p>'+msg+'</p>');
   }
-  const coverage='<p class="stat-coverage">'+nTag(report.counted)+' راوند محسوب'+(report.scratched?' · '+nTag(report.scratched)+' صعيدة مشطوبة':'')+' · اللي طلب <bdi lang="en">Main Call</bdi> أو <bdi lang="en">With Call</bdi> بيتحسب له كول واحد في الراوند.</p>';
+  const coverage='<p class="stat-coverage">'+nTag(report.counted)+' راوند محسوب'+(report.scratched?' · '+nTag(report.scratched)+' صعيدة مشطوبة':'')+' · أي كول مميّز (<bdi lang="en">Main</bdi>، <bdi lang="en">With</bdi>، <bdi lang="en">Super</bdi>، <bdi lang="en">Dash</bdi>، <bdi lang="en">Risk</bdi>، أو <bdi lang="en">Change</bdi>) بيتحسب كول واحد في الراوند.</p>';
   const breakdown=panel('stat-types',boxHead('نجاح الكولات لكل لاعب','list')+'<div class="table-wrap"><table><caption>كام كول نجح من إجمالي طلبات اللاعب</caption><thead><tr><th scope="col">اللاعب</th>'+
     callStatKinds.map(key=>'<th scope="col"><bdi lang="en">'+statCallName(key)+'</bdi></th>').join('')+'</tr></thead><tbody>'+
     report.rows.map(row=>'<tr><th scope="row">'+name(row.id)+'</th>'+callStatKinds.map(key=>'<td>'+fmt(row.winsByRole[key])+' من '+fmt(row.roles[key])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>');
@@ -1197,7 +1209,7 @@ function rules(){
   return title('قواعد اللعب','قواعد الترابيزة وطريقة تسجيل البُولة.')+'<div class="home-grid">'+
     panel('rules-panel',boxHead('الكولات والسكور','book')+
     detail('المزايدة وMain Call','كرسي ١ يفتح أول مزايدة، وبعده ٢ ثم ٣ ثم ٤. في الراوند العادي التاني البداية لكرسي ٢، والساقية تلفّ لليمين. أي لاعب يكسب المزايدة يبقى صاحب الكول. في الراوند العادي يبدأ Main Call من ٤ لمّات. العدد الأعلى يكسب، وعند التساوي ترتيب الألوان هو ☀️ صنز، سبيد، هارت، كارو، تريفل.')+
-    detail('الأندر والأوفر والريسك','مجموع الطلبات لازم يكون أقل من ١٣ أو أكتر منه. لو المجموع فردي، الريسك لآخر لاعب في ساقية الكول بعد تخطّي اللي طلبوا داش. لو طلبه عادي، أول ما تظبّط اللمّات هتلاقي Call Risk اتحدّد تلقائيًا في «مين عايز إيه؟» وعلى كرسيه. لو المجموع بقى زوجي، بيرجع Normal Call. مع Main أو With أو Super هتشوف الكول وعلامة الريسك مع بعض. كل فرق لمّتين عن ١٣ بيدي مستوى ريسك بعشر نقط.')+
+    detail('الأندر والأوفر والريسك','مجموع الطلبات لازم يكون أقل من ١٣ أو أكتر منه. لو الفرق عن ١٣ زوجي (±٢ أو ±٤ أو ±٦…) يبقى الراوند فيها ريسك ولازم تختار لاعب عليه Call Risk قبل تثبيت الكولات (ينفع مع Normal أو Main أو With أو Super). كل فرق لمّتين عن ١٣ بيدي مستوى ريسك بعشر نقط.')+
     detail('اللعيبة والضيف','الدوري بين الست لعيبة أصحاب الكروت. تقدر تلعب بُولة مع ضيف وتسجّل سكور الراوندات. النتيجة بتتحفظ في السجل كبُولة ودّية، والمواجهات ونقط ومراكز الدوري بتتحسب للبُولات اللي جمعت أربعة من الستة.')+
     detail('تسجيل الطلبات','في «مين عايز إيه؟» دوس على الكول في خانة اللاعب عشان ينوّر، وظبّط اللمّات بزراير + و−. صاحب With Call بيطلب عدد اللمّات بتاعه. مثلًا لو الـMain طلب ٦، ينفع الـWith يطلب ٤. زرار Dash Call بيثبّت الطلب على ٠. زرار «أفويد» بيعلّم اللاعب بالأحمر للراوند ده، وتقدر تلغي العلامة قبل تثبيت الكولات. في الراوندات العادية والدابل وفرق الاستيميشن، خانة اللون بتظهر مع Main Call وSuper Call.')+
     detail('ساقية الألوان','بعد الدابل اختار مين معاه الـ٢ تريفل. هو صاحب ريسك الصنز. أول كول للي على يمينه، وآخر كول لصاحب الريسك. مع كل لون أصلي جديد، الريسك بيتنقل مقعد واحد لليمين حسب القعدة من ١ لـ٢، ثم ٣، ثم ٤، وبعدها ١.')+
@@ -1255,7 +1267,7 @@ function render(options={}){
   const scoreOffset=priorScorecard?{top:priorScorecard.scrollTop,left:priorScorecard.scrollLeft}:null;
   const previousTable=page===lastView?document.getElementById('play-table'):null;
   const tableScroll=previousTable?.scrollTop??0;
-  const fieldToRestore=page===lastView&&document.activeElement?.matches('[data-field],#watch-log,#watch-link,[data-action="outcome"],[data-action="step-bid"],[data-action="pick-call"],[data-action="avoid"],[data-action="pick-suit"],[data-action="pick-change-suit"],[data-action="color-holder"],[data-action="card-edition"],[data-action="trophy-style"]')?document.activeElement.id:'';
+  const fieldToRestore=page===lastView&&document.activeElement?.matches('[data-field],#watch-log,#watch-link,[data-action="outcome"],[data-action="step-bid"],[data-action="pick-call"],[data-action="pick-risk"],[data-action="avoid"],[data-action="pick-suit"],[data-action="pick-change-suit"],[data-action="color-holder"],[data-action="card-edition"],[data-action="trophy-style"]')?document.activeElement.id:'';
   const openRounds=watchRoute()?new Map(Array.from(app.querySelectorAll('[data-watch-round]'),el=>[el.dataset.watchRound,el.open])):null;
   if(previousTable?.open && typeof previousTable.close==='function')previousTable.close();
   app.innerHTML=navigation(page)+'<main id="main-content" class="wrap" tabindex="-1">'+view+'</main>'+
@@ -1434,6 +1446,9 @@ app.addEventListener('click',event=>{
     const removeDash=v==='dash' && b.getAttribute('aria-pressed')==='true';
     if(!removeDash && b.getAttribute('aria-pressed')==='true')return;
     gameTx(g=>setRole(g,id,removeDash?'normal':v),null,{label:'تغيير نوع الكول'});
+  }
+  if(action==='pick-risk'){
+    gameTx(g=>toggleRisk(g,id),null,{label:'تحديد Call Risk'});
   }
   if(action==='pick-suit'){
     if(b.getAttribute('aria-pressed')==='true')return;

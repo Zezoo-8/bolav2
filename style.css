@@ -909,3 +909,6 @@ html.at-table,html.at-table body{overflow:hidden}
 .holder-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .holder-btn{min-height:38px;padding:4px 10px;font-size:.85rem}
 @media(max-width:670px){.row-actions{gap:6px}.row-actions .btn{padding:7px 10px;min-height:38px;font-size:.82rem}}
+
+.risk-required-note{display:flex;align-items:center;gap:9px;margin:12px 18px 0;padding:10px 14px;border:1px solid #914d4f;background:#321d1f;color:#ffd8d2;border-radius:6px;font-size:.9rem;line-height:1.6}
+.risk-required-note .icon{flex-shrink:0;color:#ff9a9b}

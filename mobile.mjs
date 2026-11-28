@@ -1,7 +1,7 @@
-import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=42';
-import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=42';
-import {continueSavedGame} from './championship.mjs?v=42';
-import {restoreRestartedGame} from './round-restart.mjs?v=42';
+import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=43';
+import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=43';
+import {continueSavedGame} from './championship.mjs?v=43';
+import {restoreRestartedGame} from './round-restart.mjs?v=43';
 
 export function mobilePlatform(userAgent,touchPoints=0){
   if(/iPhone|iPad|iPod/i.test(userAgent)||(/Macintosh/i.test(userAgent)&&touchPoints>1))return 'ios';
@@ -41,7 +41,7 @@ function validMobileRoundType(spec,seats){
 function validMobileGame(g){
   if(!g||!validRecordId(g.id)||g.id.startsWith('league-opening-')||!validSeatList(g.seats)||
     (g.seatOrder!=null && !validSeatOrder(g.seats,g.seatOrder))||
-    (g.draft?.seatOrder!=null && !validSeatOrder(g.seats,g.draft.seatOrder))||!validAvoidSeats(g.seats,g.draft?.avoidSeats)||
+    (g.draft?.seatOrder!=null && !validSeatOrder(g.seats,g.draft.seatOrder))||!validAvoidSeats(g.seats,g.draft?.avoidSeats)||(g.draft?.riskSeat && !g.seats.includes(g.draft.riskSeat))||
     !Number.isFinite(Date.parse(g.startedAt))||!['calls','results','placement'].includes(g.stage)||g.finalOrder||
     !Array.isArray(g.plan)||!g.plan.length||!Array.isArray(g.rounds)||g.rounds.length>g.plan.length||
     !g.plan.every(spec=>validMobileRoundType(spec,g.seats))||!g.rounds.every(r=>validApprovedRound(r,g.seats))||

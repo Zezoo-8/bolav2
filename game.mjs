@@ -73,7 +73,7 @@ export function newGame(seats,settings) {
 }
 export function callDraft(g,startedAt=g.rounds.at(-1)?.finishedAt??(g.rounds.length?null:g.startedAt)) {
   const auto=g.scoring==='outcomes';
-  return { ...(startedAt?{startedAt}:{}), ...(auto?{scoring:'outcomes'}:{}), change:false, changeBy:'', changeSuit:'',
+  return { ...(startedAt?{startedAt}:{}), ...(auto?{scoring:'outcomes'}:{}), change:false, changeBy:'', changeSuit:'', riskSeat:'',
     calls:Object.fromEntries(g.seats.map(id=>[id,{role:auto?'normal':'',bid:'',suit:''}])), results:{} };
 }
 export const currentSpec = g => g.plan[g.rounds.length];
@@ -147,6 +147,22 @@ export function declaredColorOrder(g,spec,round,seats=roundSeats(g)){
   const first=changeDetails(round).player;
   const start=seats.indexOf(first);
   return start<0?order:seats.slice(start).concat(seats.slice(0,start));
+}
+export function callsDisplayOrder(g,spec=currentSpec(g),round=g.draft,seats=roundSeats(g)){
+  if(spec.kind==='color'){
+    const base=declaredColorOrder(g,spec,round,seats);
+    if(!base.length || round?.change)return base;
+    const lead=seats.find(id=>isLeadCall(round?.calls?.[id]?.role));
+    if(!lead)return base;
+    const start=seats.indexOf(lead);
+    return start<0?base:seats.slice(start).concat(seats.slice(0,start));
+  }
+  const lead=seats.find(id=>isLeadCall(round?.calls?.[id]?.role));
+  if(lead){
+    const start=seats.indexOf(lead);
+    if(start>=0)return seats.slice(start).concat(seats.slice(0,start));
+  }
+  return auctionOrder(g);
 }
 export const totals = g => Object.fromEntries(g.seats.map(id=>[id,g.rounds.reduce((sum,r)=>sum+Math.round(r.results[id].delta*1000),0)/1000]));
 export function scoreTimeline(game){
@@ -226,10 +242,18 @@ export function setRole(g,id,role) {
   const call=g.draft.calls[id];
   if(!call || !Object.hasOwn(roles,role) || (role==='dash' && !canCallDash(g,id))) return;
   if(g.scoring==='outcomes' && !availableRoles(g,id).includes(role))return;
+  if(role==='normal' && call.role==='normal' && g.draft.riskSeat===id)g.draft.riskSeat='';
   if(call.role==='dash'&&role!=='dash')call.bid='';
   call.role=role;
+  if(role==='dash' && g.draft.riskSeat===id)g.draft.riskSeat='';
   applyDashBid(call);
   if(!canPickSuit(currentSpec(g),role)) call.suit='';
+}
+export function toggleRisk(g,id) {
+  if(g.stage!=='calls' || !g.seats.includes(id))return;
+  const call=g.draft.calls[id];
+  if(!call || call.role==='dash')return;
+  g.draft.riskSeat=g.draft.riskSeat===id?'':id;
 }
 export function bidLimits(g,id) {
   const role=g.draft.calls[id].role;
@@ -270,6 +294,9 @@ export function validateCalls(g) {
   if(g.scoring==='outcomes'){
     const total=g.seats.reduce((sum,id)=>sum+integer(d.calls[id].bid),0);
     if(total===13)return 'مجموع الطلبات ١٣. عدّل طلب عشان الراوند يبقى أندر أو أوفر.';
+    const {player:riskPlayer,requiredLevel}=bidRisk(g);
+    if(requiredLevel>0 && !riskPlayer)return 'مجموع الطلبات '+fmt(total)+' (ريسك ×'+fmt(requiredLevel)+'). لازم تختار لاعب عليه Call Risk عشان الراوند تبدأ.';
+    if(requiredLevel===0 && riskPlayer)return 'مجموع الطلبات '+fmt(total)+' ومفيش ريسك في الراوند ده. شيل علامة Call Risk قبل تثبيت الكولات.';
     const fixed=spec.kind==='color' && !d.change;
     const leaders=g.seats.filter(id=>isLeadCall(d.calls[id].role));
     if(!fixed && leaders.length!==1)return 'حدّد صاحب الـMain Call أو الـSuper Call على الترابيزة.';
@@ -287,19 +314,13 @@ export function validateCalls(g) {
   return '';
 }
 export function bidRisk(g){
-  const {calls}=g.draft,spec=currentSpec(g);
-  const seats=roundSeats(g);
-  let order;
-  if(spec.kind==='color')order=declaredColorOrder(g,spec,g.draft,seats);
-  else{
-    const start=seats.findIndex(id=>isLeadCall(calls[id].role));
-    order=start<0?[]:seats.slice(start).concat(seats.slice(0,start));
-  }
-  const player=order.findLast(id=>calls[id].role!=='dash');
+  const {calls,riskSeat}=g.draft;
+  const player=g.seats.includes(riskSeat) && calls[riskSeat]?.role!=='dash'?riskSeat:'';
   const bids=g.seats.map(id=>integer(calls[id].bid));
   const total=bids.every(n=>n!==null && n<=13)?bids.reduce((sum,n)=>sum+n,0):null;
-  const level=player && total!==null && total%2===1 && total!==13?Math.abs(total-13)/2:0;
-  return {player,total,level};
+  const requiredLevel=total!==null && total%2===1 && total!==13?Math.abs(total-13)/2:0;
+  const level=player && requiredLevel>0?requiredLevel:0;
+  return {player,total,level,requiredLevel};
 }
 
 function scoredCalls(g,keepDeclaredRoles=false){
@@ -312,7 +333,8 @@ function scoredCalls(g,keepDeclaredRoles=false){
     const order=colorCallOrder(g,spec);
     const high=Math.max(...order.map(id=>calls[id].bid));
     const superId=order.find(id=>calls[id].role==='super');
-    const leader=superId || order.find(id=>calls[id].bid===high);
+    const mainId=order.find(id=>calls[id].role==='main');
+    const leader=superId || (mainId && calls[mainId].bid===high ? mainId : order.find(id=>calls[id].bid===high));
     const isSuper=!!superId || high>=8;
     for(const id of order){
       const c=calls[id];
@@ -322,7 +344,7 @@ function scoredCalls(g,keepDeclaredRoles=false){
     }
   }
   const {player,level}=bidRisk(g);
-  if(level){
+  if(player && level){
     calls[player].riskLevel=level;
     calls[player].role=effectiveCallRole(calls[player].role,level);
   }
@@ -341,10 +363,12 @@ export function reopenCalls(g){
   const d=g.draft;
   d.priorTargets=outcomeTargets(g);
   d.seatOrder=[...roundSeats(g)];
+  const priorRisk=g.seats.find(id=>d.calls[id].riskLevel>0 || d.calls[id].role==='risk')||'';
+  d.riskSeat=priorRisk;
   for(const id of g.seats){
     const call=d.calls[id];
     call.role=d.declaredRoles?.[id]??call.role;
-    if(call.role==='risk')call.role='normal'; // Recalculate Risk from the revised bids.
+    if(call.role==='risk')call.role='normal';
     call.bid=String(call.bid);
     delete call.riskLevel;
   }
@@ -385,6 +409,10 @@ export function useOutcomeScoring(g){
   const d=g.draft;
   if(!d)return;
   d.scoring='outcomes';
+  if(!d.riskSeat){
+    const priorRisk=g.seats.find(id=>d.calls[id].riskLevel>0 || d.calls[id].role==='risk')||'';
+    if(priorRisk)d.riskSeat=priorRisk;
+  }
   for(const id of g.seats)if(d.calls[id].role==='risk')d.calls[id].role='normal';
   const changer=changeCaller(g);
   if(changer)d.calls[changer].role='super';
