@@ -177,7 +177,7 @@ select:disabled{opacity:.65}
 .calls-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);align-items:start;gap:20px}
 .call-players{display:grid;gap:10px;padding:14px 14px 0}
 .call-row{display:grid;gap:10px;min-width:0;padding:12px 14px;background:#1b201c;border:1px solid #3b473c;border-radius:8px}
-.call-row.has-avoid{background:#182433;border-color:#4f89cc}
+.call-row.has-avoid{background:#2b2020;border-color:#c06a69}
 .call-entry-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"who flags bid";align-items:center;gap:8px 12px}
 .call-identity{grid-area:who;display:grid;justify-items:start;gap:2px;min-width:0;overflow-wrap:anywhere}
 .call-identity .person{min-width:0}
@@ -188,8 +188,8 @@ select:disabled{opacity:.65}
 .call-button bdi{direction:ltr;white-space:nowrap}
 .call-button[aria-pressed="true"]{color:#251c0d;background:#efc265;border-color:#ffdf91;box-shadow:0 0 0 1px #efc26545}
 .call-button[aria-pressed="true"]:not(.avoid-toggle)::before{content:"✓";font-weight:850}
-.call-button.risk-choice[aria-pressed="true"]{color:#fff1ed;background:#882f39;border-color:#ff9a9b;box-shadow:0 0 0 1px #ee85854a}
-.call-button.avoid-toggle[aria-pressed="true"]{color:#eef6ff;background:#1d4678;border-color:#6cb3ff;box-shadow:0 0 0 1px #5aa4f552}
+.call-button.risk-choice[aria-pressed="true"]{color:#fff0f7;background:#9c2f72;border-color:#ff92d0;box-shadow:0 0 0 1px #f472b652}
+.call-button.avoid-toggle[aria-pressed="true"]{color:#fff1ed;background:#882f39;border-color:#ff9a9b;box-shadow:0 0 0 1px #ee85854a}
 @media(hover:hover){.call-button[aria-pressed="false"]:hover{border-color:#d7caa0;color:var(--type)}}
 .change-call-choice{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--muted);font-size:.875rem;cursor:pointer}
 .change-call-choice:has(:checked),.change-minimum{color:var(--gold)}
@@ -721,20 +721,20 @@ nav.menu-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:cl
 @media(max-width:440px){.menu-play-actions{grid-template-columns:repeat(2,minmax(0,max-content))}.watch-bids li,.watch-round-players li,.watch-round summary,.watch-scores li{padding-inline:12px}}
 
 /* The scorekeeper can enter every bid with two thumb controls. */
-.avoid-alert{display:flex;align-items:center;gap:12px;padding:12px 17px;margin:0 0 14px;color:#cfe6ff;background:#162942;border:1px solid #3f73b0;border-inline-start:5px solid #5aa4f5;border-radius:6px}
+.avoid-alert{display:flex;align-items:center;gap:12px;padding:12px 17px;margin:0 0 14px;color:#ffb5ae;background:#361a1d;border:1px solid #91484a;border-inline-start:5px solid #ff6768;border-radius:6px}
 .avoid-alert strong{font-size:1.12rem}
 .call-flag,.dash-flag,.risk-flag,.avoid-flag{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;width:max-content;max-width:100%;padding:2px 8px;border-radius:20px;font-size:.81rem;font-weight:780;line-height:1.35;white-space:nowrap}
 .call-flag{color:#d8ffe6;background:#19492d;border:1px solid #49bc76}
 .dash-flag{color:#f2e4ff;background:#3e215c;border:1px solid #a875eb}
-.risk-flag{color:#ffe0dd;background:#681e26;border:1px solid #ec646d}
-.avoid-flag{color:#dfeeff;background:#1a3a63;border:1px solid #5aa4f5}
+.risk-flag{color:#ffe3f3;background:#6d1f4e;border:1px solid #f472b6}
+.avoid-flag{color:#ffe0df;background:#65282d;border:1px solid #db747c}
 .watch-bids .risk-flag,.watch-round-players .risk-flag{margin-inline-start:6px}
 .risk-turn{font-size:.83rem;color:var(--muted)}
-.watch-bids .avoid-flag,.watch-round-players .avoid-flag,.ledger .avoid-flag{margin-inline-start:5px;color:#dfeeff}
+.watch-bids .avoid-flag,.watch-round-players .avoid-flag,.ledger .avoid-flag{margin-inline-start:5px;color:#ffe0df}
 .table-scene .table-seat.has-call,.arena-seat.has-call{border-color:#49bc76}
 .table-scene .table-seat.has-dash,.arena-seat.has-dash{border-color:#a875eb}
-.table-scene .table-seat.has-risk,.arena-seat.has-risk{border-color:#ec646d}
-.table-scene .table-seat.has-avoid,.arena-seat.has-avoid{border-color:#5aa4f5}
+.table-scene .table-seat.has-risk,.arena-seat.has-risk{border-color:#f472b6}
+.table-scene .table-seat.has-avoid,.arena-seat.has-avoid{border-color:#e65c65}
 .seat-flags{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:4px;max-width:100%}
 .table-seat .call-flag,.table-seat .dash-flag,.table-seat .risk-flag,.table-seat .avoid-flag{font-size:.7rem;padding:1px 6px}
 .arena-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}

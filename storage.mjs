@@ -1,12 +1,12 @@
-import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=44';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=44';
+import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=46';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=46';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
 const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
 const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles'];
-import {syncChampionship} from './championship.mjs?v=44';
-import {applyRoundRestart} from './round-restart.mjs?v=44';
+import {syncChampionship} from './championship.mjs?v=46';
+import {applyRoundRestart} from './round-restart.mjs?v=46';
 export const memoryKey=KEY;
 
 function cloneDomain(state){

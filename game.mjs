@@ -13,7 +13,7 @@ export const suits = [
 ];
 export const roles = { main:'Main Call', with:'With Call', dash:'Dash Call', super:'Super Call', normal:'Normal Call', risk:'Call Risk' };
 export const effectiveCallRole = (role,riskLevel) => role==='normal' && riskLevel>0?'risk':role;
-export const placementNames = ['King', 'Sub King', 'Up Coze', 'Coze'];
+export const placementNames = ['King', 'Sub King', 'Up Kooz', 'Kooz'];
 export const placementPoints = Object.freeze([3,1,0,-1]);
 export const kingStreakTarget = 3;
 export const idMap = Object.fromEntries(players.map(p => [p.id, p]));

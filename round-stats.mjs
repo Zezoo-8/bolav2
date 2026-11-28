@@ -1,5 +1,5 @@
-import {completedLeagueGames,savedLeagueScores,hasGuest,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=44';
-import {watchTables} from './league-sync.mjs?v=44';
+import {completedLeagueGames,savedLeagueScores,hasGuest,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=46';
+import {watchTables} from './league-sync.mjs?v=46';
 
 // The shared feed may contain the same score sheet as the phone recording it.
 export function statisticsGames(state){
