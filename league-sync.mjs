@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=47';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=48';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=47';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=47';
+import { syncChampionship } from './championship.mjs?v=48';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=48';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){

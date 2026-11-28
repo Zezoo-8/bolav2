@@ -3,7 +3,7 @@ export const players = [
   { id: 'dola', name: 'احمد عادل', alias: 'DOLA', mark: 'أ', ink: '#c3b6dd', bg: '#322c3e' },
   { id: 'afify', name: 'على عفيفى', alias: 'AFIFY', mark: 'ف', ink: '#bfcba9', bg: '#313825' },
   { id: 'zezo', name: 'عمر عبدالعزيز', alias: 'ZEZO', mark: 'ع', ink: '#abc8dd', bg: '#263540' },
-  { id: 'touka', name: 'محمد البيه', route: 'mohamed-el-beah', alias: '', mark: 'م', ink: '#a9c8b2', bg: '#23362b' },
+  { id: 'touka', name: 'محمد البيه', route: 'mohamed-el-beah', alias: 'TOUKA', mark: 'م', ink: '#a9c8b2', bg: '#23362b' },
   { id: 'awas', name: 'محمد القواس', alias: 'AWAS', mark: 'ق', ink: '#e0b2a5', bg: '#402d28' }
 ];
 export const suits = [
