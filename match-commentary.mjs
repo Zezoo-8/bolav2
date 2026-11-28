@@ -1,4 +1,4 @@
-import {fmt,findOnlyOutcome,isSaeeda,recordedCallTypes} from './game.mjs?v=43';
+import {fmt,findOnlyOutcome,isSaeeda,recordedCallTypes} from './game.mjs?v=44';
 
 const studioArchive={
   'a17a5a2c-b38a-48e0-98da-6accc9c7aafa':{

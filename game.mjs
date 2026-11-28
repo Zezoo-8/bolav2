@@ -148,6 +148,11 @@ export function declaredColorOrder(g,spec,round,seats=roundSeats(g)){
   const start=seats.indexOf(first);
   return start<0?order:seats.slice(start).concat(seats.slice(0,start));
 }
+export function roundStarter(g,spec=currentSpec(g),round=g.draft,seats=roundSeats(g)){
+  if(!spec)return '';
+  if(spec.kind==='color')return declaredColorOrder(g,spec,round,seats)[0]||'';
+  return auctionOrder(g)[0]||'';
+}
 export function callsDisplayOrder(g,spec=currentSpec(g),round=g.draft,seats=roundSeats(g)){
   if(spec.kind==='color'){
     const base=declaredColorOrder(g,spec,round,seats);
@@ -299,7 +304,8 @@ export function validateCalls(g) {
     if(requiredLevel===0 && riskPlayer)return 'مجموع الطلبات '+fmt(total)+' ومفيش ريسك في الراوند ده. شيل علامة Call Risk قبل تثبيت الكولات.';
     const fixed=spec.kind==='color' && !d.change;
     const leaders=g.seats.filter(id=>isLeadCall(d.calls[id].role));
-    if(!fixed && leaders.length!==1)return 'حدّد صاحب الـMain Call أو الـSuper Call على الترابيزة.';
+    if(leaders.length<1)return 'لازم تختار على الأقل لاعب واحد Main Call أو Super Call عشان الراوند تبدأ.';
+    if(leaders.length!==1)return 'حدّد صاحب الـMain Call أو الـSuper Call على الترابيزة.';
     const superId=g.seats.find(id=>d.calls[id].role==='super');
     if(superId && g.seats.some(id=>integer(d.calls[id].bid)>integer(d.calls[superId].bid)))
       return 'طلب الـSuper Call لازم يكون أعلى طلب على الترابيزة.';

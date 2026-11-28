@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=43';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=44';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=43';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=43';
+import { syncChampionship } from './championship.mjs?v=44';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=44';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -46,6 +46,7 @@ export function validLeagueEvent(event){
       (p.cardEditions==null || validSeatMap(p.cardEditions,p.seats,edition=>Object.hasOwn(deckEditions,edition))) &&
       (p.roundClock==null || (validDate(p.roundClock.startedAt) && Number.isSafeInteger(p.roundClock.pausedMs) && p.roundClock.pausedMs>=0 && (!p.roundClock.pausedAt || validDate(p.roundClock.pausedAt)))) &&
       validAvoidSeats(p.seats,p.avoidSeats) &&
+      (p.auctionFirst==null || p.seats.includes(p.auctionFirst)) &&
       (p.stage==='results' ? p.locked && p.seats.every(id=>validCall(p.locked.calls?.[id])) &&
         (p.locked.results==null || validSeatMap(p.locked.results,p.seats,r=>r && ['win','loss'].includes(r.outcome) && (r.delta==null || validPoints(r.delta)))) &&
         (p.locked.factor==null || Number.isSafeInteger(p.locked.factor) && p.locked.factor>0) &&
@@ -114,6 +115,8 @@ export function localTableHeads(state){
     if(g.tableRevision)head.tableRevision=g.tableRevision;
     if(g.ownerDeviceId)head.ownerDeviceId=g.ownerDeviceId;
     if(spec)head.spec={...spec};
+    const starter=(stage==='calls' || stage==='results') && spec ? roundStarter(g,spec,g.draft,seats) : '';
+    if(starter)head.auctionFirst=starter;
     if((stage==='calls' || stage==='results') && g.draft?.avoidSeats?.length)head.avoidSeats=[...g.draft.avoidSeats];
     if(stage==='results'){
       const d=g.draft,changed=changeDetails(d);
