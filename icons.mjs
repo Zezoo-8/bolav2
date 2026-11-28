@@ -32,7 +32,8 @@ const lines = {
   grid:['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
   phone:['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M10 5h4 M11 19h2'],
   share:['M12 15V3 M8 7l4-4 4 4 M7 10H4v11h16V10h-3'],
-  undo:['M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11']
+  undo:['M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
+  trash:['M3 6h18 M8 6V4h8v2 M6 6l1 14h10l1-14 M10 11v5 M14 11v5']
 };
 export const icon = (name,size=19) => '<canvas aria-hidden="true" class="icon" data-icon="'+name+'" data-size="'+size+'" style="width:'+size+'px;height:'+size+'px"></canvas>';
 export function drawIcons(root=document){

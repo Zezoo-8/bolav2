@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=37';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=42';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=37';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=37';
+import { syncChampionship } from './championship.mjs?v=42';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=42';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -28,6 +28,12 @@ export function validLeagueEvent(event){
       Array.isArray(p.reopenedGames) && p.reopenedGames.every(validRecordId) &&
       Array.isArray(p.removedAdjustments) && p.removedAdjustments.every(validRecordId) &&
       Array.isArray(p.liveResetIds) && p.liveResetIds.every(validRecordId);
+  }
+  if(event.kind==='delete'){
+    const prefix='delete:'+p.id+':';
+    return validRecordId(p.id) && !Object.hasOwn(Object.prototype,p.id) && !p.id.startsWith('league-opening-') &&
+      typeof event.key==='string' && event.key.startsWith(prefix) && validRecordId(event.key.slice(prefix.length)) &&
+      (p.ownerDeviceId==null || validRecordId(p.ownerDeviceId));
   }
   if(isSupersededEvent(event))return false;
   if(event.kind==='live'){
@@ -106,6 +112,7 @@ export function localTableHeads(state){
     head.cardEditions=Object.fromEntries(seats.filter(id=>!isGuestSeat(id)).map(id=>[id,savedCardEdition(state,id)||'heritage']));
     if(g.draft?.startedAt)head.roundClock={startedAt:g.draft.startedAt,pausedMs:g.draft.pausedMs??0,...(g.draft.pausedAt?{pausedAt:g.draft.pausedAt}:{})};
     if(g.tableRevision)head.tableRevision=g.tableRevision;
+    if(g.ownerDeviceId)head.ownerDeviceId=g.ownerDeviceId;
     if(spec)head.spec={...spec};
     if((stage==='calls' || stage==='results') && g.draft?.avoidSeats?.length)head.avoidSeats=[...g.draft.avoidSeats];
     if(stage==='results'){
@@ -174,7 +181,7 @@ export function pendingLeagueEvents(state){
     for(const [i,round] of g.rounds.entries()){
       const number=i+1,key='round:'+g.id+':'+number;
       if(sent.has(key))continue;
-      records.push({key,kind:'round',at:round.finishedAt??g.startedAt,payload:{id:g.id,number,round,seats:g.seats,startedAt:g.startedAt,...(g.tableRevision?{tableRevision:g.tableRevision}:{}),
+      records.push({key,kind:'round',at:round.finishedAt??g.startedAt,payload:{id:g.id,number,round,seats:g.seats,startedAt:g.startedAt,...(g.ownerDeviceId?{ownerDeviceId:g.ownerDeviceId}:{}),...(g.tableRevision?{tableRevision:g.tableRevision}:{}),
         seasonNumber:g.seasonNumber??1,trial:!!g.trial,exhibition:!!g.exhibition,leaguePlayers:g.leaguePlayers,
         titlePlayoff:g.titlePlayoff,colorRiskHolder:g.colorRiskHolder}});
     }
@@ -189,6 +196,7 @@ export function pendingLeagueEvents(state){
   }
   if(sync.config)records.push(sync.config);
   for(const u of sync.undos??[])if(!sent.has(u.key))records.push(u);
+  for(const d of sync.deletes??[])if(!sent.has(d.key))records.push(d);
   records.push(...Object.values(sync.liveOut??{}));
   return records;
 }
@@ -262,6 +270,27 @@ export function queueUndoChanges(state,before,at){
   const sync=state.leagueSync??={};
   (sync.undos??=[]).push({kind:'undo',key:'undo:'+uniqueId(),at,payload});
 }
+export function applyDeletePayload(state,p){
+  const sync=state.leagueSync??={}, id=p?.id;
+  if(!id || state.games.some(g=>g.id===id && !g.placementsOnly))return;
+  if(sync.rounds)delete sync.rounds[id];
+  if(sync.live)delete sync.live[id];
+  if(sync.liveOut)delete sync.liveOut[id];
+  const prefix='round:'+id+':';
+  if(sync.sent)sync.sent=sync.sent.filter(key=>!key.startsWith(prefix));
+}
+export function deleteOngoingGame(state,id,deviceId,at=new Date().toISOString()){
+  const localGame=state.active?.id===id?state.active:(state.paused||[]).find(g=>g.id===id);
+  if(!localGame)throw Error('البولة دي مش موجودة ضمن البُولات اللي بدأتها على الجهاز ده.');
+  if(localGame.ownerDeviceId && localGame.ownerDeviceId!==deviceId)throw Error('مسح البولة متاح بس من الجهاز اللي بدأها.');
+  if(state.active?.id===id)state.active=null;
+  state.paused=(state.paused||[]).filter(g=>g.id!==id);
+  const owner=localGame.ownerDeviceId||deviceId||'';
+  const payload={id,...(owner?{ownerDeviceId:owner}:{})};
+  applyDeletePayload(state,payload);
+  const sync=state.leagueSync??={};
+  (sync.deletes??=[]).push({kind:'delete',key:'delete:'+id+':'+uniqueId(),at,payload});
+}
 export function applyLeaguePage(state,records){
   const sync=state.leagueSync??={};
   let sent=new Set(sync.sent??[]);
@@ -278,6 +307,12 @@ export function applyLeaguePage(state,records){
       if(!ownUndo)applyUndoPayload(state,p,{local:false});
       sent=new Set(sync.sent);
       if(sync.undos)sync.undos=sync.undos.filter(u=>u.key!==event.key);
+      sent.add(event.key);
+    }else if(event.kind==='delete' && validLeagueEvent(event)){
+      sync.sent=[...sent];
+      applyDeletePayload(state,p);
+      sent=new Set(sync.sent);
+      if(sync.deletes)sync.deletes=sync.deletes.filter(d=>d.key!==event.key);
       sent.add(event.key);
     }else if(event.kind==='live'){
       applyLiveHead(state,event);
@@ -318,7 +353,9 @@ export function applyLeaguePage(state,records){
         const newer=p.timeline.at(-1).number>(old.at(-1)?.number??1);
         // Snapshot the outgoing season before applying the new season's opening balances.
         if(newer)syncChampionship(state,event.at);
-        state.settings=p.settings;
+        const nextSettings={...p.settings};
+        if(typeof nextSettings.name==='string' && nextSettings.name.includes('متكسش'))nextSettings.name=nextSettings.name.replaceAll('متكسش','استميشان');
+        state.settings=nextSettings;
         for(const item of p.timeline){
           const season=old.find(s=>s.number===item.number);
           if(!season)old.push({...item});else if(item.playoffWinner)season.playoffWinner=item.playoffWinner;

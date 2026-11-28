@@ -1,5 +1,5 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=37';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=42';
 
 export const currentSeason = state => state.seasons?.at(-1);
 export function seasonTable(state,games=completedLeagueGames(state)){

@@ -1,11 +1,12 @@
-import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=37';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=40';
+import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=42';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=42';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
+const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
 const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles'];
-import {syncChampionship} from './championship.mjs?v=37';
-import {applyRoundRestart} from './round-restart.mjs?v=37';
+import {syncChampionship} from './championship.mjs?v=42';
+import {applyRoundRestart} from './round-restart.mjs?v=42';
 export const memoryKey=KEY;
 
 function cloneDomain(state){
@@ -25,8 +26,31 @@ function writeUndoStack(stack){
   }
   try{localStorage.removeItem(UNDO_KEY);}catch{}
 }
+export function getDeviceId(){
+  try{
+    let id=localStorage.getItem(DEVICE_KEY);
+    if(!id || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(id)){id=uniqueId();localStorage.setItem(DEVICE_KEY,id);}
+    return id;
+  }catch{return 'local-device';}
+}
+export function isOwnedByDevice(state,g){
+  if(!g || g.finalOrder || g.stage==='archive')return false;
+  const isLocal=state.active?.id===g.id || (state.paused||[]).some(x=>x.id===g.id);
+  if(!isLocal)return false;
+  return !g.ownerDeviceId || g.ownerDeviceId===getDeviceId();
+}
 export function undoCount(){return readUndoStack().length;}
-export function lastUndoLabel(){return readUndoStack().at(-1)?.label||'';}
+export function lastUndoEntry(){return readUndoStack().at(-1)||null;}
+export function lastUndoLabel(){return lastUndoEntry()?.label||'';}
+export function clearUndoForGame(gameId){
+  const stack=readUndoStack().filter(entry=>{
+    const snap=entry?.stateSnapshot;
+    if(!snap)return true;
+    const touched=snap.active?.id===gameId || (snap.paused||[]).some(g=>g.id===gameId);
+    return !touched;
+  });
+  writeUndoStack(stack);
+}
 export function pushUndo(entry){
   const stack=readUndoStack();
   stack.push(entry);
@@ -64,6 +88,8 @@ export function readState(){
   if(data.format!==1 || !data.settings?.names || !Array.isArray(data.games) || !Array.isArray(data.adjustments))
     throw Error('تعذّرت قراءة البيانات المحفوظة. جرّب فتح التطبيق في نفس المتصفح.');
   data.settings.names=Object.fromEntries(players.map(p=>[p.id,p.name]));
+  if(typeof data.settings.name==='string' && data.settings.name.includes('متكسش'))data.settings.name=data.settings.name.replaceAll('متكسش','استميشان');
+  for(const s of data.seasons||[])if(typeof s?.name==='string' && s.name.includes('متكسش'))s.name=s.name.replaceAll('متكسش','استميشان');
   data.paused??=[];
   applyRoundRestart(data);
   data.settings.awards=[...placementPoints];

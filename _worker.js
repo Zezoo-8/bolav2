@@ -1,5 +1,5 @@
 const KEY = 'league-events-v1';
-const ALLOWED = new Set(['game', 'round', 'adjustment', 'config', 'live', 'placement', 'restart', 'undo']);
+const ALLOWED = new Set(['game', 'round', 'adjustment', 'config', 'live', 'placement', 'restart', 'undo', 'delete']);
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -58,6 +58,15 @@ async function handleLeaguePost(request, env) {
         if (e.kind === 'live' && liveReset.has(e.payload?.id)) return false;
         return true;
       });
+      seen = new Set(events.map(e => e.key));
+    }
+
+    if (rec.kind === 'delete') {
+      const id = rec.payload?.id;
+      if (!id || events.some(e => e.kind === 'game' && e.payload?.id === id)) continue;
+      const existingOwner = events.find(e => (e.kind === 'live' || e.kind === 'round') && e.payload?.id === id && e.payload?.ownerDeviceId)?.payload?.ownerDeviceId;
+      if (existingOwner && rec.payload?.ownerDeviceId !== existingOwner) continue;
+      events = events.filter(e => !((e.kind === 'live' || e.kind === 'round') && e.payload?.id === id));
       seen = new Set(events.map(e => e.key));
     }
 

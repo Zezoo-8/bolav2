@@ -45,7 +45,7 @@ export const fmt = value => new Intl.NumberFormat('ar-EG', {useGrouping:false}).
 export const signed = value => value > 0 ? '+' + fmt(value) : fmt(value);
 const defaultStreakBonus = 1;
 export const blankSettings = () => ({
-  name: 'دوري متكسش', target: 20, awards: [...placementPoints], streakBonus: defaultStreakBonus, absence: 1, extraRounds:true,
+  name: 'دوري استميشان', target: 20, awards: [...placementPoints], streakBonus: defaultStreakBonus, absence: 1, extraRounds:true,
   names: Object.fromEntries(players.map(p=>[p.id,p.name])),
   opening: Object.fromEntries(players.map(p=>[p.id,0]))
 });

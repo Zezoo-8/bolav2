@@ -893,13 +893,13 @@ html.at-table,html.at-table body{overflow:hidden}
 @media(max-width:420px){.round-meta{flex-wrap:wrap}.time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .studio-caption{color:var(--muted);font-weight:500;text-align:end}
 
-.top-actions{margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
-.top-actions .rules-link{margin-inline-start:0}
-.menu-header .top-actions{margin-inline-start:0}
-.undo-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:4px;padding:8px 14px;min-height:40px;font-size:.9rem;font-weight:700;color:var(--muted);background:#171c18;transition:background-color .15s,color .15s,border-color .15s}
-.undo-link.has-undo,.arena-undo.has-undo{color:var(--gold-bright);border-color:#78643a;background:#262319}
-.undo-link.has-undo:hover,.arena-undo.has-undo:hover{background:#342f20;border-color:var(--gold)}
-.undo-link:disabled{opacity:.38}
+.btn.undo-action{color:var(--gold-bright);border-color:#78643a;background:#262319}
+.btn.undo-action:hover{background:#342f20;border-color:var(--gold)}
+.btn.danger{background:#2f191b;border-color:#8a494c;color:#ffd0cb}
+.btn.danger:hover{background:#442225;border-color:#d07377;color:#fff0ee}
+.row-actions{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:auto;flex-shrink:0}
+.row-main-link{display:grid;gap:2px;flex:1;min-width:0}
+.row-main-link small{color:var(--muted)}
 .call-suits{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%}
 .suit-buttons{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
 .suit-choice{min-height:42px;padding:4px 10px;font-size:.88rem;gap:5px}
@@ -908,5 +908,4 @@ html.at-table,html.at-table body{overflow:hidden}
 .holder-field{flex-wrap:wrap}
 .holder-buttons{display:flex;flex-wrap:wrap;gap:6px}
 .holder-btn{min-height:38px;padding:4px 10px;font-size:.85rem}
-@media(max-width:670px){.top-actions{margin:0;gap:6px}.undo-link{min-height:38px;padding:6px 10px;font-size:.79rem}}
-@media(max-width:360px){.menu-header .undo-link{padding-inline:6px}}
+@media(max-width:670px){.row-actions{gap:6px}.row-actions .btn{padding:7px 10px;min-height:38px;font-size:.82rem}}
