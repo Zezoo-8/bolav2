@@ -1,5 +1,5 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=48';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=49';
 
 export const currentSeason = state => state.seasons?.at(-1);
 export function seasonTable(state,games=completedLeagueGames(state)){
@@ -14,26 +14,107 @@ function makeRace(rows,target){
   const first=leaders.reduce((a,b)=>b.games>a.games?b:a);
   return {first:first.id, games:first.games, target};
 }
+function scoreDistribution(points,streak,remaining,bonus){
+  const step=1/placementPoints.length, target=kingStreakTarget;
+  let states=new Map([[points+':'+(streak%target),1]]);
+  for(let game=0;game<remaining;game++){
+    const next=new Map();
+    for(const [key,prob] of states){
+      const sep=key.indexOf(':');
+      const pts=Number(key.slice(0,sep));
+      const run=Number(key.slice(sep+1));
+      for(let place=0;place<placementPoints.length;place++){
+        const nextRun=place===0?run+1:0;
+        const extra=place===0 && nextRun%target===0?bonus:0;
+        const nextKey=(pts+placementPoints[place]+extra)+':'+(nextRun%target);
+        next.set(nextKey,(next.get(nextKey)||0)+prob*step);
+      }
+    }
+    states=next;
+  }
+  const totals=new Map();
+  for(const [key,prob] of states){
+    const pts=Number(key.slice(0,key.indexOf(':')));
+    totals.set(pts,(totals.get(pts)||0)+prob);
+  }
+  const entries=[...totals.entries()].sort((a,b)=>a[0]-b[0]);
+  const below=new Map();
+  let acc=0;
+  for(const [pts,prob] of entries){below.set(pts,acc);acc+=prob;}
+  return {entries,totals,below};
+}
+function probBelow(dist,score){
+  if(dist.below.has(score))return dist.below.get(score);
+  const {entries}=dist;
+  if(!entries.length || score<=entries[0][0])return 0;
+  if(score>entries[entries.length-1][0])return 1;
+  let lo=0, hi=entries.length-1;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(entries[mid][0]<score)lo=mid+1;
+    else hi=mid;
+  }
+  return dist.below.get(entries[lo][0]);
+}
+function titleWinProbabilities(contenders,bonus){
+  const n=contenders.length;
+  if(!n)return new Map();
+  if(n===1)return new Map([[contenders[0].id,1]]);
+  const dists=contenders.map(row=>scoreDistribution(row.points,row.streak,row.remaining,bonus));
+  const probs=new Map();
+  for(let i=0;i<n;i++){
+    let win=0;
+    for(const [score,pScore] of dists[i].entries){
+      let ties=[1], dead=false;
+      for(let j=0;j<n;j++){
+        if(i===j)continue;
+        const less=probBelow(dists[j],score);
+        const equal=dists[j].totals.get(score)||0;
+        if(less===0 && equal===0){dead=true;break;}
+        const next=new Array(ties.length+(equal>0?1:0)).fill(0);
+        for(let t=0;t<ties.length;t++){
+          if(less>0)next[t]+=ties[t]*less;
+          if(equal>0)next[t+1]+=ties[t]*equal;
+        }
+        ties=next;
+      }
+      if(dead)continue;
+      let share=0;
+      for(let t=0;t<ties.length;t++)share+=ties[t]/(t+1);
+      win+=pScore*share;
+    }
+    probs.set(contenders[i].id,win);
+  }
+  return probs;
+}
 export function titleRace(state,rows=seasonTable(state)){
   const season=currentSeason(state);
-  if(!season?.race)return {phase:'open',chasing:[]};
-  if(season.winner)return {phase:'won',chasing:[],winner:season.winner};
-  const cap=season.race.games, bonus=state.settings.streakBonus;
+  if(!season?.race)return {phase:'open',chasing:[],contenders:[],probabilities:new Map()};
+  if(season.winner)return {phase:'won',chasing:[],contenders:[],probabilities:new Map([[season.winner,1]]),winner:season.winner};
+  const cap=season.race.games, bonus=Number(state.settings.streakBonus||0);
   const chances=rows.map(row=>{
     const remaining=Math.max(0,cap-row.games);
-    const triples=Math.floor((row.streak%kingStreakTarget+remaining)/kingStreakTarget);
-    return {id:row.id,points:row.points,games:row.games,remaining,
+    const streak=row.streak??0;
+    const triples=Math.floor((streak%kingStreakTarget+remaining)/kingStreakTarget);
+    return {id:row.id,points:row.points,games:row.games,streak,remaining,
+      isFirst:row.id===season.race.first,
       maximum:row.points+remaining*placementPoints[0]+triples*bonus};
   });
   // Someone with games in hand can still lose a point per game. A provisional lead may shrink.
   const benchmark=Math.max(...chances.map(row=>row.points+row.remaining*placementPoints[3]));
   const chasing=chances.filter(row=>row.remaining>0 && row.maximum>=benchmark);
+  const alive=chances.filter(row=>row.maximum>=benchmark);
+  const probabilities=titleWinProbabilities(alive,bonus);
+  const contenders=chances
+    .filter(row=>row.isFirst || row.maximum>=benchmark)
+    .map(row=>({...row,probability:probabilities.get(row.id)??0}))
+    .sort((a,b)=>b.probability-a.probability || b.points-a.points || b.maximum-a.maximum);
   const leaders=rows.filter(row=>row.points===rows[0].points).map(row=>row.id);
   const phase=chasing.length?'catchup':leaders.length===1?'decided':'tie';
   const decider=phase==='tie'?state.games.slice().reverse().find(g=>g.seasonNumber===season.number && g.titlePlayoff &&
     !hasGuest(g) && !g.exhibition && leaders.length===g.titlePlayoff.length &&
     leaders.every(id=>g.titlePlayoff.includes(id) && g.finalOrder?.includes(id))):null;
-  return {phase,chasing,leaders,benchmark,decider};
+  return {phase,chasing,contenders,probabilities,leaders,benchmark,decider};
 }
 export function syncChampionship(state,at){
   const legacy=!state.seasons;

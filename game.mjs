@@ -154,20 +154,7 @@ export function roundStarter(g,spec=currentSpec(g),round=g.draft,seats=roundSeat
   return auctionOrder(g)[0]||'';
 }
 export function callsDisplayOrder(g,spec=currentSpec(g),round=g.draft,seats=roundSeats(g)){
-  if(spec.kind==='color'){
-    const base=declaredColorOrder(g,spec,round,seats);
-    if(!base.length || round?.change)return base;
-    const lead=seats.find(id=>isLeadCall(round?.calls?.[id]?.role));
-    if(!lead)return base;
-    const start=seats.indexOf(lead);
-    return start<0?base:seats.slice(start).concat(seats.slice(0,start));
-  }
-  const lead=seats.find(id=>isLeadCall(round?.calls?.[id]?.role));
-  if(lead){
-    const start=seats.indexOf(lead);
-    if(start>=0)return seats.slice(start).concat(seats.slice(0,start));
-  }
-  return auctionOrder(g);
+  return spec.kind==='color'?declaredColorOrder(g,spec,round,seats):auctionOrder(g);
 }
 export const totals = g => Object.fromEntries(g.seats.map(id=>[id,g.rounds.reduce((sum,r)=>sum+Math.round(r.results[id].delta*1000),0)/1000]));
 export function scoreTimeline(game){
@@ -783,8 +770,9 @@ export function leagueRows(state, games=state.games) {
 export function groupMatchups(games, selection) {
   const ids = [...new Set(selection)];
   const counts = Object.fromEntries(ids.map(id => [id, [0, 0, 0, 0]]));
+  const ahead = Object.fromEntries(ids.map(id => [id, 0]));
   const matches = [];
-  if (ids.length < 2 || ids.length > 4) return { counts, matches };
+  if (ids.length < 2 || ids.length > 4) return { counts, ahead, matches };
 
   for (let i = games.length - 1; i >= 0; i--) {
     const game = games[i];
@@ -793,10 +781,15 @@ export function groupMatchups(games, selection) {
     if (!Array.isArray(order) || order.length !== 4 || new Set(order).size !== 4) continue;
     const places = Object.fromEntries(ids.map(id => [id, order.indexOf(id)]));
     if (ids.some(id => places[id] < 0)) continue;
-    for (const id of ids) counts[id][places[id]]++;
-    matches.push({ game, number: i + 1, places });
+    let top = ids[0];
+    for (const id of ids) {
+      counts[id][places[id]]++;
+      if (places[id] < places[top]) top = id;
+    }
+    ahead[top]++;
+    matches.push({ game, number: i + 1, places, top });
   }
-  return { counts, matches };
+  return { counts, ahead, matches };
 }
 
 export function roundName(spec,replayFactor=2) {

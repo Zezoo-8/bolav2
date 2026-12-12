@@ -1,17 +1,17 @@
 import { players,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=48';
-import { icon,drawIcons } from './icons.mjs?v=48';
-import {currentSeason,seasonTable,titleRace,titleCount,followingSeason,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=48';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=48';
-import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=48';
+  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=49';
+import { icon,drawIcons } from './icons.mjs?v=49';
+import {currentSeason,seasonTable,titleRace,titleCount,followingSeason,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=49';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=49';
+import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=49';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=48';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=48';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=48';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=48';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=49';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=49';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=49';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=49';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=48';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=49';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -41,6 +41,15 @@ const name=id=>esc(playerName(id));
 const tricks=n=>n===1?'لمّة واحدة':n===2?'لمّتين':fmt(n)+(n>=3&&n<=10?' لمّات':' لمّة');
 const nTag=v=>'<bdi class="num">'+fmt(v)+'</bdi>';
 const sTag=v=>'<bdi dir="ltr" class="num">'+signed(v)+'</bdi>';
+const pctFmt=new Intl.NumberFormat('ar-EG',{useGrouping:false,maximumFractionDigits:1});
+function formatChance(prob){
+  const pct=prob*100;
+  if(pct<=0)return '٠٪';
+  if(pct>=100)return '١٠٠٪';
+  if(pct<0.1)return '&lt;٠٫١٪';
+  if(pct>99.9)return '&gt;٩٩٫٩٪';
+  return pctFmt.format(Math.round(pct*10)/10).replace(/\u061c/g,'')+'٪';
+}
 const mark=(id)=>getSuit(id)?.mark||'—';
 const suitLabel=id=>{const s=getSuit(id);return s?s.mark+' '+s.name:'';};
 const placeLabels=placementNames.map(label=>'<bdi lang="en" dir="ltr">'+label+'</bdi>');
@@ -148,11 +157,32 @@ function matchupTotals(ids,counts){
     '<table class="matchup-table" aria-label="عدد مرات كل مركز في البُولات المشتركة"><thead><tr><th scope="col">اللاعب</th>'+headers+'</tr></thead><tbody>'+rows+'</tbody></table>');
 }
 
+function matchupSummary(ids,ahead,total){
+  if(!total)return '';
+  const ranked=[...ids].sort((a,b)=>ahead[b]-ahead[a] || ids.indexOf(a)-ids.indexOf(b));
+  const best=ahead[ranked[0]];
+  const leaders=ranked.filter(id=>ahead[id]===best);
+  const tied=leaders.length>1;
+  const othersLabel=ids.length===2?'التاني':'الباقيين';
+  const headline=tied
+    ?'<strong>تعادل بين '+leaders.map(name).join(' و')+'</strong><p>كل واحد كسبان '+nTag(best)+' من '+nTag(total)+' بولة مشتركة (<bdi class="num">'+formatChance(best/total)+'</bdi>).</p>'
+    :'<strong>'+name(leaders[0])+'</strong><p>كسبان '+nTag(best)+' من '+nTag(total)+' بولة مشتركة (سابق '+othersLabel+' بنسبة <bdi class="num">'+formatChance(best/total)+'</bdi>).</p>';
+  const bars=ranked.map(id=>{
+    const wins=ahead[id],pct=(wins/total*100).toFixed(1),isTop=wins===best;
+    return '<li'+(isTop?' class="is-leader"':'')+'><div class="matchup-h2h-row">'+person(id,false)+
+      '<span class="matchup-h2h-score">'+nTag(wins)+' من '+nTag(total)+'</span></div>'+
+      '<div class="matchup-h2h-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div></li>';
+  }).join('');
+  return panel('matchup-summary',boxHead(tied?'نتيجة المواجهة':'الكسبان في المواجهة','crown')+
+    '<div class="matchup-verdict'+(tied?' is-tie':'')+'">'+headline+'</div>'+
+    '<ul class="matchup-h2h-list">'+bars+'</ul>');
+}
+
 function matchupHistory(ids,matches){
-  const rows=matches.map(({game,number,places})=>{
+  const rows=matches.map(({game,number,places,top})=>{
     const date=game.finishedAt?'<time datetime="'+esc(game.finishedAt)+'">'+dateText(game.finishedAt)+'</time>':esc(gameDate(game));
     const detail='#detail/'+encodeURIComponent(game.id)+'/matchups/'+ids.map(playerRoute).join(',');
-    const result=ids.map(id=>'<div><dt>'+name(id)+'</dt><dd>'+placeLabels[places[id]]+'</dd></div>').join('');
+    const result=ids.map(id=>'<div'+(id===top?' class="is-top"':'')+'><dt>'+name(id)+'</dt><dd>'+placeLabels[places[id]]+'</dd></div>').join('');
     return '<li><a class="matchup-game-link" href="'+detail+'" aria-label="تفاصيل بُولة '+fmt(number)+'"><strong>بُولة '+nTag(number)+'</strong>'+date+icon('chevron',15)+'</a><dl>'+result+'</dl></li>';
   }).join('');
   return panel('matchup-history',boxHead('مركز كل لاعب في كل بُولة','history')+
@@ -161,7 +191,7 @@ function matchupHistory(ids,matches){
 
 function matchupsPage(){
   const ids=matchupSelection();
-  const {counts,matches}=groupMatchups(completedLeagueGames(state),ids);
+  const {counts,ahead,matches}=groupMatchups(completedLeagueGames(state),ids);
   const choices=players.map(p=>{
     const on=ids.includes(p.id),disabled=!on&&ids.length===4;
     return '<label class="matchup-choice'+(on?' chosen':'')+(disabled?' unavailable':'')+'">'+avatar(p.id)+
@@ -171,7 +201,7 @@ function matchupsPage(){
   const count=ids.length>=2?'<span class="shared-total" role="status">البُولات المشتركة '+nTag(matches.length)+'</span>':'';
   const picker=panel('matchup-picker',boxHead('اختار اللعيبة','people',count)+
     '<div class="matchup-choices" role="group" aria-label="لاعيبة المواجهة">'+choices+'</div>');
-  const results=ids.length>=2?'<div class="matchup-report">'+matchupTotals(ids,counts)+matchupHistory(ids,matches)+'</div>':
+  const results=ids.length>=2?matchupSummary(ids,ahead,matches.length)+'<div class="matchup-report">'+matchupTotals(ids,counts)+matchupHistory(ids,matches)+'</div>':
     '<p class="matchup-prompt" role="status">'+(ids.length?'اختار لاعب كمان عشان تشوف مواجهاتهم.':'اختار لاعبين على الأقل عشان تشوف مواجهاتهم.')+'</p>';
   return title('المواجهات','اختار من ٢ لـ٤ لعيبة من الستة عشان تشوف البُولات اللي لعبوها كلهم سوا.',
     '<a class="btn quiet" href="#league">'+icon('trophy',16)+'ترتيب الدوري</a>')+picker+results;
@@ -464,15 +494,30 @@ function titleRacePanel(rows){
   if(race.phase==='open')return '';
   const heading=boxHead('حسم الدوري','crown');
   if(race.phase==='won')return panel('title-race',heading+'<div class="race-body"><strong class="season-winner">★ '+name(race.winner)+'</strong><p>بطل الدوري رقم '+fmt(season.number)+' برصيد '+fmt(rows[0].points)+' نقطة. عدد النجوم فوق كارته '+fmt(titleCount(state,race.winner))+'.</p>'+btn('next-season','بدء دوري جديد','quiet','plus')+'</div>');
+  const probCell=prob=>{
+    const width=Math.max(prob>0?3:0,Math.min(100,prob*100)).toFixed(1);
+    return '<span class="race-prob"><bdi class="num">'+formatChance(prob)+'</bdi><i aria-hidden="true"><i style="width:'+width+'%"></i></i></span>';
+  };
   if(race.phase==='tie'){
+    const tiedRows=race.contenders.filter(row=>race.leaders.includes(row.id));
+    const chances=tiedRows.map(row=>'<tr><th scope="row">'+name(row.id)+'</th><td>'+probCell(row.probability)+'</td></tr>').join('');
     const action=race.decider||race.leaders.length>4?
       '<form id="playoff-winner" class="field"><label>مين حسم الفاصلة على الترابيزة؟<select name="champion" required>'+opt('','اختار البطل','')+race.leaders.map(id=>opt(id,playerName(id),'')).join('')+'</select></label><button class="btn primary" type="submit">تسجيل بطل الفاصلة</button></form>':
       btn(state.active?'resume':'new',state.active?'كمّل البُولة':'ابدأ البُولة الفاصلة','primary','play');
-    return panel('title-race',heading+'<div class="race-body"><strong>بُولة فاصلة على النجمة</strong><p>'+race.leaders.map(name).join(' و')+' متعادلين على '+fmt(rows[0].points)+' نقطة.</p>'+action+'</div>');
+    return panel('title-race',heading+'<div class="race-body"><strong>بُولة فاصلة على النجمة</strong><p>'+race.leaders.map(name).join(' و')+' متعادلين على '+fmt(rows[0].points)+' نقطة.</p>'+action+'</div>'+
+      '<div class="table-wrap"><table class="race-table" aria-label="فرص الفاصلة"><thead><tr><th>اللاعب</th><th>الاحتمال</th></tr></thead><tbody>'+chances+'</tbody></table></div>');
   }
-  const chances=race.chasing.map(row=>'<tr><th scope="row">'+name(row.id)+'</th><td>'+nTag(row.remaining)+'</td><td>'+nTag(row.maximum)+'</td></tr>').join('');
-  return panel('title-race',heading+'<div class="race-body"><strong>'+name(season.race.first)+' مستني حسم الدوري</strong><p>لعب '+fmt(season.race.games)+' بولة. اللعيبة دول لسه يقدروا يعادلوا أو يتصدّروا.</p></div>'+
-    '<table class="race-table" aria-label="فرص حسم الدوري"><thead><tr><th>اللاعب</th><th>بولات باقية</th><th>أقصى نقط</th></tr></thead><tbody>'+chances+'</tbody></table>');
+  const chances=race.contenders.map(row=>{
+    const roleText=row.isFirst?'كمّل '+fmt(season.race.target):row.remaining===0?'مستني الحسم':'';
+    const badge=roleText?'<small class="race-role">'+roleText+'</small>':'';
+    return '<tr'+(row.isFirst?' class="race-first"':'')+'><th scope="row">'+name(row.id)+badge+'</th><td>'+nTag(row.remaining)+'</td><td>'+nTag(row.maximum)+'</td><td>'+probCell(row.probability)+'</td></tr>';
+  }).join('');
+  const note=Number(state.settings.streakBonus||0)>0
+    ?'الاحتمال على افتراض تساوي فرص المراكز الأربعة، شامل بونص ٣ كينج والفاصلة عند التعادل.'
+    :'الاحتمال على افتراض تساوي فرص المراكز الأربعة، مع الفاصلة عند التعادل.';
+  return panel('title-race',heading+'<div class="race-body"><strong>'+name(season.race.first)+' مستني حسم الدوري</strong><p>لعب '+fmt(season.race.games)+' بولة. فرص الفوز بالدوري لكل المنافسين.</p></div>'+
+    '<div class="table-wrap"><table class="race-table" aria-label="فرص حسم الدوري"><thead><tr><th>اللاعب</th><th>باقي</th><th>أقصى</th><th>الاحتمال</th></tr></thead><tbody>'+chances+'</tbody></table></div>'+
+    '<p class="race-note">'+note+'</p>');
 }
 
 function league(){
