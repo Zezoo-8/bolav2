@@ -22,6 +22,12 @@ export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.sta
 export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
 export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
+export function isFillerSeat(game, id) {
+  if (!game || !id || hasGuest(game) || game.exhibition) return false;
+  if (Array.isArray(game.titlePlayoff) && game.titlePlayoff.length) return !game.titlePlayoff.includes(id);
+  if (Array.isArray(game.leaguePlayers)) return !game.leaguePlayers.includes(id);
+  return false;
+}
 export const getSuit = id => suits.find(item => item.id === id);
 export const uniqueId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
 export function integer(value) {
@@ -771,8 +777,10 @@ export function groupMatchups(games, selection) {
   const ids = [...new Set(selection)];
   const counts = Object.fromEntries(ids.map(id => [id, [0, 0, 0, 0]]));
   const ahead = Object.fromEntries(ids.map(id => [id, 0]));
+  const fillerAhead = Object.fromEntries(ids.map(id => [id, 0]));
   const matches = [];
-  if (ids.length < 2 || ids.length > 4) return { counts, ahead, matches };
+  const fillerMatches = [];
+  if (ids.length < 2 || ids.length > 4) return { counts, ahead, fillerAhead, matches, fillerMatches };
 
   for (let i = games.length - 1; i >= 0; i--) {
     const game = games[i];
@@ -783,13 +791,19 @@ export function groupMatchups(games, selection) {
     if (ids.some(id => places[id] < 0)) continue;
     let top = ids[0];
     for (const id of ids) {
-      counts[id][places[id]]++;
       if (places[id] < places[top]) top = id;
     }
+    const fillers = ids.filter(id => isFillerSeat(game, id));
+    if (fillers.length) {
+      fillerAhead[top]++;
+      fillerMatches.push({ game, number: i + 1, places, top, fillers });
+      continue;
+    }
+    for (const id of ids) counts[id][places[id]]++;
     ahead[top]++;
     matches.push({ game, number: i + 1, places, top });
   }
-  return { counts, ahead, matches };
+  return { counts, ahead, fillerAhead, matches, fillerMatches };
 }
 
 export function roundName(spec,replayFactor=2) {

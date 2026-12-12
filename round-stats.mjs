@@ -1,5 +1,5 @@
-import {completedLeagueGames,savedLeagueScores,hasGuest,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=49';
-import {watchTables} from './league-sync.mjs?v=49';
+import {completedLeagueGames,savedLeagueScores,hasGuest,isFillerSeat,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=50';
+import {watchTables} from './league-sync.mjs?v=50';
 
 // The shared feed may contain the same score sheet as the phone recording it.
 export function statisticsGames(state){
@@ -24,13 +24,12 @@ export function leagueCallStatistics(state){
   const {games,ongoing}=savedLeagueScores(state);
   return roundStatistics([...games,...ongoing],{league:true});
 }
-export function roundStatistics(games,{league=false}={}){
+export function roundStatistics(games,{league=false,excludeFillers=league}={}){
   const byPlayer=new Map(league?players.map(({id})=>[id,playerRoundStats(id)]):[]);
   let counted=0,scratched=0;
   for(const g of games){
     if(!g.seats || g.placementsOnly || (league && (hasGuest(g) || g.exhibition)))continue;
-    const eligible=league && (g.titlePlayoff??g.leaguePlayers);
-    const members=eligible?g.seats.filter(id=>eligible.includes(id)):g.seats;
+    const members=excludeFillers?g.seats.filter(id=>!isFillerSeat(g,id)):g.seats;
     if(!members.length)continue;
     for(const id of members)if(!byPlayer.has(id))byPlayer.set(id,playerRoundStats(id));
     for(const round of g.rounds??[]){

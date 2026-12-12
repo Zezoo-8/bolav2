@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=49';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=50';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=49';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=49';
+import { syncChampionship } from './championship.mjs?v=50';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=50';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -47,6 +47,8 @@ export function validLeagueEvent(event){
       (p.roundClock==null || (validDate(p.roundClock.startedAt) && Number.isSafeInteger(p.roundClock.pausedMs) && p.roundClock.pausedMs>=0 && (!p.roundClock.pausedAt || validDate(p.roundClock.pausedAt)))) &&
       validAvoidSeats(p.seats,p.avoidSeats) &&
       (p.auctionFirst==null || p.seats.includes(p.auctionFirst)) &&
+      (p.leaguePlayers==null || (validListOfMembers(p.leaguePlayers) && p.leaguePlayers.every(id=>p.seats.includes(id)))) &&
+      (p.titlePlayoff==null || validListOfMembers(p.titlePlayoff)) &&
       (p.stage==='results' ? p.locked && p.seats.every(id=>validCall(p.locked.calls?.[id])) &&
         (p.locked.results==null || validSeatMap(p.locked.results,p.seats,r=>r && ['win','loss'].includes(r.outcome) && (r.delta==null || validPoints(r.delta)))) &&
         (p.locked.factor==null || Number.isSafeInteger(p.locked.factor) && p.locked.factor>0) &&
@@ -114,6 +116,8 @@ export function localTableHeads(state){
     if(g.draft?.startedAt)head.roundClock={startedAt:g.draft.startedAt,pausedMs:g.draft.pausedMs??0,...(g.draft.pausedAt?{pausedAt:g.draft.pausedAt}:{})};
     if(g.tableRevision)head.tableRevision=g.tableRevision;
     if(g.ownerDeviceId)head.ownerDeviceId=g.ownerDeviceId;
+    if(Array.isArray(g.leaguePlayers))head.leaguePlayers=[...g.leaguePlayers];
+    if(Array.isArray(g.titlePlayoff))head.titlePlayoff=[...g.titlePlayoff];
     if(spec)head.spec={...spec};
     const starter=(stage==='calls' || stage==='results') && spec ? roundStarter(g,spec,g.draft,seats) : '';
     if(starter)head.auctionFirst=starter;
@@ -166,7 +170,9 @@ export function watchTables(state){
     if(closed.has(id))continue;
     const g=archived.get(id),head=heads.get(id),rounds=g?.rounds??[];
     const live=head && head.completed>=rounds.length?head:null;
-    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live});
+    const leaguePlayers=head?.leaguePlayers??g?.leaguePlayers;
+    const titlePlayoff=head?.titlePlayoff??g?.titlePlayoff;
+    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live,...(leaguePlayers?{leaguePlayers}:{}),...(titlePlayoff?{titlePlayoff}:{})});
   }
   return tables.sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt)||a.id.localeCompare(b.id));
 }

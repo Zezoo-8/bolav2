@@ -1,5 +1,5 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=49';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame} from './game.mjs?v=50';
 
 export const currentSeason = state => state.seasons?.at(-1);
 export function seasonTable(state,games=completedLeagueGames(state)){
@@ -169,8 +169,7 @@ export function leagueLineup(state,seats){
     return {seasonNumber:number,titlePlayoff:[...race.leaders],leaguePlayers:[]};
   }
   if(race.phase==='catchup'){
-    if(seats.includes(season.race.first))throw Error('اللي وصل لهدف الدوري موقف لعب رسمي لحد الحسم.');
-    const eligible=race.chasing.filter(row=>seats.includes(row.id)).map(row=>row.id);
+    const eligible=race.chasing.filter(row=>row.id!==season.race.first && seats.includes(row.id)).map(row=>row.id);
     if(!eligible.length)throw Error('اختار لاعب على الأقل عنده بُولة مؤجّلة ومنافس على الدوري.');
     return {seasonNumber:number,leaguePlayers:eligible};
   }
@@ -198,7 +197,7 @@ export function resumeLeagueGame(state,game){
   }
   if(race.phase==='catchup'){
     const previous=game.leaguePlayers||game.seats;
-    game.leaguePlayers=race.chasing.filter(row=>previous.includes(row.id)).map(row=>row.id);
+    game.leaguePlayers=race.chasing.filter(row=>row.id!==season.race.first && previous.includes(row.id)).map(row=>row.id);
     if(!game.leaguePlayers.length)game.exhibition=true;
   }else if(race.phase==='tie' && (!game.titlePlayoff || !race.leaders.every(id=>game.titlePlayoff.includes(id)))){
     game.exhibition=true;game.leaguePlayers=[];
