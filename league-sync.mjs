@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=51';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=52';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=51';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=51';
+import { syncChampionship } from './championship.mjs?v=52';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=52';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -14,7 +14,7 @@ export const validSeatList = ids => Array.isArray(ids) && ids.length===4 && new 
 const validPoints = n => Number.isFinite(n) && Number.isSafeInteger(Math.round(n*1000));
 const validListOfMembers = ids => Array.isArray(ids) && ids.every(id=>typeof id==='string' && Object.hasOwn(idMap,id));
 const leagueTimeline = state => state.seasons ?? [{number:1}];
-const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{})}))});
+const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
 
 export function validLeagueEvent(event){
   if(!event || !validDate(event.at) || !event.payload || typeof event.payload!=='object')return false;
@@ -60,7 +60,7 @@ export function validLeagueEvent(event){
       Array.isArray(s.awards) && s.awards.join(',')==='3,1,0,-1' && Number.isInteger(s.target) && s.target>0 && s.target<=999999 &&
       [s.streakBonus,s.absence].every(n=>Number.isInteger(n)&&n>=0&&n<=999999) && typeof s.extraRounds==='boolean' &&
       s.opening && Object.keys(idMap).every(id=>Number.isInteger(s.opening[id])&&Math.abs(s.opening[id])<=999999) &&
-      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.playoffWinner||Object.hasOwn(idMap,item.playoffWinner)));
+      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.playoffWinner||Object.hasOwn(idMap,item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
   }
   if(event.kind==='adjustment')return validRecordId(p.key) && event.key==='adjustment:'+p.key && Object.hasOwn(idMap,p.id) &&
     Number.isSafeInteger(p.delta) && validSeasonNumber(p.seasonNumber??1) && event.at===p.at;
@@ -367,7 +367,14 @@ export function applyLeaguePage(state,records){
         state.settings=nextSettings;
         for(const item of p.timeline){
           const season=old.find(s=>s.number===item.number);
-          if(!season)old.push({...item});else if(item.playoffWinner)season.playoffWinner=item.playoffWinner;
+          if(!season)old.push({...item});
+          else{
+            if(item.playoffWinner)season.playoffWinner=item.playoffWinner;
+            if(item.ended){
+              season.ended=true;
+              if(item.endedAt && !season.endedAt)season.endedAt=item.endedAt;
+            }
+          }
         }
         state.seasons=old;
       }

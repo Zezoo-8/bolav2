@@ -1,9 +1,11 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt} from './game.mjs?v=51';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt} from './game.mjs?v=52';
 
 export const currentSeason = state => state.seasons?.at(-1);
-export function seasonTable(state,games=completedLeagueGames(state)){
-  return leagueRows(state,games);
+export function seasonTable(state,games){
+  const season=currentSeason(state);
+  if(!games && season?.ended && season.finalTable)return season.finalTable;
+  return leagueRows(state,games??completedLeagueGames(state));
 }
 export function titleCount(state,id){
   return (state.seasons||[]).filter(season=>season.winner===id).length;
@@ -89,7 +91,7 @@ function titleWinProbabilities(contenders,bonus){
 }
 export function titleRace(state,rows=seasonTable(state)){
   const season=currentSeason(state);
-  if(!season?.race)return {phase:'open',cap:null,chasing:[],underCap:[],contenders:[],probabilities:new Map()};
+  if(!season?.race)return {phase:'open',ended:false,cap:null,chasing:[],underCap:[],contenders:[],probabilities:new Map()};
   const cap=season.race.games, bonus=Number(state.settings.streakBonus||0);
   const chances=rows.map(row=>{
     const remaining=Math.max(0,cap-row.games);
@@ -99,8 +101,9 @@ export function titleRace(state,rows=seasonTable(state)){
       isFirst:row.id===season.race.first,
       maximum:row.points+remaining*placementPoints[0]+triples*bonus};
   });
-  const underCap=chances.filter(row=>row.remaining>0);
-  if(season.winner)return {phase:'won',cap,chasing:[],underCap,contenders:[],probabilities:new Map([[season.winner,1]]),winner:season.winner};
+  const ended=Boolean(season.winner && season.ended);
+  const underCap=ended?[]:chances.filter(row=>row.remaining>0);
+  if(season.winner)return {phase:'won',ended,cap,chasing:[],underCap,contenders:[],probabilities:new Map([[season.winner,1]]),winner:season.winner};
   // Someone with games in hand can still lose a point per game. A provisional lead may shrink.
   const benchmark=Math.max(...chances.map(row=>row.points+row.remaining*placementPoints[3]));
   const chasing=chances.filter(row=>row.remaining>0 && row.maximum>=benchmark);
@@ -115,13 +118,17 @@ export function titleRace(state,rows=seasonTable(state)){
   const decider=phase==='tie'?state.games.slice().reverse().find(g=>g.seasonNumber===season.number && g.titlePlayoff &&
     !hasGuest(g) && !g.exhibition && leaders.length===g.titlePlayoff.length &&
     leaders.every(id=>g.titlePlayoff.includes(id) && g.finalOrder?.includes(id))):null;
-  return {phase,cap,chasing,underCap,contenders,probabilities,leaders,benchmark,decider};
+  return {phase,ended:false,cap,chasing,underCap,contenders,probabilities,leaders,benchmark,decider};
 }
 export function syncChampionship(state,at){
   const legacy=!state.seasons;
   state.seasons??=[{number:1}];
   const season=currentSeason(state);
-  const rows=seasonTable(state);
+  if(season.winner && season.ended){
+    if(!season.finalTable)season.finalTable=leagueRows(state,completedLeagueGames(state));
+    return;
+  }
+  const rows=leagueRows(state,completedLeagueGames(state));
   if(season.winner){
     season.finalTable=rows;
     return;
@@ -169,6 +176,7 @@ export function leagueLineup(state,seats){
   const race=titleRace(state);
   const eligible=race.underCap.filter(row=>seats.includes(row.id)).map(row=>row.id);
   if(race.phase==='won'){
+    if(race.ended)throw Error('الدوري الحالي انتهى واتقفل ترتيبه. ابدأ دوري جديد من صفحة الترتيب أو اختار ضيف لبُولة ودّية.');
     if(eligible.length)return {seasonNumber:number,leaguePlayers:eligible};
     throw Error('الكل كمّل '+fmt(race.cap)+' بولة والدوري اتحسم. ابدأ دوري جديد من صفحة الترتيب أو اختار ضيف لبُولة ودّية.');
   }
@@ -202,7 +210,7 @@ export function resumeLeagueGame(state,game){
   if(hasGuest(game))return;
   const season=currentSeason(state),race=titleRace(state);
   game.seasonNumber??=1;
-  if(game.exhibition || game.seasonNumber!==(season?.number??1)){
+  if(game.exhibition || game.seasonNumber!==(season?.number??1) || (season?.winner && season?.ended)){
     game.exhibition=true;game.leaguePlayers=[];return;
   }
   const previous=game.leaguePlayers||game.seats;
@@ -233,10 +241,25 @@ export function continueSavedGame(state,id,parkGameId=null){
   resumeTableClock(game,at);
   state.active=game;
 }
+export function endCurrentSeason(state,at=new Date().toISOString()){
+  const season=currentSeason(state);
+  if(!season?.winner)throw Error('لازم المركز الأول يتحسم قبل إنهاء الدوري.');
+  if(season.ended)return;
+  season.finalTable=leagueRows(state,completedLeagueGames(state));
+  season.ended=true;
+  season.endedAt=at;
+  for(const game of [...(state.paused||[]),state.active]){
+    if(game && !hasGuest(game) && (game.seasonNumber??1)===season.number){
+      game.exhibition=true;
+      game.leaguePlayers=[];
+    }
+  }
+}
 export function followingSeason(state){
   const previous=currentSeason(state);
   if(!previous?.winner)throw Error('لازم الدوري الحالي يتحسم الأول.');
-  previous.finalTable=seasonTable(state);
+  if(!previous.ended || !previous.finalTable)previous.finalTable=leagueRows(state,completedLeagueGames(state));
+  previous.ended=true;
   state.seasons.push({number:previous.number+1});
   state.settings.opening=Object.fromEntries(players.map(p=>[p.id,0]));
 }
