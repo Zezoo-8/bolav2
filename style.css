@@ -962,3 +962,8 @@ html.at-table,html.at-table body{overflow:hidden}
 .matchup-filler-note{margin:0;padding:10px 20px;border-bottom:1px solid var(--rule);color:var(--muted);font-size:.86rem;line-height:1.5}
 .career-fillers{margin-top:16px;border-top:1px dashed #69756e}
 @media(max-width:820px){.matchup-filler-strip{padding:10px 15px 12px}.matchup-fillers{margin-top:14px}.matchup-filler-note{padding:9px 14px}}
+
+.race-cap-extra{display:grid;gap:6px;padding:9px 14px 11px;border-top:1px solid var(--rule);background:#171c19}
+.race-cap-label{color:var(--muted);font-size:.77rem;font-weight:650}
+.race-cap-pills{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.race-cap-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:20px;border:1px solid var(--border);background:#202723;color:var(--type);font-size:.78rem;font-weight:650;white-space:nowrap}

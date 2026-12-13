@@ -24,7 +24,9 @@ export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||gu
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
 export function isFillerSeat(game, id) {
   if (!game || !id || hasGuest(game) || game.exhibition) return false;
-  if (Array.isArray(game.titlePlayoff) && game.titlePlayoff.length) return !game.titlePlayoff.includes(id);
+  if (Array.isArray(game.titlePlayoff) && game.titlePlayoff.length) {
+    return !game.titlePlayoff.includes(id) && !(Array.isArray(game.leaguePlayers) && game.leaguePlayers.includes(id));
+  }
   if (Array.isArray(game.leaguePlayers)) return !game.leaguePlayers.includes(id);
   return false;
 }
