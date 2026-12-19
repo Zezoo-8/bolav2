@@ -1,7 +1,7 @@
-import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=52';
-import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=52';
-import {continueSavedGame} from './championship.mjs?v=52';
-import {restoreRestartedGame} from './round-restart.mjs?v=52';
+import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=54';
+import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=54';
+import {continueSavedGame} from './championship.mjs?v=54';
+import {restoreRestartedGame} from './round-restart.mjs?v=54';
 
 export function mobilePlatform(userAgent,touchPoints=0){
   if(/iPhone|iPad|iPod/i.test(userAgent)||(/Macintosh/i.test(userAgent)&&touchPoints>1))return 'ios';
@@ -47,6 +47,7 @@ function validMobileGame(g){
     !g.plan.every(spec=>validMobileRoundType(spec,g.seats))||!g.rounds.every(r=>validApprovedRound(r,g.seats))||
     !Array.isArray(g.leagueRules?.awards)||g.leagueRules.awards.join(',')!==placementPoints.join(',')||!Number.isFinite(g.leagueRules.streakBonus)||
     (g.seasonNumber!=null&&(!Number.isSafeInteger(g.seasonNumber)||g.seasonNumber<1))||
+    (g.seasons!=null&&(!Array.isArray(g.seasons)||!g.seasons.every(n=>Number.isSafeInteger(n)&&n>=1)))||
     (g.colorRiskHolder&&!g.seats.includes(g.colorRiskHolder)))return false;
   for(const list of [g.leaguePlayers,g.titlePlayoff]){
     if(list!=null&&(!Array.isArray(list)||!list.every(id=>g.seats.includes(id))))return false;

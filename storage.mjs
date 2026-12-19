@@ -1,12 +1,12 @@
-import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=52';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=52';
+import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=54';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=54';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
 const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
 const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles'];
-import {syncChampionship} from './championship.mjs?v=52';
-import {applyRoundRestart} from './round-restart.mjs?v=52';
+import {syncChampionship} from './championship.mjs?v=54';
+import {applyRoundRestart} from './round-restart.mjs?v=54';
 export const memoryKey=KEY;
 
 function cloneDomain(state){
@@ -65,7 +65,7 @@ export function popUndo(){
 }
 
 function restorePendingRounds(g){
-  if(!g || !Array.isArray(g.plan) || !Array.isArray(g.rounds))return;
+  if(!g || g.endedEarly || !Array.isArray(g.plan) || !Array.isArray(g.rounds))return;
   const previous=currentSpec(g), played=g.rounds.length;
   const started=g.stage==='results' || (g.stage==='calls' && g.draft && (g.draft.change ||
     Object.values(g.draft.calls).some(c=>(c.role && (g.scoring!=='outcomes' || c.role!=='normal')) || String(c.bid??'') || c.suit)));
@@ -124,13 +124,14 @@ export async function writeState(expected,mutate,{remote=false,undo=false,undoMe
     const beforeDomain=(!remote && (undo || undoMeta))?cloneDomain(state):null;
     const settingsBefore=JSON.stringify(state.settings);
     const before=remote?null:localTableHeads(state);
-    const previousPlayoff=state.seasons?.at(-1)?.playoffWinner, previousEnded=Boolean(state.seasons?.at(-1)?.ended), previousSeason=state.seasons?.length;
+    const timelineSig=s=>JSON.stringify((s.seasons||[]).map(x=>[x.number,x.format||'',x.playoffWinner||'',Boolean(x.ended),x.endedAt||'']));
+    const timelineBefore=timelineSig(state);
     mutate(state);
     const at=new Date().toISOString();
     if(undo && beforeDomain)queueUndoChanges(state,beforeDomain,at);
     if(!remote)queueLiveChanges(state,before,at);
     syncChampionship(state,at);
-    if(!remote && (settingsBefore!==JSON.stringify(state.settings) || previousSeason!==state.seasons?.length || previousPlayoff!==state.seasons?.at(-1)?.playoffWinner || previousEnded!==Boolean(state.seasons?.at(-1)?.ended)))
+    if(!remote && (settingsBefore!==JSON.stringify(state.settings) || timelineBefore!==timelineSig(state)))
       queueLeagueSettings(state,uniqueId(),at);
     state.revision+=1;
     try{localStorage.setItem(KEY,JSON.stringify(state));}

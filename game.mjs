@@ -22,13 +22,72 @@ export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.sta
 export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
 export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
-export function isFillerSeat(game, id) {
-  if (!game || !id || hasGuest(game) || game.exhibition) return false;
-  if (Array.isArray(game.titlePlayoff) && game.titlePlayoff.length) {
-    return !game.titlePlayoff.includes(id) && !(Array.isArray(game.leaguePlayers) && game.leaguePlayers.includes(id));
+export const lineupKey = seats => Array.isArray(seats) ? [...seats].sort().join(',') : '';
+const allMemberIds = players.map(p => p.id);
+const rawRoundRobin15 = [
+  ['boda', 'dola', 'touka', 'zezo'],
+  ['awas', 'dola', 'touka', 'afify'],
+  ['awas', 'boda', 'zezo', 'afify'],
+  ['awas', 'dola', 'touka', 'zezo'],
+  ['boda', 'touka', 'zezo', 'afify'],
+  ['awas', 'boda', 'dola', 'afify'],
+  ['awas', 'boda', 'touka', 'zezo'],
+  ['awas', 'dola', 'zezo', 'afify'],
+  ['boda', 'dola', 'touka', 'afify'],
+  ['awas', 'boda', 'dola', 'zezo'],
+  ['awas', 'boda', 'touka', 'afify'],
+  ['dola', 'touka', 'zezo', 'afify'],
+  ['awas', 'boda', 'dola', 'touka'],
+  ['boda', 'dola', 'zezo', 'afify'],
+  ['awas', 'touka', 'zezo', 'afify']
+];
+export const roundRobin15Schedule = Object.freeze(rawRoundRobin15.map((playing, i) => Object.freeze({
+  number: i + 1,
+  playing: Object.freeze([...playing]),
+  sittingOut: Object.freeze(allMemberIds.filter(id => !playing.includes(id))),
+  key: lineupKey(playing)
+})));
+export function gameSeasons(game) {
+  if (!game || game.exhibition || hasGuest(game)) return [];
+  if (Array.isArray(game.seasons) && game.seasons.length) return game.seasons;
+  return [game.seasonNumber ?? 1];
+}
+export function gameSeasonEntry(game, seasonNumber) {
+  if (!game) return null;
+  const k = String(seasonNumber);
+  if (game.seasonEntries && Object.hasOwn(game.seasonEntries, k)) return game.seasonEntries[k];
+  if (seasonNumber === (game.seasonNumber ?? 1)) {
+    if (Array.isArray(game.leaguePlayers) || Array.isArray(game.titlePlayoff)) {
+      return {
+        ...(Array.isArray(game.leaguePlayers) ? { leaguePlayers: game.leaguePlayers } : {}),
+        ...(Array.isArray(game.titlePlayoff) ? { titlePlayoff: game.titlePlayoff } : {})
+      };
+    }
   }
-  if (Array.isArray(game.leaguePlayers)) return !game.leaguePlayers.includes(id);
+  return null;
+}
+function isFillerInEntry(entry, id) {
+  if (!entry) return false;
+  if (Array.isArray(entry.titlePlayoff) && entry.titlePlayoff.length) {
+    return !entry.titlePlayoff.includes(id) && !(Array.isArray(entry.leaguePlayers) && entry.leaguePlayers.includes(id));
+  }
+  if (Array.isArray(entry.leaguePlayers)) return !entry.leaguePlayers.includes(id);
   return false;
+}
+export function fillerSeasons(game, id) {
+  if (!game || !id || hasGuest(game) || game.exhibition) return [];
+  const list = gameSeasons(game);
+  return list.filter(s => isFillerInEntry(gameSeasonEntry(game, s), id));
+}
+export function isFillerSeat(game, id, seasonNumber = null) {
+  if (!game || !id || hasGuest(game) || game.exhibition) return false;
+  if (seasonNumber != null) {
+    if (!gameSeasons(game).includes(seasonNumber)) return false;
+    return isFillerInEntry(gameSeasonEntry(game, seasonNumber), id);
+  }
+  const list = gameSeasons(game);
+  if (!list.length) return false;
+  return list.every(s => isFillerInEntry(gameSeasonEntry(game, s), id));
 }
 export const getSuit = id => suits.find(item => item.id === id);
 export const uniqueId = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -670,6 +729,15 @@ export function approveRound(state,at=new Date().toISOString()) {
     if(decision.automatic)finalise(state,decision.order,at);
   }
 }
+export function endGameEarly(g) {
+  if(!g || !['calls','results'].includes(g.stage))throw Error('إنهاء البولة متاح أثناء اللعب بس.');
+  if(!g.rounds?.length)throw Error('لازم تعتمد راوند واحد على الأقل قبل إنهاء البولة.');
+  g.plan=g.rounds.map(r=>({...r.spec}));
+  g.draft=null;
+  g.stage='placement';
+  g.endedEarly=true;
+  g.partialRounds=true;
+}
 function savedRounds(state){
   const snapshots=state.leagueSync?.rounds??{};
   return Object.values(snapshots).map(({entries,...info})=>{
@@ -749,13 +817,91 @@ export function completedLeagueGames(stateOrGames, records=openingResults) {
   return [...opening, ...savedGames.filter(game => !openingIds.has(game.id))];
 }
 
-export function leagueRows(state, games=state.games) {
-  const season=state.seasons?.at(-1)?.number??1;
-  const rows=Object.fromEntries(players.map(p=>[p.id,{id:p.id,points:Number(state.settings.opening[p.id]||0),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0}]));
+function pairH2H(games, a, b, seasonNumber) {
+  const out = { seasonOfficial: [0, 0], allOfficial: [0, 0], filler: [0, 0], friendly: [0, 0] };
+  for (const g of games) {
+    const order = g?.finalOrder;
+    if (!Array.isArray(order) || order.length !== 4) continue;
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    if (ia < 0 || ib < 0) continue;
+    const w = ia < ib ? 0 : 1;
+    if (g.exhibition || hasGuest(g)) {
+      out.friendly[w]++;
+      continue;
+    }
+    const seasons = gameSeasons(g);
+    const inSeason = seasons.includes(seasonNumber);
+    const aFillAny = isFillerSeat(g, a), bFillAny = isFillerSeat(g, b);
+    const aFillSeason = inSeason && isFillerSeat(g, a, seasonNumber);
+    const bFillSeason = inSeason && isFillerSeat(g, b, seasonNumber);
+    if (inSeason && !aFillSeason && !bFillSeason) out.seasonOfficial[w]++;
+    if (aFillAny || bFillAny || (inSeason && (aFillSeason || bFillSeason))) {
+      out.filler[w]++;
+    } else {
+      out.allOfficial[w]++;
+    }
+  }
+  return out;
+}
+function groupH2HScore(games, groupIds, bucket, seasonNumber) {
+  const scores = Object.fromEntries(groupIds.map(id => [id, 0]));
+  for (let i = 0; i < groupIds.length; i++) {
+    for (let j = i + 1; j < groupIds.length; j++) {
+      const a = groupIds[i], b = groupIds[j];
+      const h = pairH2H(games, a, b, seasonNumber)[bucket];
+      scores[a] += h[0] - h[1];
+      scores[b] += h[1] - h[0];
+    }
+  }
+  return scores;
+}
+function breakPointsTie(group, games, seasonNumber) {
+  if (group.length <= 1) return group;
+  const orderIndex = id => players.findIndex(p => p.id === id);
+  const scoreRate = r => r.games > 0 ? r.points / r.games : (r.points > 0 ? 1e9 : r.points < 0 ? -1e9 : 0);
+  const steps = [
+    { key: 'kings', label: 'كينج أكثر', fn: list => Object.fromEntries(list.map(r => [r.id, r.kings])) },
+    { key: 'rate', label: 'بولات أقل', fn: list => Object.fromEntries(list.map(r => [r.id, Math.round(scoreRate(r) * 1e6)])) },
+    { key: 'seasonOfficial', label: 'مواجهات الموسم', fn: list => groupH2HScore(games, list.map(r => r.id), 'seasonOfficial', seasonNumber) },
+    { key: 'allOfficial', label: 'مواجهات رسمية', fn: list => groupH2HScore(games, list.map(r => r.id), 'allOfficial', seasonNumber) },
+    { key: 'filler', label: 'كمالة عدد', fn: list => groupH2HScore(games, list.map(r => r.id), 'filler', seasonNumber) },
+    { key: 'friendly', label: 'ودي', fn: list => groupH2HScore(games, list.map(r => r.id), 'friendly', seasonNumber) }
+  ];
+  const resolve = (sub, stepIdx) => {
+    if (sub.length <= 1) return sub;
+    if (stepIdx >= steps.length) {
+      return [...sub].sort((a, b) => orderIndex(a.id) - orderIndex(b.id)).map(r => ({ ...r, sharedTie: true }));
+    }
+    const step = steps[stepIdx];
+    const metric = step.fn(sub);
+    const values = [...new Set(sub.map(r => metric[r.id]))].sort((a, b) => b - a);
+    if (values.length === 1) return resolve(sub, stepIdx + 1);
+    const pairDetail = sub.length === 2 && ['seasonOfficial', 'allOfficial', 'filler', 'friendly'].includes(step.key)
+      ? pairH2H(games, sub[0].id, sub[1].id, seasonNumber)[step.key]
+      : null;
+    const out = [];
+    for (const val of values) {
+      const bucket = sub.filter(r => metric[r.id] === val);
+      const resolved = resolve(bucket, stepIdx + 1);
+      if (val === values[0] && resolved.length === 1 && !resolved[0].tiebreak) {
+        const scoreText = pairDetail ? fmt(Math.max(pairDetail[0], pairDetail[1])) + '–' + fmt(Math.min(pairDetail[0], pairDetail[1])) : '';
+        resolved[0] = { ...resolved[0], tiebreak: { key: step.key, label: step.label + (scoreText ? ' ' + scoreText : '') } };
+      }
+      out.push(...resolved);
+    }
+    return out;
+  };
+  return resolve(group, 0);
+}
+export function leagueRows(state, games=state.games, seasonNumber=null) {
+  const season=seasonNumber ?? state.seasons?.at(-1)?.number ?? 1;
+  const openingFor=id=>season===1?Number(state.settings.opening[id]||0):0;
+  const rows=Object.fromEntries(players.map(p=>[p.id,{id:p.id,points:openingFor(p.id),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0}]));
   for(const g of games){
-    if((g.seasonNumber??1)!==season || hasGuest(g) || g.exhibition || g.finalOrder?.length!==4)continue;
+    if(hasGuest(g) || g.exhibition || g.finalOrder?.length!==4 || !gameSeasons(g).includes(season))continue;
+    const entry=gameSeasonEntry(g,season);
     g.finalOrder.forEach((id,place)=>{
-      if(g.leaguePlayers && !g.leaguePlayers.includes(id))return;
+      if(entry?.leaguePlayers && !entry.leaguePlayers.includes(id))return;
       const row=rows[id];
       row.games++;
       row.finishes[place]++;
@@ -772,21 +918,34 @@ export function leagueRows(state, games=state.games) {
     });
   }
   for(const a of state.adjustments)if((a.seasonNumber??1)===season)rows[a.id].points+=a.delta;
-  return Object.values(rows).map(row=>({...row,kings:row.finishes[0]}))
-    .sort((a,b)=>b.points-a.points || b.kings-a.kings || players.findIndex(p=>p.id===a.id)-players.findIndex(p=>p.id===b.id));
+  const withKings=Object.values(rows).map(row=>({...row,kings:row.finishes[0]}));
+  const pointBuckets=[...new Set(withKings.map(r=>r.points))].sort((a,b)=>b-a);
+  const sorted=[];
+  for(const pts of pointBuckets){
+    const group=withKings.filter(r=>r.points===pts);
+    sorted.push(...breakPointsTie(group,games,season));
+  }
+  let rank=0;
+  return sorted.map((row,i)=>{
+    const prev=sorted[i-1];
+    const stillTied=Boolean(prev && prev.points===row.points && prev.sharedTie && row.sharedTie);
+    if(i===0 || !stillTied)rank=i+1;
+    return {...row,rank};
+  });
 }
 export function groupMatchups(games, selection) {
   const ids = [...new Set(selection)];
   const counts = Object.fromEntries(ids.map(id => [id, [0, 0, 0, 0]]));
   const ahead = Object.fromEntries(ids.map(id => [id, 0]));
   const fillerAhead = Object.fromEntries(ids.map(id => [id, 0]));
+  const friendlyAhead = Object.fromEntries(ids.map(id => [id, 0]));
   const matches = [];
   const fillerMatches = [];
-  if (ids.length < 2 || ids.length > 4) return { counts, ahead, fillerAhead, matches, fillerMatches };
+  const friendlyMatches = [];
+  if (ids.length < 2 || ids.length > 4) return { counts, ahead, fillerAhead, friendlyAhead, matches, fillerMatches, friendlyMatches };
 
   for (let i = games.length - 1; i >= 0; i--) {
     const game = games[i];
-    if(hasGuest(game) || game.exhibition)continue;
     const order = game.finalOrder;
     if (!Array.isArray(order) || order.length !== 4 || new Set(order).size !== 4) continue;
     const places = Object.fromEntries(ids.map(id => [id, order.indexOf(id)]));
@@ -794,6 +953,11 @@ export function groupMatchups(games, selection) {
     let top = ids[0];
     for (const id of ids) {
       if (places[id] < places[top]) top = id;
+    }
+    if (hasGuest(game) || game.exhibition) {
+      friendlyAhead[top]++;
+      friendlyMatches.push({ game, number: i + 1, places, top });
+      continue;
     }
     const fillers = ids.filter(id => isFillerSeat(game, id));
     if (fillers.length) {
@@ -805,7 +969,7 @@ export function groupMatchups(games, selection) {
     ahead[top]++;
     matches.push({ game, number: i + 1, places, top });
   }
-  return { counts, ahead, fillerAhead, matches, fillerMatches };
+  return { counts, ahead, fillerAhead, friendlyAhead, matches, fillerMatches, friendlyMatches };
 }
 
 export function roundName(spec,replayFactor=2) {

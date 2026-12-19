@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=52';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=54';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=52';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=52';
+import { syncChampionship } from './championship.mjs?v=54';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=54';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -14,7 +14,17 @@ export const validSeatList = ids => Array.isArray(ids) && ids.length===4 && new 
 const validPoints = n => Number.isFinite(n) && Number.isSafeInteger(Math.round(n*1000));
 const validListOfMembers = ids => Array.isArray(ids) && ids.every(id=>typeof id==='string' && Object.hasOwn(idMap,id));
 const leagueTimeline = state => state.seasons ?? [{number:1}];
-const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
+const validSeasonsList = list => Array.isArray(list) && list.every(validSeasonNumber);
+const validSeasonEntries = (entries, seats) => {
+  if (entries == null) return true;
+  if (typeof entries !== 'object' || Array.isArray(entries)) return false;
+  return Object.entries(entries).every(([k, e]) =>
+    /^[1-9][0-9]*$/.test(k) && e && typeof e === 'object' && !Array.isArray(e) &&
+    (e.leaguePlayers == null || (validListOfMembers(e.leaguePlayers) && e.leaguePlayers.every(id => seats.includes(id)))) &&
+    (e.titlePlayoff == null || validListOfMembers(e.titlePlayoff))
+  );
+};
+const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.format?{format:s.format}:{}),...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
 
 export function validLeagueEvent(event){
   if(!event || !validDate(event.at) || !event.payload || typeof event.payload!=='object')return false;
@@ -49,6 +59,8 @@ export function validLeagueEvent(event){
       (p.auctionFirst==null || p.seats.includes(p.auctionFirst)) &&
       (p.leaguePlayers==null || (validListOfMembers(p.leaguePlayers) && p.leaguePlayers.every(id=>p.seats.includes(id)))) &&
       (p.titlePlayoff==null || validListOfMembers(p.titlePlayoff)) &&
+      (p.seasons==null || validSeasonsList(p.seasons)) &&
+      validSeasonEntries(p.seasonEntries, p.seats) &&
       (p.stage==='results' ? p.locked && p.seats.every(id=>validCall(p.locked.calls?.[id])) &&
         (p.locked.results==null || validSeatMap(p.locked.results,p.seats,r=>r && ['win','loss'].includes(r.outcome) && (r.delta==null || validPoints(r.delta)))) &&
         (p.locked.factor==null || Number.isSafeInteger(p.locked.factor) && p.locked.factor>0) &&
@@ -60,7 +72,7 @@ export function validLeagueEvent(event){
       Array.isArray(s.awards) && s.awards.join(',')==='3,1,0,-1' && Number.isInteger(s.target) && s.target>0 && s.target<=999999 &&
       [s.streakBonus,s.absence].every(n=>Number.isInteger(n)&&n>=0&&n<=999999) && typeof s.extraRounds==='boolean' &&
       s.opening && Object.keys(idMap).every(id=>Number.isInteger(s.opening[id])&&Math.abs(s.opening[id])<=999999) &&
-      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.playoffWinner||Object.hasOwn(idMap,item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
+      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.format||['target','round-robin-15'].includes(item.format)) && (!item.playoffWinner||Object.hasOwn(idMap,item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
   }
   if(event.kind==='adjustment')return validRecordId(p.key) && event.key==='adjustment:'+p.key && Object.hasOwn(idMap,p.id) &&
     Number.isSafeInteger(p.delta) && validSeasonNumber(p.seasonNumber??1) && event.at===p.at;
@@ -76,6 +88,7 @@ export function validLeagueEvent(event){
   if(event.kind==='round'){
     return validRecordId(p.id) && !p.id.startsWith('league-opening-') && validSeatList(p.seats) && validDate(p.startedAt) &&
       (p.leaguePlayers==null || validListOfMembers(p.leaguePlayers)) && (p.titlePlayoff==null || validListOfMembers(p.titlePlayoff)) &&
+      (p.seasons==null || validSeasonsList(p.seasons)) && validSeasonEntries(p.seasonEntries, p.seats) &&
       validSeasonNumber(p.seasonNumber) && Number.isSafeInteger(p.number) && p.number>0 && event.key==='round:'+p.id+':'+p.number &&
       (!p.colorRiskHolder || p.seats.includes(p.colorRiskHolder)) && validApprovedRound(p.round,p.seats);
   }
@@ -85,7 +98,9 @@ export function validLeagueEvent(event){
     p.stage!=='done' || !validDate(p.finishedAt) || event.at!==p.finishedAt || !validSeasonNumber(p.seasonNumber??1) ||
     !Array.isArray(p.leagueRules?.awards) || p.leagueRules.awards.join(',')!=='3,1,0,-1' || !Number.isFinite(p.leagueRules.streakBonus) ||
     (p.leaguePlayers!=null && (!validListOfMembers(p.leaguePlayers)||!p.leaguePlayers.every(id=>p.seats.includes(id)))) ||
-    (p.titlePlayoff!=null && !validListOfMembers(p.titlePlayoff)) || !Array.isArray(p.rounds) || !p.rounds.length)return false;
+    (p.titlePlayoff!=null && !validListOfMembers(p.titlePlayoff)) ||
+    (p.seasons!=null && !validSeasonsList(p.seasons)) || !validSeasonEntries(p.seasonEntries, p.seats) ||
+    !Array.isArray(p.rounds) || !p.rounds.length)return false;
   return p.rounds.every(round=>validApprovedRound(round,p.seats));
 }
 const allowedSuits=suits.map(s=>s.id);
@@ -116,6 +131,9 @@ export function localTableHeads(state){
     if(g.draft?.startedAt)head.roundClock={startedAt:g.draft.startedAt,pausedMs:g.draft.pausedMs??0,...(g.draft.pausedAt?{pausedAt:g.draft.pausedAt}:{})};
     if(g.tableRevision)head.tableRevision=g.tableRevision;
     if(g.ownerDeviceId)head.ownerDeviceId=g.ownerDeviceId;
+    if(g.exhibition)head.exhibition=true;
+    if(Array.isArray(g.seasons))head.seasons=[...g.seasons];
+    if(g.seasonEntries)head.seasonEntries=JSON.parse(JSON.stringify(g.seasonEntries));
     if(Array.isArray(g.leaguePlayers))head.leaguePlayers=[...g.leaguePlayers];
     if(Array.isArray(g.titlePlayoff))head.titlePlayoff=[...g.titlePlayoff];
     if(spec)head.spec={...spec};
@@ -172,7 +190,10 @@ export function watchTables(state){
     const live=head && head.completed>=rounds.length?head:null;
     const leaguePlayers=head?.leaguePlayers??g?.leaguePlayers;
     const titlePlayoff=head?.titlePlayoff??g?.titlePlayoff;
-    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live,...(leaguePlayers?{leaguePlayers}:{}),...(titlePlayoff?{titlePlayoff}:{})});
+    const seasons=head?.seasons??g?.seasons;
+    const seasonEntries=head?.seasonEntries??g?.seasonEntries;
+    const exhibition=Boolean(head?.exhibition??g?.exhibition);
+    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live,...(exhibition?{exhibition:true}:{}),...(seasons?{seasons}:{}),...(seasonEntries?{seasonEntries}:{}),...(leaguePlayers?{leaguePlayers}:{}),...(titlePlayoff?{titlePlayoff}:{})});
   }
   return tables.sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt)||a.id.localeCompare(b.id));
 }
@@ -191,7 +212,7 @@ export function pendingLeagueEvents(state){
       const number=i+1,key='round:'+g.id+':'+number;
       if(sent.has(key))continue;
       records.push({key,kind:'round',at:round.finishedAt??g.startedAt,payload:{id:g.id,number,round,seats:g.seats,startedAt:g.startedAt,...(g.ownerDeviceId?{ownerDeviceId:g.ownerDeviceId}:{}),...(g.tableRevision?{tableRevision:g.tableRevision}:{}),
-        seasonNumber:g.seasonNumber??1,trial:!!g.trial,exhibition:!!g.exhibition,leaguePlayers:g.leaguePlayers,
+        seasonNumber:g.seasonNumber??1,seasons:g.seasons,seasonEntries:g.seasonEntries,trial:!!g.trial,exhibition:!!g.exhibition,leaguePlayers:g.leaguePlayers,
         titlePlayoff:g.titlePlayoff,colorRiskHolder:g.colorRiskHolder}});
     }
   }
@@ -333,6 +354,8 @@ export function applyLeaguePage(state,records){
         const snapshot=rounds[p.id]??={...metadata,entries:{}};
         // A resumed table can become an exhibition or narrow its eligible lineup.
         if(p.exhibition)snapshot.exhibition=true;
+        if(p.seasons)snapshot.seasons=[...p.seasons];
+        if(p.seasonEntries)snapshot.seasonEntries=p.seasonEntries;
         if(p.leaguePlayers)snapshot.leaguePlayers=snapshot.leaguePlayers?
           snapshot.leaguePlayers.filter(id=>p.leaguePlayers.includes(id)):p.leaguePlayers;
         snapshot.entries[number]=round;
@@ -369,6 +392,7 @@ export function applyLeaguePage(state,records){
           const season=old.find(s=>s.number===item.number);
           if(!season)old.push({...item});
           else{
+            if(item.format)season.format=item.format;
             if(item.playoffWinner)season.playoffWinner=item.playoffWinner;
             if(item.ended){
               season.ended=true;
