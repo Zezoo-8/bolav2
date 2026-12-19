@@ -22,6 +22,18 @@ export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.sta
 export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
 export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
+export function seasonTitle(seasonOrNumber) {
+  const num = typeof seasonOrNumber === 'object' ? seasonOrNumber?.number : Number(seasonOrNumber);
+  if (num === 1) return 'الافتتاحية';
+  if (num === 2) return 'موسم الشتاء';
+  return 'دوري ' + fmt(num || 1);
+}
+export function seasonShortTitle(seasonOrNumber) {
+  const num = typeof seasonOrNumber === 'object' ? seasonOrNumber?.number : Number(seasonOrNumber);
+  if (num === 1) return 'الافتتاحية';
+  if (num === 2) return 'الشتاء';
+  return 'د' + fmt(num || 1);
+}
 export const lineupKey = seats => Array.isArray(seats) ? [...seats].sort().join(',') : '';
 const allMemberIds = players.map(p => p.id);
 const rawRoundRobin15 = [
