@@ -47,13 +47,13 @@ export const appThemes = Object.freeze([
     id: 'summer', name: 'الصيف والبحر', emoji: '☀️', desc: 'أزرق بحري وتوركواز وشمس دافية',
     swatches: ['#07141c', '#38d9e6', '#fbbf24'], themeColor: '#07151f',
     brandCaption: '☀️ SUMMER VIBES 🌊', heroBadge: 'قعدة الصيف · سهرة البحر', heroIcon: '☀',
-    garland: false, fx: 'sparkle', celebrationPalette: ['#38d9e6','#fbbf24','#7dd3fc','#fef08a','#ffffff','#2dd4bf']
+    garland: true, fx: 'sparkle', celebrationPalette: ['#38d9e6','#fbbf24','#7dd3fc','#fef08a','#ffffff','#2dd4bf']
   }),
   Object.freeze({
     id: 'neon', name: 'الليل النيون', emoji: '⚡', desc: 'أسود سايبر مع سيان وماجنتا نيون',
     swatches: ['#090812', '#22f0ff', '#f447b6'], themeColor: '#090812',
     brandCaption: '⚡ CYBER CLUB ⚡', heroBadge: 'الوضع الليلي النيون', heroIcon: '⚡',
-    garland: false, fx: 'none', celebrationPalette: ['#22f0ff','#f447b6','#a78bfa','#4ade80','#ffffff','#facc15']
+    garland: true, fx: 'sparkle', celebrationPalette: ['#22f0ff','#f447b6','#a78bfa','#4ade80','#ffffff','#facc15']
   })
 ]);
 
@@ -213,6 +213,18 @@ function startAmbient(mode) {
           ctx.arc(0, 0, s, 0.35, Math.PI * 1.85);
           ctx.arc(s * 0.42, -s * 0.15, s * 0.78, Math.PI * 1.75, 0.45, true);
           ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        } else if (mode === 'halloween' && f.kind < 0.24) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          const s = f.r * 2.2;
+          ctx.beginPath();
+          ctx.moveTo(-s, 0); ctx.quadraticCurveTo(-s * 0.5, -s * 0.65, -s * 0.15, -s * 0.15);
+          ctx.quadraticCurveTo(0, -s * 0.35, s * 0.15, -s * 0.15);
+          ctx.quadraticCurveTo(s * 0.5, -s * 0.65, s, 0);
+          ctx.quadraticCurveTo(s * 0.35, s * 0.1, 0, s * 0.35);
+          ctx.quadraticCurveTo(-s * 0.35, s * 0.1, -s, 0);
           ctx.fill();
           ctx.restore();
         } else if (mode === 'ramadan' || mode === 'sparkle') {

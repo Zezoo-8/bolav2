@@ -1,19 +1,19 @@
 import { players,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=57';
-import { icon,drawIcons } from './icons.mjs?v=57';
-import {currentSeason,getSeason,activeSeasons,seasonFormat,schedule15Status,seasonTable,titleRace,titleCount,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=57';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=57';
-import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=57';
+  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=58';
+import { icon,drawIcons } from './icons.mjs?v=58';
+import {currentSeason,getSeason,activeSeasons,seasonFormat,schedule15Status,seasonTable,titleRace,titleCount,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=58';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=58';
+import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=58';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=57';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=57';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=57';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=57';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=58';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=58';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=58';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=58';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=57';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=57';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=57';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=58';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=58';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=58';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -537,15 +537,77 @@ function brand(atMenu){
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
   return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><span class="brand-mark" aria-hidden="true"><i></i><b>♠</b></span><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
+function themeGarland(themeId){
+  if(themeId==='standard')return '';
+  if(themeId==='christmas'){
+    const bulbs=Array.from({length:12},(_,i)=>'<i class="bulb b'+(i%4)+'" style="--d:'+((i*0.37)%2.4).toFixed(2)+'s"></i>').join('');
+    return '<div class="xmas-garland g-christmas" aria-hidden="true">'+bulbs+'</div>';
+  }
+  if(themeId==='ramadan'){
+    const units=Array.from({length:10},(_,i)=>{
+      const x=i*120+60;
+      const item=i%2===0
+        ?'<line x1="'+x+'" y1="6" x2="'+x+'" y2="12" stroke="#f5c65c" stroke-width="1.2"/><path d="M'+(x-5)+' 12 L'+(x+5)+' 12 L'+(x+7)+' 23 L'+(x-7)+' 23 Z" fill="#f5c65c" fill-opacity="0.88"/><circle cx="'+x+'" cy="17.5" r="2.2" fill="#fff6d6"/>'
+        :'<path d="M'+(x+3)+' 11 A6 6 0 1 0 '+(x+3)+' 23 A4.4 4.4 0 1 1 '+(x+3)+' 11 Z" fill="#ffe394"/>';
+      return '<path d="M'+(x-60)+' 2 Q'+x+' 11 '+(x+60)+' 2" fill="none" stroke="#c99536" stroke-width="1.4" opacity="0.85"/>'+item;
+    }).join('');
+    return '<div class="xmas-garland g-svg" aria-hidden="true"><svg viewBox="0 0 1200 28" preserveAspectRatio="none">'+units+'</svg></div>';
+  }
+  if(themeId==='eid-fitr'){
+    const cols=['#45d996','#ffd166','#ffffff','#86f2c0','#fbbf24'];
+    const flags=Array.from({length:18},(_,i)=>{
+      const x=i*66.7, c=cols[i%cols.length];
+      return '<polygon points="'+(x+4)+',2 '+(x+62)+',2 '+(x+33)+',21" fill="'+c+'" fill-opacity="0.85"/>';
+    }).join('');
+    return '<div class="xmas-garland g-svg" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><line x1="0" y1="2" x2="1200" y2="2" stroke="#ffd166" stroke-width="1.5"/>'+flags+'</svg></div>';
+  }
+  if(themeId==='eid-adha'){
+    const cols=['#f0a854','#e65c70','#ffd08a','#c93b52'];
+    const flags=Array.from({length:16},(_,i)=>{
+      const x=i*75, c=cols[i%cols.length];
+      return '<polygon points="'+(x+5)+',2 '+(x+70)+',2 '+(x+37.5)+',20" fill="'+c+'" fill-opacity="0.86"/><circle cx="'+(x+37.5)+'" cy="9" r="2.2" fill="#fff3e0" opacity="0.85"/>';
+    }).join('');
+    return '<div class="xmas-garland g-svg" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><line x1="0" y1="2" x2="1200" y2="2" stroke="#f0a854" stroke-width="1.5"/>'+flags+'</svg></div>';
+  }
+  if(themeId==='halloween'){
+    const webs=Array.from({length:10},(_,i)=>{
+      const x=i*120, mid=x+60;
+      return '<path d="M'+x+' 2 Q'+mid+' 18 '+(x+120)+' 2" fill="none" stroke="#c084fc" stroke-width="1.5" opacity="0.75"/>'+
+        '<path d="M'+x+' 2 Q'+mid+' 10 '+(x+120)+' 2" fill="none" stroke="#c084fc" stroke-width="1" opacity="0.45"/>'+
+        '<circle cx="'+mid+'" cy="15" r="4.2" fill="'+(i%2===0?'#ff8c38':'#a855f7')+'"/>';
+    }).join('');
+    return '<div class="xmas-garland g-svg" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none">'+webs+'</svg></div>';
+  }
+  if(themeId==='sham-el-nessim'){
+    const cols=['#f48fb1','#fde047','#81e6b8','#93c5fd'];
+    const blooms=Array.from({length:14},(_,i)=>{
+      const x=i*85+42, c=cols[i%cols.length];
+      return '<ellipse cx="'+x+'" cy="13" rx="6" ry="8" fill="'+c+'" fill-opacity="0.85"/><circle cx="'+x+'" cy="13" r="2.2" fill="#ffffff" opacity="0.8"/>';
+    }).join('');
+    return '<div class="xmas-garland g-svg" aria-hidden="true"><svg viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 5 Q300 12 600 5 T1200 5" fill="none" stroke="#468068" stroke-width="2"/>'+blooms+'</svg></div>';
+  }
+  if(themeId==='summer'){
+    return '<div class="xmas-garland g-svg g-slim" aria-hidden="true"><svg viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0 7 Q60 1 120 7 T240 7 T360 7 T480 7 T600 7 T720 7 T840 7 T960 7 T1080 7 T1200 7" fill="none" stroke="#38d9e6" stroke-width="2.4" opacity="0.85"/><path d="M0 12 Q60 6 120 12 T240 12 T360 12 T480 12 T600 12 T720 12 T840 12 T960 12 T1080 12 T1200 12" fill="none" stroke="#fbbf24" stroke-width="1.5" opacity="0.7"/></svg></div>';
+  }
+  if(themeId==='neon'){
+    return '<div class="xmas-garland g-neon" aria-hidden="true"></div>';
+  }
+  return '';
+}
 function navigation(page){
   const items=[['home','home','الرئيسية'],['league','trophy','ترتيب الدوري'],['players','people','سجل اللاعبين'],['trophies','medal','التروفيات'],['history','history','سجل البُولات'],['settings','gear','الإعدادات']];
   const active=page==='trophy-designs'?'trophies':['detail','rounds','watch','stats'].includes(page)?'history':['matchups','cards','league-calls'].includes(page)?'league':items.some(a=>a[0]===page)?page:page==='rules'?'rules':'home';
   const atMenu=page==='menu';
-  const links=atMenu
-    ?'<div class="menu-top-links"><a class="menu-history" href="#history">'+icon('history',16)+'<span>سجل البُولات</span></a><a class="menu-gear" href="#settings" aria-label="الإعدادات" title="الإعدادات">'+icon('gear',19)+'</a></div>'
-    :'<div class="nav-rail"><nav class="main-nav" aria-label="التنقّل الرئيسي">'+items.map(([p,i,l])=>'<a href="#'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i,17)+'<span>'+l+'</span></a>').join('')+'</nav></div>';
-  const bulbs=Array.from({length:12},(_,i)=>'<i class="bulb b'+(i%4)+'" style="--d:'+((i*0.37)%2.4).toFixed(2)+'s"></i>').join('');
-  return '<header class="top'+(atMenu?' menu-header':'')+'"><div class="top-inner">'+brand(atMenu)+links+'<a class="rules-link" href="#rules" '+(active==='rules'?'aria-current="page"':'')+'>'+icon('book',17)+'<span>قواعد اللعب</span></a></div><div class="xmas-garland" aria-hidden="true">'+bulbs+'</div></header>';
+  const garland=themeGarland(readPrefs().theme);
+  if(atMenu){
+    const menuActions='<div class="menu-top-actions">'+
+      '<a class="menu-icon-btn" href="#settings" aria-label="الإعدادات" title="الإعدادات">'+icon('gear',20)+'</a>'+
+      '<a class="menu-icon-btn" href="#rules" aria-label="قواعد اللعب" title="قواعد اللعب">'+icon('book',20)+'</a>'+
+      '</div>';
+    return '<header class="top menu-header"><div class="top-inner">'+brand(true)+menuActions+'</div>'+garland+'</header>';
+  }
+  const links='<div class="nav-rail"><nav class="main-nav" aria-label="التنقّل الرئيسي">'+items.map(([p,i,l])=>'<a href="#'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i,17)+'<span>'+l+'</span></a>').join('')+'</nav></div>';
+  return '<header class="top"><div class="top-inner">'+brand(false)+links+'<a class="rules-link" href="#rules" '+(active==='rules'?'aria-current="page"':'')+'>'+icon('book',17)+'<span>قواعد اللعب</span></a></div>'+garland+'</header>';
 }
 function title(label,sub='',tool=''){return '<div class="page-title"><div><h1>'+label+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+tool+'</div>';}
 function boxHead(label,i,tool=''){return '<div class="box-head"><h2>'+icon(i,22)+label+'</h2>'+tool+'</div>';}
@@ -1177,7 +1239,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v57</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v58</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
