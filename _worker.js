@@ -64,8 +64,6 @@ async function handleLeaguePost(request, env) {
     if (rec.kind === 'delete') {
       const id = rec.payload?.id;
       if (!id || events.some(e => e.kind === 'game' && e.payload?.id === id)) continue;
-      const existingOwner = events.find(e => (e.kind === 'live' || e.kind === 'round') && e.payload?.id === id && e.payload?.ownerDeviceId)?.payload?.ownerDeviceId;
-      if (existingOwner && rec.payload?.ownerDeviceId !== existingOwner) continue;
       events = events.filter(e => !((e.kind === 'live' || e.kind === 'round') && e.payload?.id === id));
       seen = new Set(events.map(e => e.key));
     }

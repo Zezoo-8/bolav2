@@ -120,7 +120,9 @@ export function magnitude(value) {
   const n=Number(s);
   return Number.isSafeInteger(Math.round(n*1000))?n:null;
 }
-export const fmt = value => new Intl.NumberFormat('ar-EG', {useGrouping:false}).format(value).replace(/\u061c/g, '');
+const arNumFmt = new Intl.NumberFormat('ar-EG', {useGrouping:false});
+const enNumFmt = new Intl.NumberFormat('en-US', {useGrouping:false});
+export const fmt = value => ((typeof document!=='undefined' && document.documentElement?.dataset?.numerals==='en')?enNumFmt:arNumFmt).format(value).replace(/\u061c/g, '');
 export const signed = value => value > 0 ? '+' + fmt(value) : fmt(value);
 const defaultStreakBonus = 1;
 export const blankSettings = () => ({
@@ -982,6 +984,110 @@ export function groupMatchups(games, selection) {
     matches.push({ game, number: i + 1, places, top });
   }
   return { counts, ahead, fillerAhead, friendlyAhead, matches, fillerMatches, friendlyMatches };
+}
+
+export function predictMatchup(games, seats) {
+  if (!Array.isArray(seats) || seats.length !== 4 || seats.some(isGuestSeat)) return null;
+  const targetKey = lineupKey(seats);
+  const official = games.filter(g => !hasGuest(g) && !g.exhibition && Array.isArray(g.finalOrder) && g.finalOrder.length === 4);
+  const exactGames = [];
+  const exactKings = Object.fromEntries(seats.map(id => [id, 0]));
+  const exactScore = Object.fromEntries(seats.map(id => [id, 0]));
+  const pairWins = Object.fromEntries(seats.map(a => [a, Object.fromEntries(seats.map(b => [b, 0]))]));
+  const pairTotal = Object.fromEntries(seats.map(a => [a, Object.fromEntries(seats.map(b => [b, 0]))]));
+  const overallPts = Object.fromEntries(seats.map(id => [id, 0]));
+  const overallGames = Object.fromEntries(seats.map(id => [id, 0]));
+  const overallKings = Object.fromEntries(seats.map(id => [id, 0]));
+  const recentLists = Object.fromEntries(seats.map(id => [id, []]));
+  const rankWeight = [3, 1.7, 0.7, 0];
+
+  for (const g of official) {
+    const order = g.finalOrder;
+    for (const id of seats) {
+      const idx = order.indexOf(id);
+      if (idx >= 0 && !isFillerSeat(g, id)) {
+        overallGames[id]++;
+        overallPts[id] += rankWeight[idx];
+        if (idx === 0) overallKings[id]++;
+        recentLists[id].push(rankWeight[idx]);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      for (let j = i + 1; j < 4; j++) {
+        const a = seats[i], b = seats[j];
+        const ia = order.indexOf(a), ib = order.indexOf(b);
+        if (ia < 0 || ib < 0) continue;
+        if (isFillerSeat(g, a) || isFillerSeat(g, b)) continue;
+        pairTotal[a][b]++; pairTotal[b][a]++;
+        if (ia < ib) pairWins[a][b]++; else pairWins[b][a]++;
+      }
+    }
+    if (lineupKey(order) === targetKey && !seats.some(id => isFillerSeat(g, id))) {
+      exactGames.push(g);
+      exactKings[order[0]]++;
+      order.forEach((id, place) => { if (Object.hasOwn(exactScore, id)) exactScore[id] += rankWeight[place]; });
+    }
+  }
+
+  let totalH2H = 0;
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) totalH2H += pairTotal[seats[i]][seats[j]];
+
+  const rawStrength = Object.fromEntries(seats.map(id => {
+    let h2hW = 0, h2hN = 0;
+    for (const other of seats) {
+      if (other === id) continue;
+      h2hW += pairWins[id][other];
+      h2hN += pairTotal[id][other];
+    }
+    const h2hRate = (h2hW + 2) / (h2hN + 4);
+    const overallRate = (overallPts[id] + 2.7) / (overallGames[id] * 3 + 5.4);
+    const recent = recentLists[id].slice(-5);
+    const recentRate = recent.length ? (recent.reduce((s, v) => s + v, 0) + 1.35) / (recent.length * 3 + 2.7) : overallRate;
+    const exactRate = exactGames.length ? (exactScore[id] + 1.35) / (exactGames.length * 3 + 2.7) : h2hRate;
+    const wExact = exactGames.length ? Math.min(0.28, exactGames.length * 0.08) : 0;
+    const score = h2hRate * (0.55 - wExact * 0.5) + exactRate * wExact + overallRate * (0.28 - wExact * 0.5) + recentRate * 0.17;
+    return [id, Math.pow(Math.max(0.08, score), 2.15)];
+  }));
+
+  const sumStr = Object.values(rawStrength).reduce((s, v) => s + v, 0) || 1;
+  const ranked = seats.map(id => {
+    let h2hW = 0, h2hN = 0;
+    for (const other of seats) if (other !== id) { h2hW += pairWins[id][other]; h2hN += pairTotal[id][other]; }
+    return {
+      id,
+      probability: rawStrength[id] / sumStr,
+      exactKings: exactKings[id],
+      h2hWins: h2hW,
+      h2hTotal: h2hN,
+      overallGames: overallGames[id],
+      overallKings: overallKings[id]
+    };
+  }).sort((a, b) => b.probability - a.probability || b.exactKings - a.exactKings || b.h2hWins - a.h2hWins);
+
+  let topRivalry = null;
+  for (let i = 0; i < 4; i++) {
+    for (let j = i + 1; j < 4; j++) {
+      const a = seats[i], b = seats[j], n = pairTotal[a][b];
+      if (n < 2) continue;
+      const wa = pairWins[a][b], wb = pairWins[b][a];
+      const diff = Math.abs(wa - wb);
+      if (diff === 0) continue;
+      const dom = wa > wb ? a : b, sub = wa > wb ? b : a, wins = Math.max(wa, wb);
+      const edge = diff / n + diff * 0.08;
+      if (!topRivalry || edge > topRivalry.edge) topRivalry = { winner: dom, loser: sub, wins, total: n, edge };
+    }
+  }
+
+  const lastExact = exactGames.at(-1) || null;
+  return {
+    ranked,
+    favorite: ranked[0],
+    exactCount: exactGames.length,
+    totalH2H,
+    lastWinner: lastExact ? lastExact.finalOrder[0] : null,
+    lastDate: lastExact ? (lastExact.finishedAt || lastExact.recordedAt || '') : '',
+    topRivalry
+  };
 }
 
 export function roundName(spec,replayFactor=2) {

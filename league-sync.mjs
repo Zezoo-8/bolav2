@@ -1,7 +1,7 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=55';
+import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=56';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=55';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=55';
+import { syncChampionship } from './championship.mjs?v=56';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=56';
 
 const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -303,22 +303,22 @@ export function queueUndoChanges(state,before,at){
 export function applyDeletePayload(state,p){
   const sync=state.leagueSync??={}, id=p?.id;
   if(!id || state.games.some(g=>g.id===id && !g.placementsOnly))return;
+  if(state.active?.id===id)state.active=null;
+  if(Array.isArray(state.paused))state.paused=state.paused.filter(g=>g?.id!==id);
   if(sync.rounds)delete sync.rounds[id];
   if(sync.live)delete sync.live[id];
   if(sync.liveOut)delete sync.liveOut[id];
   const prefix='round:'+id+':';
   if(sync.sent)sync.sent=sync.sent.filter(key=>!key.startsWith(prefix));
 }
-export function deleteOngoingGame(state,id,deviceId,at=new Date().toISOString()){
-  const localGame=state.active?.id===id?state.active:(state.paused||[]).find(g=>g.id===id);
-  if(!localGame)throw Error('البولة دي مش موجودة ضمن البُولات اللي بدأتها على الجهاز ده.');
-  if(localGame.ownerDeviceId && localGame.ownerDeviceId!==deviceId)throw Error('مسح البولة متاح بس من الجهاز اللي بدأها.');
-  if(state.active?.id===id)state.active=null;
-  state.paused=(state.paused||[]).filter(g=>g.id!==id);
-  const owner=localGame.ownerDeviceId||deviceId||'';
-  const payload={id,...(owner?{ownerDeviceId:owner}:{})};
-  applyDeletePayload(state,payload);
+export function deleteOngoingGame(state,id,deviceId='',at=new Date().toISOString()){
+  if(!validRecordId(id) || id.startsWith('league-opening-'))throw Error('معرّف البولة غير صالح.');
+  if(state.games.some(g=>g.id===id && !g.placementsOnly))throw Error('البولة دي خلصت واتسجّلت بالفعل ومش بتتمسح من هنا.');
   const sync=state.leagueSync??={};
+  const exists=state.active?.id===id || (state.paused||[]).some(g=>g?.id===id) || Boolean(sync.rounds?.[id] || sync.live?.[id] || sync.liveOut?.[id]);
+  if(!exists)throw Error('البولة دي مبقتش موجودة في السجل.');
+  const payload={id,...(deviceId && validRecordId(deviceId)?{ownerDeviceId:deviceId}:{})};
+  applyDeletePayload(state,payload);
   (sync.deletes??=[]).push({kind:'delete',key:'delete:'+id+':'+uniqueId(),at,payload});
 }
 export function applyLeaguePage(state,records){

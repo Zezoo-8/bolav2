@@ -34,7 +34,11 @@ const lines = {
   share:['M12 15V3 M8 7l4-4 4 4 M7 10H4v11h16V10h-3'],
   undo:['M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11'],
   trash:['M3 6h18 M8 6V4h8v2 M6 6l1 14h10l1-14 M10 11v5 M14 11v5'],
-  sparkle:['M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z M19 3v3 M17.5 4.5h3 M5 17v2.5 M3.75 18.25h2.5']
+  sparkle:['M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z M19 3v3 M17.5 4.5h3 M5 17v2.5 M3.75 18.25h2.5'],
+  download:['M12 3v12 M7 10l5 5 5-5 M4 19h16'],
+  copy:['M9 9h11v11H9z M5 15H4V4h11v1'],
+  volume:['M11 5L6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 6a8.5 8.5 0 0 1 0 12'],
+  palette:['M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a1 1 0 0 1 0-2h4a5 5 0 0 0 5-5c0-3.3-4-6-9-6z M7.5 10.5h.1 M10.5 7.5h.1 M14.5 7.5h.1 M17 10.5h.1']
 };
 export const icon = (name,size=19) => '<canvas aria-hidden="true" class="icon" data-icon="'+name+'" data-size="'+size+'" style="width:'+size+'px;height:'+size+'px"></canvas>';
 export function drawIcons(root=document){
