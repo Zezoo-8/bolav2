@@ -1,19 +1,19 @@
 import { players,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=56';
-import { icon,drawIcons } from './icons.mjs?v=56';
-import {currentSeason,getSeason,activeSeasons,seasonFormat,schedule15Status,seasonTable,titleRace,titleCount,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=56';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=56';
-import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=56';
+  availableRoles,bidRisk,bidLimits,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=57';
+import { icon,drawIcons } from './icons.mjs?v=57';
+import {currentSeason,getSeason,activeSeasons,seasonFormat,schedule15Status,seasonTable,titleRace,titleCount,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=57';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=57';
+import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=57';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=56';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=56';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=56';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=56';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=57';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=57';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=57';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=57';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=56';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=56';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=56';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=57';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=57';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=57';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -538,12 +538,14 @@ function brand(atMenu){
   return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><span class="brand-mark" aria-hidden="true"><i></i><b>♠</b></span><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function navigation(page){
-  const items=[['home','home','الرئيسية'],['league','trophy','ترتيب الدوري'],['players','people','سجل اللاعبين'],['trophies','medal','التروفيات'],['history','history','سجل البُولات'],['settings','sliders','الإعدادات']];
+  const items=[['home','home','الرئيسية'],['league','trophy','ترتيب الدوري'],['players','people','سجل اللاعبين'],['trophies','medal','التروفيات'],['history','history','سجل البُولات'],['settings','gear','الإعدادات']];
   const active=page==='trophy-designs'?'trophies':['detail','rounds','watch','stats'].includes(page)?'history':['matchups','cards','league-calls'].includes(page)?'league':items.some(a=>a[0]===page)?page:page==='rules'?'rules':'home';
   const atMenu=page==='menu';
-  const links=atMenu?'<div class="menu-top-links"><a class="menu-history" href="#history">'+icon('history',17)+'سجل البُولات</a><a class="menu-history" href="#settings">'+icon('sliders',17)+'الإعدادات</a></div>':'<nav aria-label="التنقّل الرئيسي">'+items.map(([p,i,l])=>'<a href="#'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i,18)+'<span>'+l+'</span></a>').join('')+'</nav>';
+  const links=atMenu
+    ?'<div class="menu-top-links"><a class="menu-history" href="#history">'+icon('history',16)+'<span>سجل البُولات</span></a><a class="menu-gear" href="#settings" aria-label="الإعدادات" title="الإعدادات">'+icon('gear',19)+'</a></div>'
+    :'<div class="nav-rail"><nav class="main-nav" aria-label="التنقّل الرئيسي">'+items.map(([p,i,l])=>'<a href="#'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i,17)+'<span>'+l+'</span></a>').join('')+'</nav></div>';
   const bulbs=Array.from({length:12},(_,i)=>'<i class="bulb b'+(i%4)+'" style="--d:'+((i*0.37)%2.4).toFixed(2)+'s"></i>').join('');
-  return '<header class="top'+(atMenu?' menu-header':'')+'"><div class="top-inner">'+brand(atMenu)+links+'<a class="rules-link" href="#rules" '+(active==='rules'?'aria-current="page"':'')+'>'+icon('book',18)+'<span>قواعد اللعب</span></a></div><div class="xmas-garland" aria-hidden="true">'+bulbs+'</div></header>';
+  return '<header class="top'+(atMenu?' menu-header':'')+'"><div class="top-inner">'+brand(atMenu)+links+'<a class="rules-link" href="#rules" '+(active==='rules'?'aria-current="page"':'')+'>'+icon('book',17)+'<span>قواعد اللعب</span></a></div><div class="xmas-garland" aria-hidden="true">'+bulbs+'</div></header>';
 }
 function title(label,sub='',tool=''){return '<div class="page-title"><div><h1>'+label+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+tool+'</div>';}
 function boxHead(label,i,tool=''){return '<div class="box-head"><h2>'+icon(i,22)+label+'</h2>'+tool+'</div>';}
@@ -1175,7 +1177,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v56</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v57</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -2106,6 +2108,8 @@ function render(options={}){
   else if(page==='detail'){const past=completedLeagueGames(state).find(it=>it.id===pageId()||it.sourceGameId===pageId());view=past?ledgerPage(past,true):history();}
   else {page='menu';view=mainMenu();}
   const scrollTop=window.scrollY;
+  const priorNav=document.querySelector('.main-nav');
+  const priorNavScroll=page===lastView && priorNav?priorNav.scrollLeft:null;
   const priorScorecard=page===lastView && !options.top?document.querySelector('.scorecard-scroll'):null;
   const scoreOffset=priorScorecard?{top:priorScorecard.scrollTop,left:priorScorecard.scrollLeft}:null;
   const previousTable=page===lastView?document.getElementById('play-table'):null;
@@ -2134,6 +2138,14 @@ function render(options={}){
     if(game)drawTrend(game,Math.min(trendRound??game.rounds.length,game.rounds.length));
   }
   if(openRounds?.size)for(const el of app.querySelectorAll('[data-watch-round]'))if(openRounds.has(el.dataset.watchRound))el.open=openRounds.get(el.dataset.watchRound);
+  const navEl=document.querySelector('.main-nav');
+  if(navEl){
+    if(priorNavScroll!==null)navEl.scrollLeft=priorNavScroll;
+    else{
+      const curTab=navEl.querySelector('a[aria-current="page"]');
+      if(curTab)curTab.scrollIntoView({behavior:'instant',inline:'center',block:'nearest'});
+    }
+  }
   const scoreView=document.querySelector('.scorecard-scroll');
   if(scoreView && scoreOffset){scoreView.scrollTop=scoreOffset.top;scoreView.scrollLeft=scoreOffset.left;}
   else if(scoreView && page==='ledger')revealCurrentScoreRow();
