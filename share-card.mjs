@@ -1,7 +1,7 @@
-import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=58';
-import { roundStatistics } from './round-stats.mjs?v=58';
-import { titleCount } from './championship.mjs?v=58';
-import { getTheme, readPrefs } from './prefs.mjs?v=58';
+import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=59';
+import { roundStatistics } from './round-stats.mjs?v=59';
+import { titleCount } from './championship.mjs?v=59';
+import { getTheme, readPrefs } from './prefs.mjs?v=59';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -145,7 +145,7 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
   const gSeasons = gameSeasons(game);
   const scopeLabel = hasGuest(game) ? 'بُولة ودّية مع ضيف'
     : game.exhibition ? 'بُولة ودّية'
-    : gSeasons.map(seasonTitle).join(' + ');
+    : gSeasons.map(n => seasonTitle(n, state)).join(' + ');
   const subParts = [
     scopeLabel,
     game.finishedAt ? dateText(game.finishedAt) : '',
@@ -348,7 +348,7 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
 
   ctx.fillStyle = c.accentBright;
   ctx.font = '700 24px Cairo, Tahoma, Arial, sans-serif';
-  ctx.fillText(c.theme.emoji + '  ملخّص ' + seasonTitle(season) + '  ·  البولة', W / 2, 93);
+  ctx.fillText(c.theme.emoji + '  ملخّص ' + seasonTitle(season, state) + '  ·  البولة', W / 2, 93);
 
   // Champion Banner
   roundRect(ctx, 76, 138, W - 152, 224, 22);
@@ -373,7 +373,7 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
   ctx.fillStyle = c.type;
   ctx.font = '700 25px Cairo, Tahoma, Arial, sans-serif';
   const champMeta = [
-    'بطل ' + seasonTitle(season),
+    'بطل ' + seasonTitle(season, state),
     fmt(champRow.points) + ' نقطة',
     fmt(champRow.games) + ' بولة',
     fmt(champRow.kings ?? champRow.finishes?.[0] ?? 0) + ' كينج'
@@ -514,7 +514,7 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
   drawFooter(ctx, W, H, c);
 
   const textLines = [
-    c.theme.emoji + ' *ملخّص ' + seasonTitle(season) + ' · البولة*',
+    c.theme.emoji + ' *ملخّص ' + seasonTitle(season, state) + ' · البولة*',
     '👑 البطل: *' + playerName(champId) + '* (' + fmt(champRow.points) + ' نقطة · ' + '★'.repeat(stars) + ')',
     '',
     ...rows.map((r, i) => fmt(r.rank ?? (i + 1)) + '. ' + playerName(r.id) + ' — ' + fmt(r.points) + ' ن (' + fmt(r.games) + ' بولة)'),

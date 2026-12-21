@@ -1,12 +1,12 @@
-import { fresh, players, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=58';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=58';
+import { fresh, players, syncRosterRegistry, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=59';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=59';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
 const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
 const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles'];
-import {syncChampionship} from './championship.mjs?v=58';
-import {applyRoundRestart} from './round-restart.mjs?v=58';
+import {syncChampionship} from './championship.mjs?v=59';
+import {applyRoundRestart} from './round-restart.mjs?v=59';
 export const memoryKey=KEY;
 
 function cloneDomain(state){
@@ -87,7 +87,7 @@ export function readState(){
   const data=JSON.parse(value);
   if(data.format!==1 || !data.settings?.names || !Array.isArray(data.games) || !Array.isArray(data.adjustments))
     throw Error('تعذّرت قراءة البيانات المحفوظة. جرّب فتح التطبيق في نفس المتصفح.');
-  data.settings.names=Object.fromEntries(players.map(p=>[p.id,p.name]));
+  syncRosterRegistry(data);
   if(typeof data.settings.name==='string' && data.settings.name.includes('متكسش'))data.settings.name=data.settings.name.replaceAll('متكسش','استميشان');
   for(const s of data.seasons||[])if(typeof s?.name==='string' && s.name.includes('متكسش'))s.name=s.name.replaceAll('متكسش','استميشان');
   data.paused??=[];
@@ -124,7 +124,7 @@ export async function writeState(expected,mutate,{remote=false,undo=false,undoMe
     const beforeDomain=(!remote && (undo || undoMeta))?cloneDomain(state):null;
     const settingsBefore=JSON.stringify(state.settings);
     const before=remote?null:localTableHeads(state);
-    const timelineSig=s=>JSON.stringify((s.seasons||[]).map(x=>[x.number,x.format||'',x.playoffWinner||'',Boolean(x.ended),x.endedAt||'']));
+    const timelineSig=s=>JSON.stringify((s.seasons||[]).map(x=>[x.number,x.format||'',x.customName||'',x.multiplier||1,x.target||'',x.players||[],x.playoffWinner||'',Boolean(x.ended),x.endedAt||'']));
     const timelineBefore=timelineSig(state);
     mutate(state);
     const at=new Date().toISOString();

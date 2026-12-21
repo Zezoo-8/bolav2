@@ -1,11 +1,17 @@
-export const players = [
-  { id: 'boda', name: 'عبدالوهاب عمرو', alias: 'BODA', mark: 'و', ink: '#ecce8d', bg: '#382e1d' },
-  { id: 'dola', name: 'احمد عادل', alias: 'DOLA', mark: 'أ', ink: '#c3b6dd', bg: '#322c3e' },
-  { id: 'afify', name: 'على عفيفى', alias: 'AFIFY', mark: 'ف', ink: '#bfcba9', bg: '#313825' },
-  { id: 'zezo', name: 'عمر عبدالعزيز', alias: 'ZEZO', mark: 'ع', ink: '#abc8dd', bg: '#263540' },
-  { id: 'touka', name: 'محمد البيه', route: 'mohamed-el-beah', alias: 'TOUKA', mark: 'م', ink: '#a9c8b2', bg: '#23362b' },
-  { id: 'awas', name: 'محمد القواس', alias: 'AWAS', mark: 'ق', ink: '#e0b2a5', bg: '#402d28' }
+export const defaultPlayers = Object.freeze([
+  Object.freeze({ id: 'boda', name: 'عبدالوهاب عمرو', alias: 'BODA', mark: 'و', ink: '#ecce8d', bg: '#382e1d' }),
+  Object.freeze({ id: 'dola', name: 'احمد عادل', alias: 'DOLA', mark: 'أ', ink: '#c3b6dd', bg: '#322c3e' }),
+  Object.freeze({ id: 'afify', name: 'على عفيفى', alias: 'AFIFY', mark: 'ف', ink: '#bfcba9', bg: '#313825' }),
+  Object.freeze({ id: 'zezo', name: 'عمر عبدالعزيز', alias: 'ZEZO', mark: 'ع', ink: '#abc8dd', bg: '#263540' }),
+  Object.freeze({ id: 'touka', name: 'محمد البيه', route: 'mohamed-el-beah', alias: 'TOUKA', mark: 'م', ink: '#a9c8b2', bg: '#23362b' }),
+  Object.freeze({ id: 'awas', name: 'محمد القواس', alias: 'AWAS', mark: 'ق', ink: '#e0b2a5', bg: '#402d28' })
+]);
+const extraPalettes = [
+  ['#9be3df', '#1e3a3a'], ['#f7b2c4', '#3d222c'], ['#ffd394', '#3d2e19'],
+  ['#b7c9ff', '#232c45'], ['#c9e89b', '#2b381e'], ['#e6b8ff', '#352242'],
+  ['#ffba99', '#42281d'], ['#9ce0b5', '#1d3828']
 ];
+export const players = defaultPlayers.map(p => ({ ...p, active: true }));
 export const suits = [
   { id: 'sans', name: 'صنز', mark: '☀️' }, { id: 'spades', name: 'سبيد', mark: '♠' },
   { id: 'hearts', name: 'هارت', mark: '♥' }, { id: 'diamonds', name: 'كارو', mark: '♦' },
@@ -17,25 +23,131 @@ export const placementNames = ['King', 'Sub King', 'Up Kooz', 'Kooz'];
 export const placementPoints = Object.freeze([3,1,0,-1]);
 export const kingStreakTarget = 3;
 export const idMap = Object.fromEntries(players.map(p => [p.id, p]));
+export const isValidMemberId = id => typeof id === 'string' && (Object.hasOwn(idMap, id) || /^p_[a-z0-9][a-z0-9_-]{0,31}$/.test(id));
+const firstMark = str => Array.from(String(str || '').trim().replace(/^ال/, ''))[0] || 'ل';
+export function normalizeRoster(raw) {
+  const byId = new Map();
+  if (Array.isArray(raw) && raw.length) {
+    for (const item of raw) {
+      if (!item || typeof item.id !== 'string' || !item.id.trim()) continue;
+      const def = defaultPlayers.find(p => p.id === item.id);
+      const name = String(item.name || def?.name || '').trim().slice(0, 32);
+      if (!name) continue;
+      const alias = String(item.alias ?? def?.alias ?? '').trim().toUpperCase().slice(0, 16);
+      const pal = extraPalettes[byId.size % extraPalettes.length];
+      byId.set(item.id, {
+        id: item.id,
+        name,
+        alias,
+        ...(def?.route ? { route: def.route } : {}),
+        mark: String(item.mark || def?.mark || firstMark(name)).slice(0, 2),
+        ink: item.ink || def?.ink || pal[0],
+        bg: item.bg || def?.bg || pal[1],
+        active: item.active !== false
+      });
+    }
+  }
+  if (!byId.size) {
+    for (const p of defaultPlayers) byId.set(p.id, { ...p, active: true });
+  } else {
+    for (const p of defaultPlayers) {
+      if (!byId.has(p.id)) byId.set(p.id, { ...p, active: false });
+    }
+  }
+  return [...byId.values()];
+}
+export function syncRosterRegistry(state) {
+  if (!state?.settings) return players;
+  const roster = normalizeRoster(state.settings.roster);
+  state.settings.roster = roster;
+  for (const k of Object.keys(idMap)) delete idMap[k];
+  for (const p of roster) idMap[p.id] = p;
+  players.length = 0;
+  for (const p of roster) if (p.active !== false) players.push(p);
+  if (players.length < 4) {
+    for (const p of roster) if (!players.includes(p)) { p.active = true; players.push(p); if (players.length >= 4) break; }
+  }
+  state.settings.names = Object.fromEntries(roster.map(p => [p.id, p.name]));
+  state.settings.opening ??= {};
+  for (const p of roster) {
+    if (!Number.isFinite(Number(state.settings.opening[p.id]))) state.settings.opening[p.id] = 0;
+  }
+  return players;
+}
+export function allRoster(state) {
+  return normalizeRoster(state?.settings?.roster);
+}
+export function addRosterPlayer(state, { name, alias = '' }) {
+  const cleanName = String(name || '').trim().slice(0, 32);
+  if (!cleanName) throw Error('اكتب اسم اللاعب الأول.');
+  const roster = allRoster(state);
+  if (roster.some(p => p.name.trim() === cleanName && p.active !== false)) throw Error('في لاعب موجود بنفس الاسم بالفعل.');
+  const cleanAlias = String(alias || '').trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, '').slice(0, 14);
+  const slug = cleanAlias.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 14);
+  let id = 'p_' + (slug || Date.now().toString(36).slice(-5));
+  while (roster.some(p => p.id === id) || id.length > 32) {
+    id = 'p_' + (slug ? slug.slice(0, 10) + '_' : '') + Math.random().toString(36).slice(2, 6);
+  }
+  const pal = extraPalettes[roster.length % extraPalettes.length];
+  const entry = { id, name: cleanName, alias: cleanAlias, mark: firstMark(cleanName), ink: pal[0], bg: pal[1], active: true };
+  roster.push(entry);
+  state.settings.roster = roster;
+  syncRosterRegistry(state);
+  return entry;
+}
+export function updateRosterPlayer(state, id, { name, alias = '' }) {
+  const cleanName = String(name || '').trim().slice(0, 32);
+  if (!cleanName) throw Error('اكتب اسم اللاعب.');
+  const roster = allRoster(state);
+  const target = roster.find(p => p.id === id);
+  if (!target) throw Error('اللاعب ده مش موجود.');
+  target.name = cleanName;
+  target.alias = String(alias || '').trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, '').slice(0, 14);
+  if (!defaultPlayers.some(p => p.id === id)) target.mark = firstMark(cleanName);
+  state.settings.roster = roster;
+  syncRosterRegistry(state);
+  return target;
+}
+export function removeRosterPlayer(state, id) {
+  const roster = allRoster(state);
+  const activeCount = roster.filter(p => p.active !== false).length;
+  const target = roster.find(p => p.id === id);
+  if (!target || target.active === false) return;
+  if (activeCount <= 4) throw Error('لازم يفضل ٤ لعيبة على الأقل عشان تقدر تلعب.');
+  target.active = false;
+  state.settings.roster = roster;
+  syncRosterRegistry(state);
+}
+export function restoreRosterPlayer(state, id) {
+  const roster = allRoster(state);
+  const target = roster.find(p => p.id === id);
+  if (!target) throw Error('اللاعب مش موجود.');
+  target.active = true;
+  state.settings.roster = roster;
+  syncRosterRegistry(state);
+}
 export const guest = {id:'guest',name:'ضيف',alias:'',mark:'ض',ink:'#c2c6c0',bg:'#29312e'};
 export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.startsWith('guest:'));
 export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
 export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
-export function seasonTitle(seasonOrNumber) {
-  const num = typeof seasonOrNumber === 'object' ? seasonOrNumber?.number : Number(seasonOrNumber);
+export function seasonTitle(seasonOrNumber, state = null) {
+  let obj = typeof seasonOrNumber === 'object' ? seasonOrNumber : null;
+  const num = obj ? obj.number : Number(seasonOrNumber);
+  if (!obj && state?.seasons) obj = state.seasons.find(s => s.number === num) || null;
+  if (obj?.customName && String(obj.customName).trim()) return String(obj.customName).trim();
   if (num === 1) return 'الافتتاحية';
   if (num === 2) return 'موسم الشتاء';
   return 'دوري ' + fmt(num || 1);
 }
-export function seasonShortTitle(seasonOrNumber) {
-  const num = typeof seasonOrNumber === 'object' ? seasonOrNumber?.number : Number(seasonOrNumber);
-  if (num === 1) return 'الافتتاحية';
-  if (num === 2) return 'الشتاء';
-  return 'د' + fmt(num || 1);
+export function seasonShortTitle(seasonOrNumber, state = null) {
+  const full = seasonTitle(seasonOrNumber, state);
+  if (full === 'موسم الشتاء') return 'الشتاء';
+  return full.length > 10 ? full.slice(0, 10) : full;
 }
 export const lineupKey = seats => Array.isArray(seats) ? [...seats].sort().join(',') : '';
-const allMemberIds = players.map(p => p.id);
+const defaultMemberIds = defaultPlayers.map(p => p.id);
+const defaultMembersKey = lineupKey(defaultMemberIds);
 const rawRoundRobin15 = [
   ['boda', 'dola', 'touka', 'zezo'],
   ['awas', 'dola', 'touka', 'afify'],
@@ -55,10 +167,93 @@ const rawRoundRobin15 = [
 ];
 export const roundRobin15Schedule = Object.freeze(rawRoundRobin15.map((playing, i) => Object.freeze({
   number: i + 1,
+  cycle: 1,
+  cycleIndex: i + 1,
   playing: Object.freeze([...playing]),
-  sittingOut: Object.freeze(allMemberIds.filter(id => !playing.includes(id))),
+  sittingOut: Object.freeze(defaultMemberIds.filter(id => !playing.includes(id))),
   key: lineupKey(playing)
 })));
+export function comb(n, k) {
+  if (k < 0 || k > n) return 0;
+  if (k === 0 || k === n) return 1;
+  const r = Math.min(k, n - k);
+  let out = 1;
+  for (let i = 0; i < r; i++) out = (out * (n - i)) / (i + 1);
+  return Math.round(out);
+}
+const comboCache = new Map();
+export function generateComboSchedule(memberIds, multiplier = 1) {
+  const ids = [...new Set(memberIds)].filter(Boolean);
+  const mult = Math.max(1, Math.min(10, Math.floor(Number(multiplier) || 1)));
+  if (ids.length < 4) return [];
+  const cacheKey = lineupKey(ids) + ':' + mult;
+  if (comboCache.has(cacheKey)) return comboCache.get(cacheKey);
+  let base;
+  if (ids.length === 6 && lineupKey(ids) === defaultMembersKey) {
+    base = rawRoundRobin15.map(arr => [...arr]);
+  } else {
+    const raw = [];
+    for (let a = 0; a < ids.length - 3; a++) {
+      for (let b = a + 1; b < ids.length - 2; b++) {
+        for (let c = b + 1; c < ids.length - 1; c++) {
+          for (let d = c + 1; d < ids.length; d++) {
+            raw.push([ids[a], ids[b], ids[c], ids[d]]);
+          }
+        }
+      }
+    }
+    const counts = Object.fromEntries(ids.map(id => [id, 0]));
+    let lastOut = new Set();
+    base = [];
+    const pool = [...raw];
+    while (pool.length) {
+      let bestIdx = 0, bestTuple = null;
+      for (let i = 0; i < pool.length; i++) {
+        const c = pool[i];
+        let minV = Infinity, maxV = -Infinity;
+        for (const id of ids) {
+          const v = counts[id] + (c.includes(id) ? 1 : 0);
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
+        }
+        const spread = maxV - minV;
+        let rep = 0;
+        for (const id of ids) if (!c.includes(id) && lastOut.has(id)) rep++;
+        const t = [spread, maxV, rep, i];
+        if (!bestTuple || t[0] < bestTuple[0] || (t[0] === bestTuple[0] && (t[1] < bestTuple[1] || (t[1] === bestTuple[1] && t[2] < bestTuple[2])))) {
+          bestTuple = t;
+          bestIdx = i;
+        }
+      }
+      const chosen = pool.splice(bestIdx, 1)[0];
+      for (const id of chosen) counts[id]++;
+      lastOut = new Set(ids.filter(id => !chosen.includes(id)));
+      base.push(chosen);
+    }
+  }
+  const slots = [];
+  let num = 1;
+  for (let cycle = 1; cycle <= mult; cycle++) {
+    base.forEach((playing, idx) => {
+      slots.push({
+        number: num++,
+        cycle,
+        cycleIndex: idx + 1,
+        playing: [...playing],
+        sittingOut: ids.filter(id => !playing.includes(id)),
+        key: lineupKey(playing)
+      });
+    });
+  }
+  comboCache.set(cacheKey, slots);
+  return slots;
+}
+export function seasonMembers(state, seasonNumber) {
+  const season = (state?.seasons || [{ number: 1 }]).find(s => s.number === seasonNumber);
+  if (Array.isArray(season?.players) && season.players.length >= 4) return [...season.players];
+  if (seasonNumber <= 2) return defaultPlayers.map(p => p.id);
+  return players.map(p => p.id);
+}
 export function gameSeasons(game) {
   if (!game || game.exhibition || hasGuest(game)) return [];
   if (Array.isArray(game.seasons) && game.seasons.length) return game.seasons;
@@ -336,6 +531,15 @@ export function bidLimits(g,id) {
   if(!fixed && role==='main')return [4,7];
   if(!fixed && role==='normal')return [0,7];
   return [0,13];
+}
+export function setBid(g,id,value) {
+  if(g.stage!=='calls' || !g.seats.includes(id))return;
+  if(!g.draft.calls[id].role && g.scoring==='outcomes')g.draft.calls[id].role='normal';
+  const call=g.draft.calls[id], [min,max]=bidLimits(g,id);
+  const n=integer(value);
+  if(n===null || n<min || n>max)return;
+  if(call.role==='dash' && n!==0)return;
+  call.bid=String(n);
 }
 export function stepBid(g,id,direction) {
   if(g.stage!=='calls' || !g.seats.includes(id) || ![-1,1].includes(direction))return;
@@ -832,7 +1036,7 @@ export function completedLeagueGames(stateOrGames, records=openingResults) {
 }
 
 function pairH2H(games, a, b, seasonNumber) {
-  const out = { seasonOfficial: [0, 0], allOfficial: [0, 0], filler: [0, 0], friendly: [0, 0] };
+  const out = { seasonOfficial: [0, 0], seasonFiller: [0, 0], allOfficial: [0, 0], filler: [0, 0], friendly: [0, 0] };
   for (const g of games) {
     const order = g?.finalOrder;
     if (!Array.isArray(order) || order.length !== 4) continue;
@@ -848,7 +1052,10 @@ function pairH2H(games, a, b, seasonNumber) {
     const aFillAny = isFillerSeat(g, a), bFillAny = isFillerSeat(g, b);
     const aFillSeason = inSeason && isFillerSeat(g, a, seasonNumber);
     const bFillSeason = inSeason && isFillerSeat(g, b, seasonNumber);
-    if (inSeason && !aFillSeason && !bFillSeason) out.seasonOfficial[w]++;
+    if (inSeason) {
+      if (!aFillSeason && !bFillSeason) out.seasonOfficial[w]++;
+      else out.seasonFiller[w]++;
+    }
     if (aFillAny || bFillAny || (inSeason && (aFillSeason || bFillSeason))) {
       out.filler[w]++;
     } else {
@@ -869,18 +1076,22 @@ function groupH2HScore(games, groupIds, bucket, seasonNumber) {
   }
   return scores;
 }
-function breakPointsTie(group, games, seasonNumber) {
+function breakPointsTie(group, games, seasonNumber, memberOrder) {
   if (group.length <= 1) return group;
-  const orderIndex = id => players.findIndex(p => p.id === id);
+  const orderIndex = id => { const i = memberOrder.indexOf(id); return i >= 0 ? i : 999; };
   const scoreRate = r => r.games > 0 ? r.points / r.games : (r.points > 0 ? 1e9 : r.points < 0 ? -1e9 : 0);
+  // Intra-league first -> All-time official -> Fillers -> Friendlies
   const steps = [
-    { key: 'kings', label: 'كينج أكثر', fn: list => Object.fromEntries(list.map(r => [r.id, r.kings])) },
+    { key: 'seasonOfficial', label: 'مواجهات الدوري', fn: list => groupH2HScore(games, list.map(r => r.id), 'seasonOfficial', seasonNumber) },
+    { key: 'kings', label: 'كينج الدوري', fn: list => Object.fromEntries(list.map(r => [r.id, r.kings])) },
     { key: 'rate', label: 'بولات أقل', fn: list => Object.fromEntries(list.map(r => [r.id, Math.round(scoreRate(r) * 1e6)])) },
-    { key: 'seasonOfficial', label: 'مواجهات الموسم', fn: list => groupH2HScore(games, list.map(r => r.id), 'seasonOfficial', seasonNumber) },
-    { key: 'allOfficial', label: 'مواجهات رسمية', fn: list => groupH2HScore(games, list.map(r => r.id), 'allOfficial', seasonNumber) },
-    { key: 'filler', label: 'كمالة عدد', fn: list => groupH2HScore(games, list.map(r => r.id), 'filler', seasonNumber) },
-    { key: 'friendly', label: 'ودي', fn: list => groupH2HScore(games, list.map(r => r.id), 'friendly', seasonNumber) }
+    { key: 'seasonPlaces', label: 'مراكز الدوري', fn: list => Object.fromEntries(list.map(r => [r.id, (r.finishes[1] || 0) * 100 - (r.finishes[3] || 0)])) },
+    { key: 'seasonFiller', label: 'كمالة عدد الدوري', fn: list => groupH2HScore(games, list.map(r => r.id), 'seasonFiller', seasonNumber) },
+    { key: 'allOfficial', label: 'كل المواجهات الرسمية', fn: list => groupH2HScore(games, list.map(r => r.id), 'allOfficial', seasonNumber) },
+    { key: 'filler', label: 'كل كمالة العدد', fn: list => groupH2HScore(games, list.map(r => r.id), 'filler', seasonNumber) },
+    { key: 'friendly', label: 'مواجهات ودّية', fn: list => groupH2HScore(games, list.map(r => r.id), 'friendly', seasonNumber) }
   ];
+  const h2hKeys = new Set(['seasonOfficial', 'seasonFiller', 'allOfficial', 'filler', 'friendly']);
   const resolve = (sub, stepIdx) => {
     if (sub.length <= 1) return sub;
     if (stepIdx >= steps.length) {
@@ -890,7 +1101,7 @@ function breakPointsTie(group, games, seasonNumber) {
     const metric = step.fn(sub);
     const values = [...new Set(sub.map(r => metric[r.id]))].sort((a, b) => b - a);
     if (values.length === 1) return resolve(sub, stepIdx + 1);
-    const pairDetail = sub.length === 2 && ['seasonOfficial', 'allOfficial', 'filler', 'friendly'].includes(step.key)
+    const pairDetail = sub.length === 2 && h2hKeys.has(step.key)
       ? pairH2H(games, sub[0].id, sub[1].id, seasonNumber)[step.key]
       : null;
     const out = [];
@@ -909,13 +1120,16 @@ function breakPointsTie(group, games, seasonNumber) {
 }
 export function leagueRows(state, games=state.games, seasonNumber=null) {
   const season=seasonNumber ?? state.seasons?.at(-1)?.number ?? 1;
-  const openingFor=id=>season===1?Number(state.settings.opening[id]||0):0;
-  const rows=Object.fromEntries(players.map(p=>[p.id,{id:p.id,points:openingFor(p.id),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0}]));
+  const members=seasonMembers(state,season);
+  const openingFor=id=>season===1?Number(state.settings.opening?.[id]||0):0;
+  const makeRow=id=>({id,points:openingFor(id),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0});
+  const rows=Object.fromEntries(members.map(id=>[id,makeRow(id)]));
   for(const g of games){
     if(hasGuest(g) || g.exhibition || g.finalOrder?.length!==4 || !gameSeasons(g).includes(season))continue;
     const entry=gameSeasonEntry(g,season);
     g.finalOrder.forEach((id,place)=>{
       if(entry?.leaguePlayers && !entry.leaguePlayers.includes(id))return;
+      if(!rows[id])rows[id]=makeRow(id);
       const row=rows[id];
       row.games++;
       row.finishes[place]++;
@@ -931,13 +1145,13 @@ export function leagueRows(state, games=state.games, seasonNumber=null) {
       }
     });
   }
-  for(const a of state.adjustments)if((a.seasonNumber??1)===season)rows[a.id].points+=a.delta;
+  for(const a of state.adjustments)if((a.seasonNumber??1)===season){if(!rows[a.id])rows[a.id]=makeRow(a.id);rows[a.id].points+=a.delta;}
   const withKings=Object.values(rows).map(row=>({...row,kings:row.finishes[0]}));
   const pointBuckets=[...new Set(withKings.map(r=>r.points))].sort((a,b)=>b-a);
   const sorted=[];
   for(const pts of pointBuckets){
     const group=withKings.filter(r=>r.points===pts);
-    sorted.push(...breakPointsTie(group,games,season));
+    sorted.push(...breakPointsTie(group,games,season,members));
   }
   let rank=0;
   return sorted.map((row,i)=>{

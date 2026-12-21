@@ -1,9 +1,9 @@
-import { idMap, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=58';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=59';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=58';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=58';
+import { syncChampionship } from './championship.mjs?v=59';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=59';
 
-const validSeatId = id => typeof id==='string' && (Object.hasOwn(idMap,id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
+const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
   try{return [...decodeURIComponent(id.slice(6))].length<=40;}catch{return false;}
 }
@@ -12,7 +12,7 @@ const validSeasonNumber = n => Number.isSafeInteger(n) && n>=1;
 const validDate = s => typeof s==='string' && s.length<=40 && Number.isFinite(Date.parse(s));
 export const validSeatList = ids => Array.isArray(ids) && ids.length===4 && new Set(ids).size===4 && ids.every(validSeatId) && ids.filter(isGuestSeat).length<=1;
 const validPoints = n => Number.isFinite(n) && Number.isSafeInteger(Math.round(n*1000));
-const validListOfMembers = ids => Array.isArray(ids) && ids.every(id=>typeof id==='string' && Object.hasOwn(idMap,id));
+const validListOfMembers = ids => Array.isArray(ids) && ids.every(isValidMemberId);
 const leagueTimeline = state => state.seasons ?? [{number:1}];
 const validSeasonsList = list => Array.isArray(list) && list.every(validSeasonNumber);
 const validSeasonEntries = (entries, seats) => {
@@ -24,7 +24,7 @@ const validSeasonEntries = (entries, seats) => {
     (e.titlePlayoff == null || validListOfMembers(e.titlePlayoff))
   );
 };
-const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.format?{format:s.format}:{}),...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
+const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.format?{format:s.format}:{}),...(s.customName?{customName:s.customName}:{}),...(Array.isArray(s.players)?{players:[...s.players]}:{}),...(s.multiplier?{multiplier:s.multiplier}:{}),...(s.target?{target:s.target}:{}),...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
 
 export function validLeagueEvent(event){
   if(!event || !validDate(event.at) || !event.payload || typeof event.payload!=='object')return false;
@@ -71,10 +71,11 @@ export function validLeagueEvent(event){
     return /^config:[a-zA-Z0-9_-]{1,96}$/.test(event.key) && s && typeof s.name==='string' && s.name.trim().length>0 && s.name.length<=50 &&
       Array.isArray(s.awards) && s.awards.join(',')==='3,1,0,-1' && Number.isInteger(s.target) && s.target>0 && s.target<=999999 &&
       [s.streakBonus,s.absence].every(n=>Number.isInteger(n)&&n>=0&&n<=999999) && typeof s.extraRounds==='boolean' &&
-      s.opening && Object.keys(idMap).every(id=>Number.isInteger(s.opening[id])&&Math.abs(s.opening[id])<=999999) &&
-      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.format||['target','round-robin-15'].includes(item.format)) && (!item.playoffWinner||Object.hasOwn(idMap,item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
+      s.opening && Object.entries(s.opening).every(([id,val])=>isValidMemberId(id)&&Number.isInteger(val)&&Math.abs(val)<=999999) &&
+      (s.roster==null || (Array.isArray(s.roster) && s.roster.length>=4 && s.roster.every(r=>r && isValidMemberId(r.id) && typeof r.name==='string' && r.name.trim().length>0 && r.name.length<=40))) &&
+      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.format||['target','round-robin-15','combo'].includes(item.format)) && (item.customName==null||(typeof item.customName==='string'&&item.customName.length<=50)) && (item.players==null||validListOfMembers(item.players)) && (item.multiplier==null||(Number.isInteger(item.multiplier)&&item.multiplier>=1&&item.multiplier<=10)) && (item.target==null||(Number.isInteger(item.target)&&item.target>=1&&item.target<=999999)) && (!item.playoffWinner||isValidMemberId(item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
   }
-  if(event.kind==='adjustment')return validRecordId(p.key) && event.key==='adjustment:'+p.key && Object.hasOwn(idMap,p.id) &&
+  if(event.kind==='adjustment')return validRecordId(p.key) && event.key==='adjustment:'+p.key && isValidMemberId(p.id) &&
     Number.isSafeInteger(p.delta) && validSeasonNumber(p.seasonNumber??1) && event.at===p.at;
   if(event.kind==='placement'){
     return validRecordId(p.id) && !p.id.startsWith('league-opening-') && event.key==='placement:'+p.id &&
@@ -388,11 +389,16 @@ export function applyLeaguePage(state,records){
         const nextSettings={...p.settings};
         if(typeof nextSettings.name==='string' && nextSettings.name.includes('متكسش'))nextSettings.name=nextSettings.name.replaceAll('متكسش','استميشان');
         state.settings=nextSettings;
+        syncRosterRegistry(state);
         for(const item of p.timeline){
           const season=old.find(s=>s.number===item.number);
           if(!season)old.push({...item});
           else{
             if(item.format)season.format=item.format;
+            if(item.customName)season.customName=item.customName;
+            if(Array.isArray(item.players))season.players=[...item.players];
+            if(item.multiplier)season.multiplier=item.multiplier;
+            if(item.target)season.target=item.target;
             if(item.playoffWinner)season.playoffWinner=item.playoffWinner;
             if(item.ended){
               season.ended=true;

@@ -1,7 +1,7 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,roundRobin15Schedule,gameSeasons,gameSeasonEntry} from './game.mjs?v=58';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,comb,generateComboSchedule,seasonMembers,gameSeasons,gameSeasonEntry} from './game.mjs?v=59';
 
-export const seasonFormat = season => season?.format === 'round-robin-15' ? 'round-robin-15' : 'target';
+export const seasonFormat = season => (season?.format === 'combo' || season?.format === 'round-robin-15') ? 'combo' : 'target';
 export const currentSeason = state => state.seasons?.at(-1);
 export function getSeason(state, number = null) {
   const list = state.seasons?.length ? state.seasons : [{ number: 1 }];
@@ -12,6 +12,20 @@ export function activeSeasons(state) {
   const list = state.seasons?.length ? state.seasons : [{ number: 1 }];
   return list.filter(s => !s.ended && !s.winner);
 }
+export function archivedSeasons(state) {
+  const list = state.seasons?.length ? state.seasons : [{ number: 1 }];
+  return list.filter(s => Boolean(s.ended || s.winner));
+}
+export function seasonComboMeta(state, season) {
+  const members = seasonMembers(state, season.number);
+  const n = members.length;
+  const multiplier = Math.max(1, Math.min(10, Math.floor(Number(season?.multiplier || 1))));
+  const uniqueCount = comb(n, 4);
+  const totalGames = uniqueCount * multiplier;
+  const gamesPerPlayer = comb(n - 1, 3) * multiplier;
+  const sitOutPerPlayer = totalGames - gamesPerPlayer;
+  return { members, n, multiplier, uniqueCount, totalGames, gamesPerPlayer, sitOutPerPlayer };
+}
 export function seasonTable(state, games, seasonNumber = null) {
   const season = getSeason(state, seasonNumber);
   if (!games && season?.ended && season.finalTable) return season.finalTable;
@@ -20,27 +34,49 @@ export function seasonTable(state, games, seasonNumber = null) {
 export function titleCount(state, id) {
   return (state.seasons || []).filter(season => season.winner === id).length;
 }
-export function schedule15Status(state, seasonNumber, games = completedLeagueGames(state)) {
+export function scheduleStatus(state, seasonNumber, games = completedLeagueGames(state)) {
+  const season = getSeason(state, seasonNumber);
+  const { members, multiplier } = seasonComboMeta(state, season);
+  const slots = generateComboSchedule(members, multiplier);
   const byKey = new Map();
   for (const g of games) {
     if (hasGuest(g) || g.exhibition || g.finalOrder?.length !== 4) continue;
     if (!gameSeasons(g).includes(seasonNumber)) continue;
+    const entry = gameSeasonEntry(g, seasonNumber);
+    if (entry?.titlePlayoff?.length) continue;
     const key = lineupKey(g.finalOrder);
-    if (!byKey.has(key)) byKey.set(key, g);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(g);
   }
   const ongoingByKey = new Map();
   for (const g of [...(state.paused || []), state.active].filter(Boolean)) {
     if (hasGuest(g) || g.exhibition || g.seats?.length !== 4) continue;
     if (!gameSeasons(g).includes(seasonNumber)) continue;
+    const entry = gameSeasonEntry(g, seasonNumber);
+    if (entry?.titlePlayoff?.length) continue;
     const key = lineupKey(g.seats);
-    if (!ongoingByKey.has(key)) ongoingByKey.set(key, g);
+    if (!ongoingByKey.has(key)) ongoingByKey.set(key, []);
+    ongoingByKey.get(key).push(g);
   }
-  return roundRobin15Schedule.map(slot => ({
-    ...slot,
-    game: byKey.get(slot.key) || null,
-    ongoing: byKey.has(slot.key) ? null : (ongoingByKey.get(slot.key) || null)
-  }));
+  const usedCompleted = new Map();
+  const usedOngoing = new Map();
+  return slots.map(slot => {
+    const doneList = byKey.get(slot.key) || [];
+    const doneIdx = usedCompleted.get(slot.key) || 0;
+    if (doneIdx < doneList.length) {
+      usedCompleted.set(slot.key, doneIdx + 1);
+      return { ...slot, game: doneList[doneIdx], ongoing: null };
+    }
+    const liveList = ongoingByKey.get(slot.key) || [];
+    const liveIdx = usedOngoing.get(slot.key) || 0;
+    if (liveIdx < liveList.length) {
+      usedOngoing.set(slot.key, liveIdx + 1);
+      return { ...slot, game: null, ongoing: liveList[liveIdx] };
+    }
+    return { ...slot, game: null, ongoing: null };
+  });
 }
+export const schedule15Status = scheduleStatus;
 function makeRace(rows, target) {
   const leaders = rows.filter(row => row.points === rows[0].points);
   if (leaders[0].points < target || !rows.some(row => row.games)) return null;
@@ -93,7 +129,7 @@ function titleWinProbabilities(contenders, bonus) {
   const n = contenders.length;
   if (!n) return new Map();
   if (n === 1) return new Map([[contenders[0].id, 1]]);
-  const dists = contenders.map(row => scoreDistribution(row.points, row.streak, row.remaining, bonus));
+  const dists = contenders.map(row => scoreDistribution(row.points, row.streak, Math.min(row.remaining, 25), bonus));
   const probs = new Map();
   for (let i = 0; i < n; i++) {
     let win = 0;
@@ -120,22 +156,25 @@ function titleWinProbabilities(contenders, bonus) {
   }
   return probs;
 }
-function canClinchInOneGameRR15(chances, unplayedSlots, bonus) {
+function canClinchInOneGameCombo(chances, unplayedSlots, bonus) {
   if (!unplayedSlots.length) return false;
   const byId = Object.fromEntries(chances.map(c => [c.id, c]));
   const maxPossible = (pts, streak, rem) => pts + rem * placementPoints[0] + Math.floor(((streak % kingStreakTarget) + rem) / kingStreakTarget) * bonus;
-  for (const p of chances) {
-    for (const slot of unplayedSlots) {
+  const seenKeys = new Set();
+  for (const slot of unplayedSlots) {
+    if (seenKeys.has(slot.key)) continue;
+    seenKeys.add(slot.key);
+    for (const p of chances) {
       const inSlot = slot.playing;
       const assign = {};
       if (inSlot.includes(p.id)) {
-        const others = inSlot.filter(id => id !== p.id).sort((a, b) => byId[b].maximum - byId[a].maximum);
+        const others = inSlot.filter(id => id !== p.id).sort((a, b) => (byId[b]?.maximum ?? -999) - (byId[a]?.maximum ?? -999));
         assign[p.id] = 0;
         assign[others[0]] = 3;
         assign[others[1]] = 2;
         assign[others[2]] = 1;
       } else {
-        const others = [...inSlot].sort((a, b) => byId[b].maximum - byId[a].maximum);
+        const others = [...inSlot].sort((a, b) => (byId[b]?.maximum ?? -999) - (byId[a]?.maximum ?? -999));
         assign[others[0]] = 3;
         assign[others[1]] = 2;
         assign[others[2]] = 1;
@@ -176,10 +215,12 @@ export function titleRace(state, rows = null, seasonNumber = null) {
   const bonus = Number(state.settings.streakBonus || 0);
   const ended = Boolean(season.winner || season.ended);
 
-  if (fmtKind === 'round-robin-15') {
-    const schedule = schedule15Status(state, season.number);
+  if (fmtKind === 'combo') {
+    const meta = seasonComboMeta(state, season);
+    const schedule = scheduleStatus(state, season.number);
     const playedGames = schedule.filter(s => s.game).length;
-    const cap = 10;
+    const cap = meta.gamesPerPlayer;
+    const totalGames = meta.totalGames;
     const chances = table.map(row => {
       const remaining = Math.max(0, cap - row.games);
       const streak = row.streak ?? 0;
@@ -192,35 +233,36 @@ export function titleRace(state, rows = null, seasonNumber = null) {
     const underCap = ended ? [] : chances.filter(row => row.remaining > 0);
     if (season.winner) {
       return {
-        phase: 'won', format: fmtKind, ended, cap, playedGames, totalGames: 15, showRace: true, oneGameFromClinch: false,
+        phase: 'won', format: 'combo', ended, cap, playedGames, totalGames, multiplier: meta.multiplier, showRace: true, oneGameFromClinch: false,
         chasing: [], underCap, contenders: [], probabilities: new Map([[season.winner, 1]]), winner: season.winner
       };
     }
     const benchmark = Math.max(...chances.map(row => row.points + row.remaining * placementPoints[3]));
     const alive = chances.filter(row => row.maximum >= benchmark);
-    const probabilities = titleWinProbabilities(alive, bonus);
-    const contenders = alive
-      .map(row => ({ ...row, probability: probabilities.get(row.id) ?? 0 }))
-      .sort((a, b) => b.probability - a.probability || b.points - a.points || b.maximum - a.maximum);
     const leaders = table.filter(row => row.points === table[0].points).map(row => row.id);
     let phase;
     if (alive.length === 1) phase = 'decided';
-    else if (playedGames >= 15) phase = leaders.length === 1 ? 'decided' : 'tie';
+    else if (playedGames >= totalGames) phase = leaders.length === 1 ? 'decided' : 'tie';
     else phase = 'catchup';
+    const unplayedSlots = schedule.filter(s => !s.game);
+    const oneGameFromClinch = phase === 'catchup' && canClinchInOneGameCombo(chances, unplayedSlots, bonus);
+    const threshold = Math.max(1, Math.floor(totalGames * 0.54));
+    const showRace = phase !== 'catchup' || playedGames > threshold || oneGameFromClinch;
+    const probabilities = showRace ? titleWinProbabilities(alive, bonus) : new Map();
+    const contenders = alive
+      .map(row => ({ ...row, probability: probabilities.get(row.id) ?? 0 }))
+      .sort((a, b) => b.probability - a.probability || b.points - a.points || b.maximum - a.maximum);
     const chasing = phase === 'catchup' ? alive.filter(row => row.remaining > 0) : [];
     const decider = phase === 'tie' ? findPlayoffDecider(state, season.number, leaders) : null;
     const finalLeaders = alive.length === 1 ? [alive[0].id] : leaders;
-    const unplayedSlots = schedule.filter(s => !s.game);
-    const oneGameFromClinch = phase === 'catchup' && canClinchInOneGameRR15(chances, unplayedSlots, bonus);
-    const showRace = phase !== 'catchup' || playedGames > 8 || oneGameFromClinch;
     return {
-      phase, format: fmtKind, ended: false, cap, playedGames, totalGames: 15, showRace, oneGameFromClinch,
+      phase, format: 'combo', ended: false, cap, playedGames, totalGames, multiplier: meta.multiplier, showRace, oneGameFromClinch,
       chasing, underCap, contenders, probabilities, leaders: finalLeaders, benchmark, decider
     };
   }
 
   if (!season?.race) {
-    return { phase: 'open', format: fmtKind, ended: false, cap: null, chasing: [], underCap: [], contenders: [], probabilities: new Map() };
+    return { phase: 'open', format: 'target', ended: false, cap: null, chasing: [], underCap: [], contenders: [], probabilities: new Map() };
   }
   const cap = season.race.games;
   const chances = table.map(row => {
@@ -235,7 +277,7 @@ export function titleRace(state, rows = null, seasonNumber = null) {
   });
   const underCap = ended ? [] : chances.filter(row => row.remaining > 0);
   if (season.winner) {
-    return { phase: 'won', format: fmtKind, ended, cap, chasing: [], underCap, contenders: [], probabilities: new Map([[season.winner, 1]]), winner: season.winner };
+    return { phase: 'won', format: 'target', ended, cap, chasing: [], underCap, contenders: [], probabilities: new Map([[season.winner, 1]]), winner: season.winner };
   }
   const benchmark = Math.max(...chances.map(row => row.points + row.remaining * placementPoints[3]));
   const chasing = chances.filter(row => row.remaining > 0 && row.maximum >= benchmark);
@@ -249,7 +291,7 @@ export function titleRace(state, rows = null, seasonNumber = null) {
   const phase = alive.length === 1 ? 'decided' : chasing.length ? 'catchup' : leaders.length === 1 ? 'decided' : 'tie';
   const finalLeaders = alive.length === 1 ? [alive[0].id] : leaders;
   const decider = phase === 'tie' ? findPlayoffDecider(state, season.number, leaders) : null;
-  return { phase, format: fmtKind, ended: false, cap, chasing: phase === 'catchup' ? chasing : [], underCap, contenders, probabilities, leaders: finalLeaders, benchmark, decider };
+  return { phase, format: 'target', ended: false, cap, chasing: phase === 'catchup' ? chasing : [], underCap, contenders, probabilities, leaders: finalLeaders, benchmark, decider };
 }
 function closeSeasonActiveGames(state, seasonNumber) {
   for (const game of [...(state.paused || []), state.active]) {
@@ -269,7 +311,8 @@ function syncSingleSeason(state, season, games, at, legacy) {
   }
   const rows = leagueRows(state, games, season.number);
   if (seasonFormat(season) === 'target' && !season.race) {
-    let race = makeRace(rows, state.settings.target);
+    const targetPts = Number(season.target || state.settings.target || 20);
+    let race = makeRace(rows, targetPts);
     if (!race) return;
     if (legacy && season.number === 1) {
       const sGames = games.filter(g => g.finalOrder?.length === 4 && !hasGuest(g) && !g.exhibition && gameSeasons(g).includes(1));
@@ -277,7 +320,7 @@ function syncSingleSeason(state, season, games, at, legacy) {
         const end = sGames[i].finishedAt;
         const adjustments = state.adjustments.filter(a => !end || !a.at || Date.parse(a.at) <= Date.parse(end));
         const atGame = leagueRows({ ...state, adjustments }, sGames.slice(0, i + 1), 1);
-        const first = makeRace(atGame, state.settings.target);
+        const first = makeRace(atGame, targetPts);
         if (first) { race = first; break; }
       }
     }
@@ -294,7 +337,7 @@ function syncSingleSeason(state, season, games, at, legacy) {
     season.winner = winner;
     season.ended = true;
     season.finalTable = rows;
-    season.name = state.settings.name;
+    season.name = seasonTitle(season, state);
     if (at) {
       season.wonAt = at;
       season.endedAt = at;
@@ -322,15 +365,20 @@ export function recordPlayoffWinner(state, id, seasonNumber = null) {
 export function seasonLineupCheck(state, seats, seasonNumber) {
   const season = getSeason(state, seasonNumber);
   if (!season) return { ok: false, reason: 'الدوري غير موجود.' };
+  const sName = seasonTitle(season, state);
   const race = titleRace(state, null, season.number);
-  const sName = seasonTitle(season);
   if (race.phase === 'won' || race.ended) return { ok: false, reason: sName + ' اتحسم وانتهى.' };
 
-  if (race.format === 'round-robin-15') {
+  const allowedMembers = seasonMembers(state, season.number);
+  if (seats.some(id => !allowedMembers.includes(id))) {
+    return { ok: false, reason: 'في لاعب في التشكيلة مش مشارك في ' + sName + '.' };
+  }
+
+  if (race.format === 'combo') {
     const key = lineupKey(seats);
-    const schedule = schedule15Status(state, season.number);
-    const slot = schedule.find(s => s.key === key);
-    if (!slot) return { ok: false, reason: 'اختار ٤ لعيبة من الستة.' };
+    const schedule = scheduleStatus(state, season.number);
+    const matchingSlots = schedule.filter(s => s.key === key);
+    if (!matchingSlots.length) return { ok: false, reason: 'اختار ٤ لعيبة من المشاركين في ' + sName + '.' };
     if (race.phase === 'tie' && race.leaders.every(id => seats.includes(id))) {
       return {
         ok: true,
@@ -339,31 +387,23 @@ export function seasonLineupCheck(state, seats, seasonNumber) {
         note: 'بُولة فاصلة على النجمة في ' + sName
       };
     }
-    if (slot.game) {
-      return { ok: false, reason: 'التشكيلة دي (مباراة #' + fmt(slot.number) + ') اتلعبت بالفعل في ' + sName + '.' };
+    const openSlot = matchingSlots.find(s => !s.game);
+    if (!openSlot) {
+      return { ok: false, reason: 'التشكيلة دي خلصت عدد مراتها (' + fmt(matchingSlots.length) + ') في ' + sName + '.' };
     }
-    const warn = slot.ongoing ? ' · مفتوحة في بولة تانية' : '';
+    const doneCount = matchingSlots.filter(s => s.game).length;
+    const warn = openSlot.ongoing ? ' · مفتوحة في بولة تانية' : '';
+    const multText = matchingSlots.length > 1 ? ' (المرة ' + fmt(doneCount + 1) + ' من ' + fmt(matchingSlots.length) + ')' : '';
     return {
       ok: true,
       entry: { leaguePlayers: [...seats] },
       fillers: [],
-      scheduleNumber: slot.number,
-      note: 'مباراة #' + fmt(slot.number) + ' من ١٥' + warn
+      scheduleNumber: openSlot.number,
+      note: 'مباراة #' + fmt(openSlot.number) + ' من ' + fmt(race.totalGames) + multText + warn
     };
   }
 
   const eligible = race.underCap.filter(row => seats.includes(row.id)).map(row => row.id);
-  if (race.phase === 'won') {
-    if (eligible.length) {
-      return {
-        ok: true,
-        entry: { leaguePlayers: eligible },
-        fillers: seats.filter(id => !eligible.includes(id)),
-        note: eligible.length === 4 ? 'تتحسب للأربعة' : 'تتحسب لـ ' + fmt(eligible.length) + ' · الباقي كمالة عدد'
-      };
-    }
-    return { ok: false, reason: 'الكل كمّل ' + fmt(race.cap) + ' بولة و' + sName + ' اتحسم.' };
-  }
   if (race.phase === 'tie') {
     if (race.leaders.every(id => seats.includes(id))) {
       return {
@@ -444,12 +484,12 @@ export function resumeLeagueGame(state, game) {
     if (!season || season.winner || season.ended) continue;
     const race = titleRace(state, null, num);
     const prevEntry = gameSeasonEntry(game, num);
-    if (race.format === 'round-robin-15') {
-      const slot = schedule15Status(state, num).find(s => s.key === lineupKey(game.seats));
+    if (race.format === 'combo') {
+      const slots = scheduleStatus(state, num).filter(s => s.key === lineupKey(game.seats));
       if (prevEntry?.titlePlayoff?.length && race.phase === 'tie' && race.leaders.every(id => prevEntry.titlePlayoff.includes(id))) {
         validSeasons.push(num);
         nextEntries[String(num)] = { titlePlayoff: [...prevEntry.titlePlayoff], leaguePlayers: [] };
-      } else if (slot && !slot.game) {
+      } else if (slots.some(s => !s.game)) {
         validSeasons.push(num);
         nextEntries[String(num)] = { leaguePlayers: [...game.seats] };
       }
@@ -460,7 +500,7 @@ export function resumeLeagueGame(state, game) {
     if (race.phase === 'open') {
       validSeasons.push(num);
       nextEntries[String(num)] = {};
-    } else if (race.phase === 'won' || race.phase === 'catchup') {
+    } else if (race.phase === 'catchup') {
       if (eligible.length) {
         validSeasons.push(num);
         nextEntries[String(num)] = { leaguePlayers: eligible };
@@ -520,23 +560,37 @@ export function endCurrentSeason(state, seasonNumber = null, at = new Date().toI
   season.finalTable = leagueRows(state, completedLeagueGames(state), season.number);
   season.ended = true;
   season.endedAt = at;
-  for (const game of [...(state.paused || []), state.active]) {
-    if (game && !hasGuest(game) && gameSeasons(game).includes(season.number)) {
-      resumeLeagueGame(state, game);
-    }
-  }
+  closeSeasonActiveGames(state, season.number);
 }
-export function openConcurrentSeason(state, format = 'round-robin-15') {
+export function createCustomSeason(state, { customName = '', format = 'combo', memberIds = null, multiplier = 1, target = null } = {}) {
   state.seasons ??= [{ number: 1 }];
+  const chosenMembers = Array.isArray(memberIds) && memberIds.length >= 4
+    ? [...new Set(memberIds)]
+    : players.map(p => p.id);
+  if (chosenMembers.length < 4) throw Error('لازم تختار ٤ لعيبة على الأقل عشان تبدأ دوري.');
+  if (format === 'combo' && chosenMembers.length > 10) throw Error('أقصى عدد للعيبة في نظام التركيبات ١٠ لعيبة.');
+  const mult = Math.max(1, Math.min(10, Math.floor(Number(multiplier) || 1)));
+  const cleanName = String(customName || '').trim().slice(0, 40);
   const nextNumber = Math.max(...state.seasons.map(s => s.number)) + 1;
-  const created = { number: nextNumber, format };
+  const created = {
+    number: nextNumber,
+    format: format === 'target' ? 'target' : 'combo',
+    players: chosenMembers,
+    ...(cleanName ? { customName: cleanName } : {}),
+    ...(format === 'target'
+      ? { target: Math.max(1, Math.min(999999, Math.floor(Number(target) || state.settings.target || 20))) }
+      : { multiplier: mult })
+  };
   state.seasons.push(created);
   return created;
 }
-export function followingSeason(state, format = 'round-robin-15') {
+export function openConcurrentSeason(state, format = 'combo') {
+  return createCustomSeason(state, { format: format === 'target' ? 'target' : 'combo', multiplier: 1 });
+}
+export function followingSeason(state, format = 'combo') {
   const previous = currentSeason(state);
   if (!previous?.winner) throw Error('لازم الدوري الحالي يتحسم الأول.');
   if (!previous.ended || !previous.finalTable) previous.finalTable = leagueRows(state, completedLeagueGames(state), previous.number);
   previous.ended = true;
-  state.seasons.push({ number: previous.number + 1, format });
+  return createCustomSeason(state, { format: format === 'target' ? 'target' : 'combo', multiplier: 1 });
 }
