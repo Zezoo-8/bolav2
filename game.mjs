@@ -857,7 +857,7 @@ export function recordRound(g,at=new Date().toISOString()) {
     results=outcomeScores(g);
     if(!results)throw Error('اختار كسب أو خسر لكل لاعب قبل اعتماد الراوند.');
     const options=replayChoices(g);
-    if(options.length && !options.includes(d.replayChoice))throw Error('اختار طريقة إعادة اللون بعد الصعيدة.');
+    if(options.length && !options.includes(d.replayChoice))throw Error('اختار طريقة إعادة اللون بعد الصعايدة.');
   }else{
     if(!g.seats.every(id=>validResult(d.results[id])))throw Error('نتيجة الراوند المحفوظة ناقصة.');
     results=Object.fromEntries(g.seats.map(id=>{
