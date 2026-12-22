@@ -22,6 +22,7 @@ const lines = {
   calendar:['M3 6h18v15H3z M7 3v6 M17 3v6 M3 11h18'],
   flag:['M5 22V3c5-3 8 3 15 0v11c-7 3-10-3-15 0'],
   warning:['M12 3 2 20h20L12 3z M12 9v5 M12 17v.4'],
+  back:['M5 12h14 M13 6l6 6-6 6'],
   chevron:['M15 5l-7 7 7 7'], down:['M6 9l6 6 6-6'],
   chart:['M3 20h19 M5 16v-5 M11 16V5 M17 16V8'],
   info:['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 11v6 M12 7v.2'],
