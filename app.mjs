@@ -1,21 +1,21 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=62';
-import { icon,drawIcons } from './icons.mjs?v=62';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=62';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=62';
-import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=62';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId } from './game.mjs?v=63';
+import { icon,drawIcons } from './icons.mjs?v=63';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=63';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=63';
+import { watchTables,runningWatchTables,deleteOngoingGame } from './league-sync.mjs?v=63';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=62';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=62';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=62';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=62';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=63';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=63';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=63';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=63';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=62';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=62';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=62';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=62';
-import {menuArt} from './menu-art.mjs?v=62';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=63';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=63';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=63';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=63';
+import {menuArt} from './menu-art.mjs?v=63';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -603,22 +603,6 @@ function themeGarland(themeId){
   return '';
 }
 function navigation(page){
-  const items=[
-    ['league','trophy','دوري'],
-    ['friendly','cards','ودي'],
-    ['history','history','سجل البُولات'],
-    ['archive','archive','الأرشيف'],
-    ['analytics','chart','إحصائيات'],
-    ['players','people','سجل اللاعبين'],
-    ['trophies','medal','التروفيات'],
-    ['settings','gear','الإعدادات']
-  ];
-  const active=page==='trophy-designs'?'trophies'
-    :['detail','rounds','watch'].includes(page)?'history'
-    :['stats','league-calls'].includes(page)?'analytics'
-    :['home','matchups','cards'].includes(page)?'league'
-    :items.some(a=>a[0]===page)?page
-    :page==='rules'?'rules':'league';
   const atMenu=page==='menu';
   const garland=themeGarland(readPrefs().theme);
   if(atMenu){
@@ -627,8 +611,26 @@ function navigation(page){
       '</div>';
     return '<header class="top menu-header"><div class="top-inner">'+brand(true)+menuActions+'</div>'+garland+'</header>';
   }
-  const links='<div class="nav-rail"><nav class="main-nav" aria-label="التنقّل الرئيسي">'+items.map(([p,i,l])=>'<a href="#'+p+'" '+(active===p?'aria-current="page"':'')+'>'+icon(i,17)+'<span>'+l+'</span></a>').join('')+'</nav></div>';
-  return '<header class="top"><div class="top-inner">'+brand(false)+links+'<a class="rules-link" href="#rules" '+(active==='rules'?'aria-current="page"':'')+'>'+icon('book',17)+'<span>قواعد اللعب</span></a></div>'+garland+'</header>';
+  const inPresent=['league','home','friendly','matchups','pick','trial','resume'].includes(page);
+  const inOnline=page==='online';
+  let modeBar='';
+  if(inPresent || inOnline){
+    const modeTitle=inOnline?'أونلاين':'حاضرين';
+    const isFriendly=inOnline
+      ?pageId()==='friendly'
+      :(page==='friendly' || (['pick','trial'].includes(page) && pickFriendly));
+    const tabs=inOnline
+      ?[['online','trophy','دوري',!isFriendly],['online/friendly','cards','ودي',isFriendly]]
+      :[['league','trophy','دوري',!isFriendly],['friendly','cards','ودي',isFriendly]];
+    const tabsHtml=tabs.map(([href,ic,lbl,on])=>
+      '<a href="#'+href+'" class="mode-tab'+(on?' is-active':'')+'" '+(on?'aria-current="page"':'')+'>'+icon(ic,16)+'<span>'+lbl+'</span></a>'
+    ).join('');
+    modeBar='<div class="mode-subbar"><div class="mode-heading"><strong>'+modeTitle+'</strong></div>'+
+      '<nav class="mode-tabs" aria-label="أقسام '+modeTitle+'">'+tabsHtml+'</nav></div>';
+  }
+  return '<header class="top'+(modeBar?' has-mode-bar':'')+'"><div class="top-inner">'+brand(false)+
+    '<a class="rules-link" href="#rules" '+(page==='rules'?'aria-current="page"':'')+'>'+icon('book',17)+'<span>قواعد اللعب</span></a></div>'+
+    modeBar+garland+'</header>';
 }
 function title(label,sub='',tool=''){return '<div class="page-title"><div><h1>'+label+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+tool+'</div>';}
 function boxHead(label,i,tool=''){return '<div class="box-head"><h2>'+icon(i,22)+label+'</h2>'+tool+'</div>';}
@@ -832,6 +834,10 @@ function mainMenu(){
   const board='<nav class="menu-board" aria-label="أقسام البولة">'+
     menuCard('league','present','حاضرين','wide')+
     menuCard('online','online','أونلاين','wide')+
+    menuCard('history','history','سجل البُولات','square')+
+    menuCard('archive','archive','الأرشيف','square')+
+    menuCard('players','players','سجل اللاعبين','square')+
+    menuCard('trophies','trophies','التروفيات','square')+
     menuCard('analytics','analytics','إحصائيات','square')+
     menuCard('settings','settings','إعدادات','square')+
     '</nav>';
@@ -839,8 +845,13 @@ function mainMenu(){
     (hostedLeague?'<div class="mobile-menu-link"><a class="text-btn" href="#install">'+icon('phone',18)+(installState.installed?'التثبيت ونقل البُولات':'تثبيت البولة على الموبايل')+'</a></div>':'');
 }
 function onlinePage(){
-  return title('أونلاين','اللعب أونلاين مع الشلة','<a class="btn quiet" href="#menu">'+icon('grid',16)+'القائمة الرئيسية</a>')+
-    panel('online-soon','<div class="online-soon-inner"><div class="online-art-preview">'+menuArt('online')+'</div><span class="chip gold" lang="en" dir="ltr">COMING SOON</span><h2>قريبًا جدًا</h2><p>بنجهّزلك وضع اللعب أونلاين — أول ما تبقى جاهز بتفاصيله هنبنيه هنا فورًا.</p><a class="btn primary" href="#menu">'+icon('grid',16)+'رجوع للقائمة الرئيسية</a></div>');
+  const isFriendly=pageId()==='friendly';
+  const subLabel=isFriendly?'بُولة ودّية أونلاين':'دوري أونلاين';
+  const subDesc=isFriendly
+    ?'قعدة استيميشن ودّية أونلاين مع الشلة من غير ما تأثّر على نقط الدوري — بنجهّزها وهتتفتح هنا قريب.'
+    :'مباريات الدوري الرسمية أونلاين بنفس قوانين وسجل البولة — أول ما تبقى جاهز بتفاصيلها هنبنيها هنا فورًا.';
+  return title(subLabel,'اللعب أونلاين مع الشلة','<a class="btn quiet" href="#menu">'+icon('grid',16)+'القائمة الرئيسية</a>')+
+    panel('online-soon','<div class="online-soon-inner"><div class="online-art-preview">'+menuArt('online')+'</div><span class="chip gold" lang="en" dir="ltr">COMING SOON</span><h2>قريبًا جدًا · '+(isFriendly?'ودي':'دوري')+'</h2><p>'+subDesc+'</p><a class="btn primary" href="#menu">'+icon('grid',16)+'رجوع للقائمة الرئيسية</a></div>');
 }
 function friendlyPage(){
   const allGames=completedLeagueGames(state);
@@ -1622,7 +1633,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v62</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v63</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
