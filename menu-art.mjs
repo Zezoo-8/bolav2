@@ -1,4 +1,4 @@
-import { readPrefs, getTheme } from './prefs.mjs?v=65';
+import { readPrefs, getTheme } from './prefs.mjs?v=66';
 
 const SHEET_W = 680;
 const SHEET_H = 1380;
@@ -30,7 +30,7 @@ export function menuArt(kind, themeOverride = '') {
   const s = menuSlices[kind];
   if (!s) return '';
   const themeId = getTheme(themeOverride || readPrefs().theme).id;
-  const href = './menu-sheet-' + themeId + '.webp?v=65';
+  const href = './menu-sheet-' + themeId + '.webp?v=66';
   return '<svg class="menu-art-svg" width="' + s.w + '" height="' + s.h + '" viewBox="0 0 ' + s.w + ' ' + s.h + '" aria-hidden="true">' +
     '<image href="' + href + '" x="' + (-s.x) + '" y="' + (-s.y) + '" width="' + SHEET_W + '" height="' + SHEET_H + '" preserveAspectRatio="none"/>' +
     '</svg>';
