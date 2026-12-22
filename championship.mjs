@@ -1,5 +1,5 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,comb,generateComboSchedule,seasonMembers,gameSeasons,gameSeasonEntry} from './game.mjs?v=64';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,comb,generateComboSchedule,seasonMembers,gameSeasons,gameSeasonEntry} from './game.mjs?v=65';
 
 export const seasonFormat = season => (season?.format === 'combo' || season?.format === 'round-robin-15') ? 'combo' : 'target';
 export const currentSeason = state => state.seasons?.at(-1);
