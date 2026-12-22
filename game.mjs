@@ -359,6 +359,12 @@ export function validSeatOrder(seats,order) {
 export function setSeatOrder(g,order) {
   if(!g || !['calls','results'].includes(g.stage))throw Error('تعديل الكراسي متاح أثناء لعب البولة.');
   if(!validSeatOrder(g.seats,order))throw Error('اختار نفس الأربع لعيبة، كل واحد على كرسي مختلف.');
+  if(!g.rounds.length && g.stage==='calls'){
+    g.seats=[...order];
+    delete g.seatOrder;
+    delete g.draft.seatOrder;
+    return;
+  }
   if(order.every((id,i)=>id===g.seats[i]))delete g.seatOrder;
   else g.seatOrder=[...order];
   if(g.stage==='calls')delete g.draft.seatOrder;
@@ -375,9 +381,11 @@ export const canChange = spec => spec?.kind==='color' && !spec.saeedaReplay;
 export const minChangeBid=8;
 
 export function auctionOrder(g,index=g.rounds.length) {
-  if(!isAuctionRound(g.rounds[index]?.spec ?? g.plan[index]))return [];
-  const auctionsPlayed=g.rounds.slice(0,index).filter(round=>isAuctionRound(round.spec)).length;
-  const seats=roundSeats(g,index),first=auctionsPlayed%seats.length;
+  const specAt=k=>g.rounds[k]?.spec ?? g.plan?.[k];
+  if(!isAuctionRound(specAt(index)))return [];
+  let auctionsBefore=0;
+  for(let k=0;k<index;k++)if(isAuctionRound(specAt(k)))auctionsBefore++;
+  const seats=roundSeats(g,index),first=auctionsBefore%seats.length;
   return seats.slice(first).concat(seats.slice(0,first));
 }
 export function changeDetails(round) {
@@ -428,6 +436,13 @@ export function roundStarter(g,spec=currentSpec(g),round=g.draft,seats=roundSeat
   if(!spec)return '';
   if(spec.kind==='color')return declaredColorOrder(g,spec,round,seats)[0]||'';
   return auctionOrder(g)[0]||'';
+}
+export function roundFirstCaller(g,index=g.rounds.length){
+  const spec=g.rounds[index]?.spec ?? g.plan?.[index];
+  if(!spec)return '';
+  const seats=roundSeats(g,index);
+  if(spec.kind==='color')return colorCallOrder(g,spec,seats)[0]||'';
+  return auctionOrder(g,index)[0]||'';
 }
 export function callsDisplayOrder(g,spec=currentSpec(g),round=g.draft,seats=roundSeats(g)){
   return spec.kind==='color'?declaredColorOrder(g,spec,round,seats):auctionOrder(g);
@@ -723,6 +738,9 @@ const specialCallRoles=new Set(['dash','main','risk','with','super']);
 export function isSaeeda(seats,round){
   return seats.length===4 && seats.every(id=>round?.results?.[id]?.outcome==='loss');
 }
+export function isAllWon(seats,round){
+  return seats.length===4 && seats.every(id=>round?.results?.[id]?.outcome==='win');
+}
 
 function fourSpecialCalls(seats,round){
   return seats.length===4 && seats.every(id=>specialCallRoles.has(round?.calls?.[id]?.role) || round?.calls?.[id]?.riskLevel>0);
@@ -832,7 +850,7 @@ function primaryPoints(call,won,total,fixed){
 }
 export function outcomeScores(g){
   const d=g.draft;
-  if(g.stage!=='results' || !g.seats.every(id=>['win','loss'].includes(d.results[id]?.outcome)))return null;
+  if(g.stage!=='results' || !g.seats.every(id=>['win','loss'].includes(d.results[id]?.outcome)) || isAllWon(g.seats,d))return null;
   const spec=currentSpec(g),total=g.seats.reduce((sum,id)=>sum+d.calls[id].bid,0);
   const only=findOnlyOutcome(g.seats,d.results),fixed=spec.kind==='color' && !d.change;
   const {saeeda,factor}=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec);
@@ -849,6 +867,7 @@ export function recordRound(g,at=new Date().toISOString()) {
   if(g.stage!=='results') throw Error('الراوند ده اتسجل بالفعل.');
   if(currentSpec(g).kind==='color' && !g.seats.includes(g.colorRiskHolder))throw Error('اختار صاحب الـ٢ تريفل قبل اعتماد راوند اللون.');
   const d=g.draft;
+  if(isAllWon(g.seats,d))throw Error('ما ينفعش الأربعة يكسبوا نفس الراوند — لازم على الأقل لاعب واحد يكون خسران.');
   const spec={...currentSpec(g)};
   const auto=g.scoring==='outcomes';
   let results;
