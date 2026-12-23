@@ -1,12 +1,12 @@
-import { fresh, players, syncRosterRegistry, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=80';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=80';
+import { fresh, players, syncRosterRegistry, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, syncPlannedSaeedaDoubles, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=81';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=81';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
 const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
 const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles','accounts','onlineRooms'];
-import {syncChampionship} from './championship.mjs?v=80';
-import {applyRoundRestart} from './round-restart.mjs?v=80';
+import {syncChampionship} from './championship.mjs?v=81';
+import {applyRoundRestart} from './round-restart.mjs?v=81';
 export const memoryKey=KEY;
 
 function cloneDomain(state){
@@ -71,7 +71,7 @@ function restorePendingRounds(g){
     Object.values(g.draft.calls).some(c=>(c.role && (g.scoring!=='outcomes' || c.role!=='normal')) || String(c.bid??'') || c.suit)));
   if(!(previous?.kind==='extra' && started) && !g.rounds.some(r=>r.spec?.kind==='extra')){
     for(const round of g.rounds)if(round.change && round.spec)queueDeferredColor(g,round);
-    if(!started)queueColorReplay(g);
+    if(!started){queueColorReplay(g);syncPlannedSaeedaDoubles(g);}
   }
   if(g.plan.slice(played).some(spec=>spec.kind==='extra')){
     const keepCurrent=currentSpec(g).kind==='extra' && (started || (!pendingSaeedaDouble(g) && needsEstimationRound(g)));

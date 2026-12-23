@@ -141,6 +141,14 @@ export const isGuestSeat = id => typeof id==='string' && (id==='guest' || id.sta
 export const guestSeat = label => 'guest:'+encodeURIComponent(Array.from(String(label).trim()).slice(0,40).join(''));
 export const guestName = id => decodeURIComponent(id.slice('guest:'.length))||guest.name;
 export const hasGuest = game => (game.seats || game.finalOrder || []).some(isGuestSeat);
+export const isBotSeat = id => {
+  if (typeof id !== 'string') return false;
+  if (/^bot[_-]/i.test(id)) return true;
+  if (!id.startsWith('guest:')) return false;
+  try { return /^BOT(?:[-_ ]?\d+)?$/i.test(decodeURIComponent(id.slice(6)).trim()); }
+  catch { return /^guest:BOT/i.test(id); }
+};
+export const hasInitialBots = game => Boolean(game?.withBots || (game?.seats || game?.finalOrder || []).some(isBotSeat));
 export function hashPin(secret, salt = 'el-bola-auth-v1') {
   const msg = new TextEncoder().encode(salt + ':' + String(secret ?? ''));
   const K = [
@@ -324,7 +332,7 @@ export function seasonMembers(state, seasonNumber) {
   return players.map(p => p.id);
 }
 export function gameSeasons(game) {
-  if (!game || game.exhibition || hasGuest(game)) return [];
+  if (!game || game.exhibition || hasGuest(game) || hasInitialBots(game)) return [];
   if (Array.isArray(game.seasons) && game.seasons.length) return game.seasons;
   return [game.seasonNumber ?? 1];
 }
@@ -351,12 +359,12 @@ function isFillerInEntry(entry, id) {
   return false;
 }
 export function fillerSeasons(game, id) {
-  if (!game || !id || hasGuest(game) || game.exhibition) return [];
+  if (!game || !id || hasGuest(game) || game.exhibition || hasInitialBots(game)) return [];
   const list = gameSeasons(game);
   return list.filter(s => isFillerInEntry(gameSeasonEntry(game, s), id));
 }
 export function isFillerSeat(game, id, seasonNumber = null) {
-  if (!game || !id || hasGuest(game) || game.exhibition) return false;
+  if (!game || !id || hasGuest(game) || game.exhibition || hasInitialBots(game)) return false;
   if (seasonNumber != null) {
     if (!gameSeasons(game).includes(seasonNumber)) return false;
     return isFillerInEntry(gameSeasonEntry(game, seasonNumber), id);
@@ -771,7 +779,7 @@ export function lockCalls(g) {
     g.seats.forEach((id,i)=>{
       if(newSuit || targets.bids[i]!==d.priorTargets.bids[i])delete d.results[id];
     });
-    if(newSuit || !canDistributeDouble(g.seats,d,spec))delete d.doubleChoice;
+    if(newSuit || !canDistributeDouble(g.seats,d,spec,g.rounds))delete d.doubleChoice;
     if(!replayChoices(g).includes(d.replayChoice))delete d.replayChoice;
     delete d.priorTargets;
   }
@@ -827,79 +835,222 @@ export function isAllWon(seats,round){
 function fourSpecialCalls(seats,round){
   return seats.length===4 && seats.every(id=>specialCallRoles.has(round?.calls?.[id]?.role) || round?.calls?.[id]?.riskLevel>0);
 }
-export function canDistributeDouble(seats,round,spec=round?.spec){
-  return spec?.kind==='double' && round?.scoring==='outcomes' && fourSpecialCalls(seats,round) && !isSaeeda(seats,round);
-}
-export function carriesSplitDouble(seats,round){
-  return round?.doubleChoice==='split' && canDistributeDouble(seats,round);
-}
-export function needsDoubleChoice(g){
-  return canDistributeDouble(g.seats,g.draft,currentSpec(g)) && !['together','split'].includes(g.draft.doubleChoice);
+function allBidThree(seats,spec,round){
+  return spec?.kind==='color' && !round?.change && seats.length===4 && seats.every(id=>integer(round?.calls?.[id]?.bid)===3);
 }
 function isFourCallSaeeda(seats,round){
   if(!isSaeeda(seats,round) || !fourSpecialCalls(seats,round))return false;
   if(round.scoring==='outcomes')return !allBidThree(seats,round.spec,round);
   return new Set(seats.map(id=>round.calls[id].role)).size===4;
 }
-function doubleRoundNumber(seats,previousRound,twoRoundsBack){
-  if(isFourCallSaeeda(seats,previousRound))return 1;
-  if(isFourCallSaeeda(seats,twoRoundsBack))return 2;
-  return 0;
-}
-export const pendingSaeedaDouble = g => doubleRoundNumber(g.seats,g.rounds.at(-1),g.rounds.at(-2))>0;
-function allBidThree(seats,spec,round){
-  return spec?.kind==='color' && !round?.change && seats.length===4 && seats.every(id=>integer(round?.calls?.[id]?.bid)===3);
-}
-export function colorReplayFactor(spec,seats,previousRound){
-  if(!spec?.saeedaReplay)return 1;
-  if(spec.replayFactor)return spec.replayFactor;
-  return isSaeeda(seats,previousRound) && allBidThree(seats,previousRound?.spec,previousRound)?4:2;
-}
-export function roundWarnings(seats,round,previousRound,twoRoundsBack,spec=round?.spec){
-  const allThree=allBidThree(seats,spec,round);
-  const fourCalls=fourSpecialCalls(seats,round);
-  const afterSaeeda=isSaeeda(seats,previousRound);
-  const doubleNumber=doubleRoundNumber(seats,previousRound,twoRoundsBack);
-  const doubled=allThree || fourCalls || afterSaeeda || doubleNumber>0 || spec?.kind==='double' || spec?.kind==='saeedaDouble';
-  let factor=Math.max(doubled?2:1,colorReplayFactor(spec,seats,previousRound));
-  if(round?.scoring==='outcomes'){
-    const carry=spec?.saeedaReplay ? colorReplayFactor(spec,seats,previousRound) :
-      (afterSaeeda || doubleNumber || spec?.carriedDouble || spec?.kind==='saeedaDouble' ? 2 : 1);
-    const splitHere=round.doubleChoice==='split' && canDistributeDouble(seats,round,spec);
-    const specialFactor=(fourCalls||allThree) && !splitHere?2:1;
-    factor=carry*(spec?.kind==='double'?2:1)*specialFactor*(carriesSplitDouble(seats,previousRound)?2:1);
+export function buildDoublePartitions(n, maxVal = n) {
+  if (!Number.isInteger(n) || n <= 0) return [[]];
+  if (n > 6) {
+    const half = Math.ceil(n / 2);
+    return [[n], [n - 1, 1], ...(half !== n - 1 ? [[half, n - half]] : []), [2, ...Array(n - 2).fill(1)], Array(n).fill(1)];
   }
+  const out = [];
+  for (let k = Math.min(n, maxVal); k >= 1; k--) {
+    for (const rest of buildDoublePartitions(n - k, k)) out.push([k, ...rest]);
+  }
+  return out;
+}
+export function parseDoubleChoice(choice, totalPool) {
+  if (!choice || !Number.isInteger(totalPool) || totalPool < 2) return null;
+  if (choice === 'together') return [totalPool];
+  if (choice === 'split') return [totalPool - 1, 1];
+  const parts = String(choice).split('-').map(x => (/^[1-9][0-9]*$/.test(x) ? Number(x) : 0));
+  if (!parts.length || parts.some(v => v < 1)) return null;
+  if (parts.reduce((a, b) => a + b, 0) !== totalPool) return null;
+  for (let i = 0; i < parts.length - 1; i++) if (parts[i] < parts[i + 1]) return null;
+  return parts;
+}
+export function formatDoubleChoiceLabel(partsOrKey, totalPool = null, remainingAfterCurrent = 99) {
+  const parts = Array.isArray(partsOrKey) ? partsOrKey : parseDoubleChoice(partsOrKey, totalPool);
+  if (!parts || !parts.length) return '';
+  if (parts.length === 1) return 'الراوند ده كله ×' + fmt(2 ** parts[0]) + ' (في راوند واحد)';
+  const ext = Math.max(0, (parts.length - 1) - Math.max(0, remainingAfterCurrent));
+  const extTag = ext > 0 ? (' · تمديد ' + (ext === 1 ? 'راوند' : ext === 2 ? 'راوندين' : fmt(ext) + ' راوندات')) : '';
+  if (parts.length === 2) {
+    return 'الراوند ده ×' + fmt(2 ** parts[0]) + (ext > 0 ? ' وتمديد راوند إضافي ×' : ' والراوند الجاي ×') + fmt(2 ** parts[1]);
+  }
+  if (parts.every(p => p === 1)) {
+    return 'توزيع ×' + fmt(2) + ' على ' + fmt(parts.length) + ' راوندات ورا بعض' + extTag;
+  }
+  return 'تقسيم (' + parts.map(p => '×' + fmt(2 ** p)).join(' ثم ') + ') على ' + fmt(parts.length) + ' راوندات' + extTag;
+}
+export function doubleBankState(seats, priorRounds = []) {
+  let lockedQueue = [];
+  let unaskedCarry = 0;
+  let deferredAfterColors = 0;
+  for (const r of (priorRounds || [])) {
+    if (!r) continue;
+    const sp = r.spec || { kind: 'normal' };
+    let lockedHere = lockedQueue[0] || 0;
+    const restQueue = lockedQueue.slice(1);
+    if (sp.kind === 'saeedaDouble' && sp.afterColors && deferredAfterColors > 0) {
+      lockedHere += 1;
+      deferredAfterColors -= 1;
+    } else if (sp.kind === 'saeedaDouble' && !sp.afterColors && lockedHere + unaskedCarry === 0) {
+      lockedHere = 1;
+    }
+    if (sp.carriedDouble && lockedHere + unaskedCarry === 0) lockedHere = 1;
+    const allThree = allBidThree(seats, sp, r);
+    const fourCalls = fourSpecialCalls(seats, r);
+    const intrinsic = (sp.kind === 'double' ? 1 : 0) + ((fourCalls || allThree) ? 1 : 0);
+    const hereDoubles = lockedHere + unaskedCarry + intrinsic;
+    const totalPool = hereDoubles + restQueue.reduce((a, b) => a + b, 0);
+    const saeeda = isSaeeda(seats, r);
+    if (saeeda) {
+      const rc = r.replayChoice;
+      if (allThree && totalPool === 1 && ['immediate', 'next-color', 'extra'].includes(rc)) {
+        if (rc === 'immediate') lockedQueue = [2];
+        else if (rc === 'next-color') lockedQueue = [1, 1];
+        else { lockedQueue = [1]; deferredAfterColors += 1; }
+        unaskedCarry = 0;
+      } else {
+        unaskedCarry = totalPool + 1;
+        lockedQueue = [];
+      }
+    } else {
+      const canDist = r.scoring === 'outcomes' && hereDoubles >= 2 && (unaskedCarry + intrinsic > 0);
+      const parsed = canDist ? parseDoubleChoice(r.doubleChoice, totalPool) : null;
+      if (parsed) {
+        lockedQueue = parsed.slice(1);
+        unaskedCarry = 0;
+      } else if (canDist && Number.isInteger(r.factor) && r.factor >= 2) {
+        const used = Math.max(1, Math.min(totalPool, Math.round(Math.log2(r.factor))));
+        lockedQueue = Array(Math.max(0, totalPool - used)).fill(1);
+        unaskedCarry = 0;
+      } else {
+        lockedQueue = restQueue;
+        unaskedCarry = 0;
+      }
+    }
+  }
+  return { lockedQueue, unaskedCarry, deferredAfterColors };
+}
+export function evaluateRoundDoubles(seats, round, spec = round?.spec, priorRounds = []) {
+  const bank = doubleBankState(seats, priorRounds);
+  const sp = spec || round?.spec || { kind: 'normal' };
+  let lockedHere = bank.lockedQueue[0] || 0;
+  const restQueue = bank.lockedQueue.slice(1);
+  if (sp.kind === 'saeedaDouble' && sp.afterColors && bank.deferredAfterColors > 0) lockedHere += 1;
+  else if (sp.kind === 'saeedaDouble' && !sp.afterColors && lockedHere + bank.unaskedCarry === 0) lockedHere = 1;
+  if (sp.carriedDouble && lockedHere + bank.unaskedCarry === 0) lockedHere = 1;
+  const allThree = allBidThree(seats, sp, round);
+  const fourCalls = fourSpecialCalls(seats, round);
+  const intrinsic = (sp.kind === 'double' ? 1 : 0) + ((fourCalls || allThree) ? 1 : 0);
+  const carriedIn = lockedHere + bank.unaskedCarry;
+  const hereDoubles = carriedIn + intrinsic;
+  const totalPool = hereDoubles + restQueue.reduce((a, b) => a + b, 0);
+  const saeeda = isSaeeda(seats, round);
+  const canDistribute = round?.scoring === 'outcomes' && !saeeda && hereDoubles >= 2 && (bank.unaskedCarry + intrinsic > 0);
+  const options = canDistribute ? buildDoublePartitions(totalPool).map(parts => ({ key: parts.join('-'), parts })) : [];
+  const parsedChoice = canDistribute ? parseDoubleChoice(round?.doubleChoice, totalPool) : null;
+  const usedDoubles = canDistribute ? (parsedChoice ? parsedChoice[0] : totalPool) : hereDoubles;
+  const factor = 2 ** usedDoubles;
   return {
-    saeeda:isSaeeda(seats,round),
-    afterSaeeda,fourCalls,allThree,doubleNumber,
-    fourCallSaeeda:isFourCallSaeeda(seats,{...round,spec}),factor
+    saeeda, allThree, fourCalls,
+    lockedHere, unaskedCarry: bank.unaskedCarry, carriedIn, intrinsic,
+    hereDoubles, totalPool, canDistribute, options, parsedChoice, usedDoubles, factor
+  };
+}
+export function doubleDistributionChoices(seats, round, spec = round?.spec, priorRounds = []) {
+  return evaluateRoundDoubles(seats, round, spec, priorRounds).options;
+}
+export function canDistributeDouble(seats, round, spec = round?.spec, priorRounds = []) {
+  return evaluateRoundDoubles(seats, round, spec, priorRounds).canDistribute;
+}
+export function carriesSplitDouble(seats, round, priorRounds = []) {
+  if (!round) return false;
+  if (round.doubleChoice === 'split') return true;
+  if (typeof round.doubleChoice === 'string' && round.doubleChoice.includes('-')) return true;
+  const bank = doubleBankState(seats, [...priorRounds, round]);
+  return bank.lockedQueue.length > 0;
+}
+export function needsDoubleChoice(g) {
+  const ev = evaluateRoundDoubles(g.seats, g.draft, currentSpec(g), g.rounds);
+  return ev.canDistribute && !ev.parsedChoice;
+}
+export function requiredDoubleExtensionRounds(g) {
+  if (!g || !Array.isArray(g.seats) || !Array.isArray(g.rounds)) return 0;
+  const bank = doubleBankState(g.seats, g.rounds);
+  return Math.max(bank.lockedQueue.length, bank.unaskedCarry > 0 ? 1 : 0) + bank.deferredAfterColors;
+}
+export const pendingSaeedaDouble = g => requiredDoubleExtensionRounds(g) > 0;
+export function colorReplayFactor(spec, seats, previousRound, priorRounds = null) {
+  if (!spec?.saeedaReplay) return 1;
+  if (Array.isArray(priorRounds)) {
+    const bank = doubleBankState(seats, priorRounds);
+    const d = (bank.lockedQueue[0] || 0) + bank.unaskedCarry;
+    if (d > 0) return 2 ** d;
+  }
+  if (spec.replayFactor) return spec.replayFactor;
+  return isSaeeda(seats, previousRound) && allBidThree(seats, previousRound?.spec, previousRound) ? 4 : 2;
+}
+export function roundWarnings(seats, round, previousRound, twoRoundsBack, spec = round?.spec, priorRounds = null) {
+  const history = Array.isArray(priorRounds) ? priorRounds : [twoRoundsBack, previousRound].filter(Boolean);
+  const allThree = allBidThree(seats, spec, round);
+  const fourCalls = fourSpecialCalls(seats, round);
+  const afterSaeeda = isSaeeda(seats, previousRound);
+  const doubleNumber = isFourCallSaeeda(seats, previousRound) ? 1 : (isFourCallSaeeda(seats, twoRoundsBack) ? 2 : 0);
+  if (round?.scoring === 'outcomes') {
+    const ev = evaluateRoundDoubles(seats, round, spec, history);
+    return {
+      saeeda: ev.saeeda,
+      afterSaeeda,
+      fourCalls,
+      allThree,
+      doubleNumber,
+      carriedDoubles: ev.carriedIn,
+      totalPool: ev.totalPool,
+      canDistribute: ev.canDistribute,
+      fourCallSaeeda: isFourCallSaeeda(seats, { ...round, spec }),
+      factor: ev.factor
+    };
+  }
+  const doubled = allThree || fourCalls || afterSaeeda || doubleNumber > 0 || spec?.kind === 'double' || spec?.kind === 'saeedaDouble';
+  const factor = Math.max(doubled ? 2 : 1, colorReplayFactor(spec, seats, previousRound));
+  return {
+    saeeda: isSaeeda(seats, round),
+    afterSaeeda, fourCalls, allThree, doubleNumber,
+    carriedDoubles: afterSaeeda || doubleNumber > 0 ? 1 : 0,
+    totalPool: doubled ? 1 : 0,
+    canDistribute: false,
+    fourCallSaeeda: isFourCallSaeeda(seats, { ...round, spec }),
+    factor
   };
 }
 
-export function replayChoices(g){
-  if(!isSaeeda(g.seats,g.draft) || !allBidThree(g.seats,currentSpec(g),g.draft))return [];
-  const nextColor=g.plan[g.rounds.length+1]?.kind==='color';
-  return nextColor?['immediate','next-color','extra']:['immediate','extra'];
+export function replayChoices(g) {
+  if (!isSaeeda(g.seats, g.draft) || !allBidThree(g.seats, currentSpec(g), g.draft)) return [];
+  const ev = evaluateRoundDoubles(g.seats, g.draft, currentSpec(g), g.rounds);
+  if (ev.totalPool > 1) return [];
+  const nextColor = g.plan[g.rounds.length + 1]?.kind === 'color';
+  return nextColor ? ['immediate', 'next-color', 'extra'] : ['immediate', 'extra'];
 }
 
 export function queueColorReplay(g) {
-  const last=g.rounds.at(-1);
-  if(last?.spec?.kind!=='color' || !isSaeeda(g.seats,last) || currentSpec(g)?.saeedaReplay)return false;
-  const suit=playedColor(last.spec,last);
-  const replay={...last.spec,suit,saeedaReplay:true};
-  if(last.scoring==='outcomes'){
+  const last = g.rounds.at(-1);
+  if (last?.spec?.kind !== 'color' || !isSaeeda(g.seats, last) || currentSpec(g)?.saeedaReplay) return false;
+  const suit = playedColor(last.spec, last);
+  const replay = { ...last.spec, suit, saeedaReplay: true };
+  if (last.scoring === 'outcomes') {
     delete replay.carriedDouble;
-    replay.replayFactor=last.replayChoice==='immediate'?4:2;
-    const risk=declaredColorOrder(g,last.spec,last,last.seatOrder??g.seats).at(-1);
-    if(risk)replay.riskSeat=risk;
-    if(last.replayChoice==='next-color' && currentSpec(g)?.kind==='color')currentSpec(g).carriedDouble=true;
-    if(last.replayChoice==='extra'){
-      const i=g.plan.findIndex((s,n)=>n>=g.rounds.length && s.kind==='extra');
-      g.plan.splice(i<0?g.plan.length:i,0,{kind:'saeedaDouble',afterColors:true});
+    const bank = doubleBankState(g.seats, g.rounds);
+    const nextD = (bank.lockedQueue[0] || 0) + bank.unaskedCarry;
+    replay.replayFactor = nextD > 0 ? (2 ** nextD) : (last.replayChoice === 'immediate' ? 4 : 2);
+    const risk = declaredColorOrder(g, last.spec, last, last.seatOrder ?? g.seats).at(-1);
+    if (risk) replay.riskSeat = risk;
+    if (last.replayChoice === 'next-color' && currentSpec(g)?.kind === 'color') currentSpec(g).carriedDouble = true;
+    if (last.replayChoice === 'extra') {
+      const i = g.plan.findIndex((s, n) => n >= g.rounds.length && s.kind === 'extra');
+      g.plan.splice(i < 0 ? g.plan.length : i, 0, { kind: 'saeedaDouble', afterColors: true });
     }
   }
-  if(suit!==last.spec.suit)replay.rotationSuit=last.spec.rotationSuit||last.spec.suit;
-  g.plan.splice(g.rounds.length,0,replay);
+  if (suit !== last.spec.suit) replay.rotationSuit = last.spec.rotationSuit || last.spec.suit;
+  g.plan.splice(g.rounds.length, 0, replay);
   return true;
 }
 
@@ -935,7 +1086,7 @@ export function outcomeScores(g){
   if(g.stage!=='results' || !g.seats.every(id=>['win','loss'].includes(d.results[id]?.outcome)) || isAllWon(g.seats,d))return null;
   const spec=currentSpec(g),total=g.seats.reduce((sum,id)=>sum+d.calls[id].bid,0);
   const only=findOnlyOutcome(g.seats,d.results),fixed=spec.kind==='color' && !d.change;
-  const {saeeda,factor}=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec);
+  const {saeeda,factor}=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec,g.rounds);
   return Object.fromEntries(g.seats.map(id=>{
     const {outcome}=d.results[id],won=outcome==='win',sign=won?1:-1,call=d.calls[id];
     const primary=primaryPoints(call,won,total,fixed);
@@ -978,9 +1129,10 @@ export function recordRound(g,at=new Date().toISOString()) {
   if(d.seatOrder)round.seatOrder=[...d.seatOrder];
   if(auto){
     round.scoring='outcomes';
-    if(canDistributeDouble(g.seats,d,spec))round.doubleChoice=d.doubleChoice;
-    if(carriesSplitDouble(g.seats,g.rounds.at(-1)))round.splitFromDouble=true;
-    round.factor=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec).factor;
+    const priorBank=doubleBankState(g.seats,g.rounds);
+    if(canDistributeDouble(g.seats,d,spec,g.rounds))round.doubleChoice=d.doubleChoice;
+    if(priorBank.lockedQueue.length>0)round.splitFromDouble=true;
+    round.factor=roundWarnings(g.seats,d,g.rounds.at(-1),g.rounds.at(-2),spec,g.rounds).factor;
     if(replayChoices(g).length)round.replayChoice=d.replayChoice;
   }
   g.rounds.push(round);
@@ -994,10 +1146,34 @@ export function leadGap(g) {
   return (Math.round(scores[king]*1000)-Math.round(scores[subKing]*1000))/1000;
 }
 export const needsEstimationRound = g => g.extraRounds && leadGap(g)<=13;
+export function syncPlannedSaeedaDoubles(g) {
+  if (!g || !Array.isArray(g.plan) || !Array.isArray(g.rounds)) return;
+  const played = g.rounds.length;
+  const bank = doubleBankState(g.seats, g.rounds);
+  const activeNeed = Math.max(bank.lockedQueue.length, bank.unaskedCarry > 0 ? 1 : 0);
+  const tail = g.plan.slice(played);
+  const naturalRem = tail.filter(sp => sp.kind !== 'saeedaDouble' && sp.kind !== 'extra').length;
+  const plainNeeded = Math.max(0, activeNeed - naturalRem);
+  let plainHave = tail.filter(sp => sp.kind === 'saeedaDouble' && !sp.afterColors).length;
+  while (plainHave < plainNeeded) {
+    const exIdx = g.plan.findIndex((sp, idx) => idx >= played && (sp.kind === 'extra' || sp.afterColors));
+    g.plan.splice(exIdx < 0 ? g.plan.length : exIdx, 0, { kind: 'saeedaDouble' });
+    plainHave++;
+  }
+  while (plainHave > plainNeeded) {
+    let remIdx = -1;
+    for (let idx = g.plan.length - 1; idx >= played; idx--) {
+      if (g.plan[idx]?.kind === 'saeedaDouble' && !g.plan[idx].afterColors) { remIdx = idx; break; }
+    }
+    if (remIdx < 0) break;
+    g.plan.splice(remIdx, 1);
+    plainHave--;
+  }
+}
 export function prepareNextRound(g) {
+  syncPlannedSaeedaDoubles(g);
   if(!currentSpec(g)){
-    if(pendingSaeedaDouble(g) || (g.rounds.at(-1)?.scoring==='outcomes' && isSaeeda(g.seats,g.rounds.at(-1))))g.plan.push({kind:'saeedaDouble'});
-    else if(needsEstimationRound(g))g.plan.push({kind:'extra'});
+    if(needsEstimationRound(g))g.plan.push({kind:'extra'});
   }
   if(currentSpec(g)){
     g.stage='calls';g.draft=callDraft(g);
@@ -1139,6 +1315,7 @@ export function completedLeagueGames(stateOrGames, records=openingResults) {
 function pairH2H(games, a, b, seasonNumber) {
   const out = { seasonOfficial: [0, 0], seasonFiller: [0, 0], allOfficial: [0, 0], filler: [0, 0], friendly: [0, 0] };
   for (const g of games) {
+    if (hasInitialBots(g)) continue;
     const order = g?.finalOrder;
     if (!Array.isArray(order) || order.length !== 4) continue;
     const ia = order.indexOf(a), ib = order.indexOf(b);
@@ -1226,7 +1403,7 @@ export function leagueRows(state, games=state.games, seasonNumber=null) {
   const makeRow=id=>({id,points:openingFor(id),games:0,finishes:[0,0,0,0],streak:0,kingTriples:0});
   const rows=Object.fromEntries(members.map(id=>[id,makeRow(id)]));
   for(const g of games){
-    if(hasGuest(g) || g.exhibition || g.finalOrder?.length!==4 || !gameSeasons(g).includes(season))continue;
+    if(hasInitialBots(g) || hasGuest(g) || g.exhibition || g.finalOrder?.length!==4 || !gameSeasons(g).includes(season))continue;
     const entry=gameSeasonEntry(g,season);
     g.finalOrder.forEach((id,place)=>{
       if(entry?.leaguePlayers && !entry.leaguePlayers.includes(id))return;
@@ -1275,6 +1452,7 @@ export function groupMatchups(games, selection) {
 
   for (let i = games.length - 1; i >= 0; i--) {
     const game = games[i];
+    if (hasInitialBots(game)) continue;
     const order = game.finalOrder;
     if (!Array.isArray(order) || order.length !== 4 || new Set(order).size !== 4) continue;
     const places = Object.fromEntries(ids.map(id => [id, order.indexOf(id)]));
@@ -1304,7 +1482,7 @@ export function groupMatchups(games, selection) {
 export function predictMatchup(games, seats) {
   if (!Array.isArray(seats) || seats.length !== 4 || seats.some(isGuestSeat)) return null;
   const targetKey = lineupKey(seats);
-  const official = games.filter(g => !hasGuest(g) && !g.exhibition && Array.isArray(g.finalOrder) && g.finalOrder.length === 4);
+  const official = games.filter(g => !hasInitialBots(g) && !hasGuest(g) && !g.exhibition && Array.isArray(g.finalOrder) && g.finalOrder.length === 4);
   const exactGames = [];
   const exactKings = Object.fromEntries(seats.map(id => [id, 0]));
   const exactScore = Object.fromEntries(seats.map(id => [id, 0]));

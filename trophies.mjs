@@ -1,4 +1,4 @@
-import {roles,suits,hasGuest,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=80';
+import {roles,suits,hasGuest,hasInitialBots,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=81';
 
 export const trophyGroups={general:'الإنجازات العامة',wins:'نجاح الكولات',losses:'فشل الكولات'};
 const medals=['برونزي','فضي','ذهبي'];
@@ -40,7 +40,7 @@ function comebackAfterTen(rounds,seats,id){
 
 function countBola(counts,game,id,finished){
   const seats=game.seats||game.finalOrder||[];
-  if(hasGuest(game) || game.exhibition || !seats.includes(id) || isFillerSeat(game,id))return false;
+  if(hasInitialBots(game) || hasGuest(game) || game.exhibition || !seats.includes(id) || isFillerSeat(game,id))return false;
   const king=finished && game.finalOrder[0]===id;
   if(king)counts.king++;
   const rounds=(game.rounds||[]).filter(round=>round.scoring!=='outcomes' || !isSaeeda(seats,round));
@@ -99,7 +99,7 @@ export function playerTrophies(id,games,ongoing=[],withHistory=false){
     if(!game || (game.id && seen.has(game.id)))continue;
     if(game.id)seen.add(game.id);
     if(countBola(counts,game,id,Array.isArray(game.finalOrder)))placementsOnly++;
-    if(withHistory && game.id && !hasGuest(game) && !game.exhibition && !isFillerSeat(game,id) && (game.seats||game.finalOrder||[]).includes(id)){
+    if(withHistory && game.id && !hasInitialBots(game) && !hasGuest(game) && !game.exhibition && !isFillerSeat(game,id) && (game.seats||game.finalOrder||[]).includes(id)){
       const awards=[];
       for(const t of allTrophyLevels(counts)){
         const prior=levels.get(t.id)||0;

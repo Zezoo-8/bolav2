@@ -1,7 +1,7 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=80';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=81';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=80';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=80';
+import { syncChampionship } from './championship.mjs?v=81';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=81';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -120,6 +120,7 @@ export function validLeagueEvent(event){
     (p.leaguePlayers!=null && (!validListOfMembers(p.leaguePlayers)||!p.leaguePlayers.every(id=>p.seats.includes(id)))) ||
     (p.titlePlayoff!=null && !validListOfMembers(p.titlePlayoff)) ||
     (p.lengthMode!=null && !['micro','mini','full'].includes(p.lengthMode)) ||
+    (p.withBots!=null && typeof p.withBots!=='boolean') ||
     (p.seasons!=null && !validSeasonsList(p.seasons)) || !validSeasonEntries(p.seasonEntries, p.seats) ||
     !Array.isArray(p.rounds) || !p.rounds.length)return false;
   return p.rounds.every(round=>validApprovedRound(round,p.seats));
@@ -169,7 +170,7 @@ export function localTableHeads(state){
       })),change:!!d.change,changeBy:d.change?changed.player:'',changeSuit:d.change?changed.suit:''};
       const pending=needsDoubleChoice(g);
       const preview=pending?null:outcomeScores(g);
-      if(!pending)head.locked.factor=roundWarnings(seats,d,g.rounds.at(-1),g.rounds.at(-2),spec).factor;
+      if(!pending)head.locked.factor=roundWarnings(seats,d,g.rounds.at(-1),g.rounds.at(-2),spec,g.rounds).factor;
       head.locked.results={};
       for(const id of seats){
         const outcome=d.results[id]?.outcome;

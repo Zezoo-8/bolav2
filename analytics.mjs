@@ -1,4 +1,4 @@
-import { players, idMap, suits, hasGuest, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=80';
+import { players, idMap, suits, hasGuest, hasInitialBots, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=81';
 import { elapsedTime } from './timing.mjs?v=37';
 
 export const analyticsCallKinds = ['main', 'with', 'super', 'dash', 'risk', 'normal', 'change'];
@@ -46,7 +46,7 @@ function emptyPlayerEntry(id) {
 
 export function computeAnalytics(games, { seasonNumber = null, includeFriendly = false, friendlyOnly = false, memberIds = null } = {}) {
   const filtered = games.filter(g => {
-    if (!g || !Array.isArray(g.finalOrder) || g.finalOrder.length !== 4) return false;
+    if (!g || hasInitialBots(g) || !Array.isArray(g.finalOrder) || g.finalOrder.length !== 4) return false;
     const isFriendly = hasGuest(g) || !!g.exhibition;
     if (friendlyOnly) return isFriendly;
     if (isFriendly) return includeFriendly && seasonNumber == null;

@@ -1,12 +1,12 @@
-import {completedLeagueGames,savedLeagueScores,hasGuest,isFillerSeat,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=80';
-import {watchTables} from './league-sync.mjs?v=80';
+import {completedLeagueGames,savedLeagueScores,hasGuest,hasInitialBots,isFillerSeat,players,isSaeeda,recordedCallTypes,fmt} from './game.mjs?v=81';
+import {watchTables} from './league-sync.mjs?v=81';
 
 // The shared feed may contain the same score sheet as the phone recording it.
 export function statisticsGames(state){
   const completed=completedLeagueGames(state),seen=new Set();
   const games=[];
   for(const g of [...completed,...watchTables(state),state.active,...state.paused]){
-    if(!g || seen.has(g.id) || seen.has(g.sourceGameId))continue;
+    if(!g || hasInitialBots(g) || seen.has(g.id) || seen.has(g.sourceGameId))continue;
     seen.add(g.id);
     if(g.sourceGameId)seen.add(g.sourceGameId);
     games.push(g);
@@ -22,7 +22,7 @@ function playerRoundStats(id){
 }
 export function leagueCallStatistics(state){
   const {games,ongoing}=savedLeagueScores(state);
-  return roundStatistics([...games,...ongoing],{league:true});
+  return roundStatistics([...games,...ongoing].filter(g=>!hasInitialBots(g)),{league:true});
 }
 export function roundStatistics(games,{league=false,excludeFillers=league}={}){
   const byPlayer=new Map(league?players.map(({id})=>[id,playerRoundStats(id)]):[]);

@@ -280,6 +280,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
   if (room.scope === 'league' && room.seats.some(s => s.kind !== 'member')) {
     throw Error('بولة الدوري الرسمي لازم تكون بـ ٤ لعيبة أعضاء بدون بوتات أو ضيوف.');
   }
+  const startedWithBots = room.seats.some(s => s?.kind === 'bot');
   const tintPool = shuffleArray([0, 1, 2, 3, 4, 5]);
   const usedIds = new Set();
   const seats = room.seats.map((s, idx) => {
@@ -310,6 +311,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     seasonNumber: room.seasonNumber ?? 1,
     seasons: Array.isArray(room.seasons) ? [...room.seasons] : (room.scope === 'friendly' ? [] : [room.seasonNumber ?? 1]),
     exhibition: room.scope === 'friendly',
+    withBots: startedWithBots,
     ...(room.leaguePlayers ? { leaguePlayers: [...room.leaguePlayers] } : (room.scope === 'league' ? { leaguePlayers: seats.map(s => s.id) } : {})),
     ...(room.titlePlayoff ? { titlePlayoff: [...room.titlePlayoff] } : {}),
     ...(room.seasonEntries ? { seasonEntries: room.seasonEntries } : {}),
@@ -508,26 +510,145 @@ function hasFourSpecial(seatIds, round) {
 function isAllBidThreeFixed(seatIds, spec, round) {
   return spec?.kind === 'color' && !round?.change && seatIds.every(id => round?.calls?.[id]?.bid === 3);
 }
-function canSplitRound14(seatIds, round, spec = round?.spec) {
-  return spec?.kind === 'double' && hasFourSpecial(seatIds, round) && !isRoundSaeeda(seatIds, round);
+function buildOnlineDoublePartitions(n, maxVal = n) {
+  if (!Number.isInteger(n) || n <= 0) return [[]];
+  if (n > 6) {
+    const half = Math.ceil(n / 2);
+    return [[n], [n - 1, 1], ...(half !== n - 1 ? [[half, n - half]] : []), [2, ...Array(n - 2).fill(1)], Array(n).fill(1)];
+  }
+  const out = [];
+  for (let k = Math.min(n, maxVal); k >= 1; k--) {
+    for (const rest of buildOnlineDoublePartitions(n - k, k)) out.push([k, ...rest]);
+  }
+  return out;
 }
-function isFourCallSaeedaRound(seatIds, round) {
-  if (!round || !isRoundSaeeda(seatIds, round) || !hasFourSpecial(seatIds, round)) return false;
-  return !isAllBidThreeFixed(seatIds, round.spec, round);
+function parseOnlineDoubleChoice(choice, totalPool) {
+  if (!choice || !Number.isInteger(totalPool) || totalPool < 2) return null;
+  if (choice === 'together') return [totalPool];
+  if (choice === 'split') return [totalPool - 1, 1];
+  const parts = String(choice).split('-').map(x => (/^[1-9][0-9]*$/.test(x) ? Number(x) : 0));
+  if (!parts.length || parts.some(v => v < 1)) return null;
+  if (parts.reduce((a, b) => a + b, 0) !== totalPool) return null;
+  for (let i = 0; i < parts.length - 1; i++) if (parts[i] < parts[i + 1]) return null;
+  return parts;
 }
-function computeRoundFactor(seatIds, round, prev1, prev2, spec = round.spec) {
-  const allThree = isAllBidThreeFixed(seatIds, spec, round);
-  const fourCalls = hasFourSpecial(seatIds, round);
-  const afterSaeeda = prev1 ? isRoundSaeeda(seatIds, prev1) : false;
-  const doubleNum = isFourCallSaeedaRound(seatIds, prev1) ? 1 : (isFourCallSaeedaRound(seatIds, prev2) ? 2 : 0);
-  const replayFac = spec?.saeedaReplay
-    ? (spec.replayFactor || ((prev1 && isRoundSaeeda(seatIds, prev1) && isAllBidThreeFixed(seatIds, prev1.spec, prev1)) ? 4 : 2))
-    : 1;
-  const carry = spec?.saeedaReplay ? replayFac : ((afterSaeeda || doubleNum > 0 || spec?.carriedDouble || spec?.kind === 'saeedaDouble') ? 2 : 1);
-  const splitHere = round.doubleChoice === 'split' && canSplitRound14(seatIds, round, spec);
-  const carriesSplit = prev1 ? (prev1.doubleChoice === 'split' && canSplitRound14(seatIds, prev1, prev1.spec)) : false;
-  const specialFactor = (fourCalls || allThree) && !splitHere ? 2 : 1;
-  return carry * (spec?.kind === 'double' ? 2 : 1) * specialFactor * (carriesSplit ? 2 : 1);
+function onlineDoubleBankState(seatIds, priorRounds = []) {
+  let lockedQueue = [];
+  let unaskedCarry = 0;
+  let deferredAfterColors = 0;
+  for (const r of (priorRounds || [])) {
+    if (!r) continue;
+    const sp = r.spec || { kind: 'normal' };
+    let lockedHere = lockedQueue[0] || 0;
+    const restQueue = lockedQueue.slice(1);
+    if (sp.kind === 'saeedaDouble' && sp.afterColors && deferredAfterColors > 0) {
+      lockedHere += 1;
+      deferredAfterColors -= 1;
+    } else if (sp.kind === 'saeedaDouble' && !sp.afterColors && lockedHere + unaskedCarry === 0) {
+      lockedHere = 1;
+    }
+    if (sp.carriedDouble && lockedHere + unaskedCarry === 0) lockedHere = 1;
+    const hasAllCalls = seatIds.every(id => r.calls?.[id] && Number.isInteger(r.calls[id].bid));
+    const allThree = hasAllCalls && isAllBidThreeFixed(seatIds, sp, r);
+    const fourCalls = hasAllCalls && hasFourSpecial(seatIds, r);
+    const intrinsic = (sp.kind === 'double' ? 1 : 0) + ((fourCalls || allThree) ? 1 : 0);
+    const hereDoubles = lockedHere + unaskedCarry + intrinsic;
+    const totalPool = hereDoubles + restQueue.reduce((a, b) => a + b, 0);
+    const hasAllResults = seatIds.every(id => r.results?.[id]?.outcome);
+    const saeeda = hasAllResults && isRoundSaeeda(seatIds, r);
+    if (saeeda) {
+      const rc = r.replayChoice;
+      if (allThree && totalPool === 1 && ['immediate', 'next-color', 'extra'].includes(rc)) {
+        if (rc === 'immediate') lockedQueue = [2];
+        else if (rc === 'next-color') lockedQueue = [1, 1];
+        else { lockedQueue = [1]; deferredAfterColors += 1; }
+        unaskedCarry = 0;
+      } else {
+        unaskedCarry = totalPool + 1;
+        lockedQueue = [];
+      }
+    } else {
+      const canDist = r.scoring === 'outcomes' && hereDoubles >= 2 && (unaskedCarry + intrinsic > 0);
+      const parsed = canDist ? parseOnlineDoubleChoice(r.doubleChoice, totalPool) : null;
+      if (parsed) {
+        lockedQueue = parsed.slice(1);
+        unaskedCarry = 0;
+      } else if (canDist && Number.isInteger(r.factor) && r.factor >= 2) {
+        const used = Math.max(1, Math.min(totalPool, Math.round(Math.log2(r.factor))));
+        lockedQueue = Array(Math.max(0, totalPool - used)).fill(1);
+        unaskedCarry = 0;
+      } else {
+        lockedQueue = restQueue;
+        unaskedCarry = 0;
+      }
+    }
+  }
+  return { lockedQueue, unaskedCarry, deferredAfterColors };
+}
+function evaluateOnlineRoundDoubles(seatIds, round, spec = round?.spec, priorRounds = []) {
+  const bank = onlineDoubleBankState(seatIds, priorRounds);
+  const sp = spec || round?.spec || { kind: 'normal' };
+  let lockedHere = bank.lockedQueue[0] || 0;
+  const restQueue = bank.lockedQueue.slice(1);
+  if (sp.kind === 'saeedaDouble' && sp.afterColors && bank.deferredAfterColors > 0) lockedHere += 1;
+  else if (sp.kind === 'saeedaDouble' && !sp.afterColors && lockedHere + bank.unaskedCarry === 0) lockedHere = 1;
+  if (sp.carriedDouble && lockedHere + bank.unaskedCarry === 0) lockedHere = 1;
+  const hasAllCalls = seatIds.every(id => round?.calls?.[id] && Number.isInteger(round.calls[id].bid));
+  const allThree = hasAllCalls && isAllBidThreeFixed(seatIds, sp, round);
+  const fourCalls = hasAllCalls && hasFourSpecial(seatIds, round);
+  const intrinsic = (sp.kind === 'double' ? 1 : 0) + ((fourCalls || allThree) ? 1 : 0);
+  const carriedIn = lockedHere + bank.unaskedCarry;
+  const hereDoubles = carriedIn + intrinsic;
+  const totalPool = hereDoubles + restQueue.reduce((a, b) => a + b, 0);
+  const hasAllResults = seatIds.every(id => round?.results?.[id]?.outcome);
+  const saeeda = hasAllResults && isRoundSaeeda(seatIds, round);
+  const canDistribute = round?.scoring === 'outcomes' && !saeeda && hereDoubles >= 2 && (bank.unaskedCarry + intrinsic > 0);
+  const options = canDistribute ? buildOnlineDoublePartitions(totalPool).map(parts => ({ key: parts.join('-'), parts })) : [];
+  const parsedChoice = canDistribute ? parseOnlineDoubleChoice(round?.doubleChoice, totalPool) : null;
+  const usedDoubles = canDistribute ? (parsedChoice ? parsedChoice[0] : totalPool) : hereDoubles;
+  const factor = 2 ** usedDoubles;
+  return { saeeda, allThree, fourCalls, carriedIn, intrinsic, hereDoubles, totalPool, canDistribute, options, parsedChoice, usedDoubles, factor };
+}
+function currentOnlineLiveFactor(match) {
+  if (!match?.cur) return 1;
+  const cur = match.cur;
+  if (cur.phase === 'round_summary' && cur.summary?.factor) return cur.summary.factor;
+  const seatIds = match.seats.map(s => s.id);
+  const allLocked = Array.isArray(cur.calls) && cur.calls.length === 4 && cur.calls.every(Boolean);
+  const callsMap = allLocked ? Object.fromEntries(match.seats.map((s, i) => [s.id, cur.calls[i]])) : {};
+  const ev = evaluateOnlineRoundDoubles(seatIds, {
+    spec: cur.spec,
+    calls: callsMap,
+    results: {},
+    change: Boolean(cur.change),
+    doubleChoice: cur.doubleChoice || undefined,
+    scoring: 'outcomes'
+  }, cur.spec, match.rounds);
+  return ev.factor;
+}
+function syncOnlinePlannedDoubles(match, seatIds) {
+  const played = match.rounds.length;
+  const bank = onlineDoubleBankState(seatIds, match.rounds);
+  const activeNeed = Math.max(bank.lockedQueue.length, bank.unaskedCarry > 0 ? 1 : 0);
+  const tail = match.plan.slice(played);
+  const naturalRem = tail.filter(sp => sp.kind !== 'saeedaDouble' && sp.kind !== 'extra').length;
+  const plainNeeded = Math.max(0, activeNeed - naturalRem);
+  let plainHave = tail.filter(sp => sp.kind === 'saeedaDouble' && !sp.afterColors).length;
+  while (plainHave < plainNeeded) {
+    const exIdx = match.plan.findIndex((sp, idx) => idx >= played && (sp.kind === 'extra' || sp.afterColors));
+    match.plan.splice(exIdx < 0 ? match.plan.length : exIdx, 0, { kind: 'saeedaDouble' });
+    plainHave++;
+  }
+  while (plainHave > plainNeeded) {
+    let remIdx = -1;
+    for (let idx = match.plan.length - 1; idx >= played; idx--) {
+      if (match.plan[idx]?.kind === 'saeedaDouble' && !match.plan[idx].afterColors) { remIdx = idx; break; }
+    }
+    if (remIdx < 0) break;
+    match.plan.splice(remIdx, 1);
+    plainHave--;
+  }
+  return bank;
 }
 function calcPrimaryPoints(call, won, totalBid, fixedColor) {
   const n = call.bid;
@@ -551,25 +672,28 @@ function checkPostPlayVotesOrCommit(match, nowMs) {
   }));
   const draftRound = { spec: cur.spec, calls: callsMap, results: rawOutcomes, change: cur.change, scoring: 'outcomes' };
   const saeeda = isRoundSaeeda(seatIds, draftRound);
+  const ev = evaluateOnlineRoundDoubles(seatIds, draftRound, cur.spec, match.rounds);
 
-  if (canSplitRound14(seatIds, draftRound, cur.spec) && !cur.doubleChoice) {
-    const hasFollowingColor = match.plan[match.rounds.length + 1]?.kind === 'color';
+  if (ev.canDistribute && !cur.doubleChoice) {
     const humans = activeHumanIndices(match);
-    if (!hasFollowingColor || !humans.length) {
-      cur.doubleChoice = 'together';
+    if (!humans.length) {
+      cur.doubleChoice = ev.options[0].key;
     } else {
       cur.phase = 'vote_double';
       cur.voteKind = 'double';
-      cur.voteOptions = ['together', 'split'];
+      cur.voteOptions = ev.options.map(o => o.key);
+      cur.voteTotalPool = ev.totalPool;
       cur.votes = {};
+      cur.voteTieCount = 0;
+      cur.voteEmptyRetries = 0;
       cur.turnSeat = -1;
       cur.turnStartedAt = nowMs;
-      cur.deadline = nowMs + 15000;
+      cur.deadline = nowMs + 18000;
       return;
     }
   }
 
-  if (saeeda && isAllBidThreeFixed(seatIds, cur.spec, draftRound) && !cur.replayChoice) {
+  if (saeeda && isAllBidThreeFixed(seatIds, cur.spec, draftRound) && ev.totalPool === 1 && !cur.replayChoice) {
     const hasNextColor = match.plan[match.rounds.length + 1]?.kind === 'color';
     const opts = hasNextColor ? ['immediate', 'next-color', 'extra'] : ['immediate', 'extra'];
     const humans = activeHumanIndices(match);
@@ -580,9 +704,11 @@ function checkPostPlayVotesOrCommit(match, nowMs) {
       cur.voteKind = 'replay';
       cur.voteOptions = opts;
       cur.votes = {};
+      cur.voteTieCount = 0;
+      cur.voteEmptyRetries = 0;
       cur.turnSeat = -1;
       cur.turnStartedAt = nowMs;
-      cur.deadline = nowMs + 15000;
+      cur.deadline = nowMs + 18000;
       return;
     }
   }
@@ -624,10 +750,9 @@ function commitCompletedRound(match, nowMs) {
     replayChoice: cur.replayChoice || undefined,
     scoring: 'outcomes'
   };
-  const prev1 = match.rounds.at(-1) || null;
-  const prev2 = match.rounds.at(-2) || null;
+  const priorBank = onlineDoubleBankState(seatIds, match.rounds);
   const saeeda = isRoundSaeeda(seatIds, tempRound);
-  const factor = computeRoundFactor(seatIds, tempRound, prev1, prev2, cur.spec);
+  const factor = evaluateOnlineRoundDoubles(seatIds, tempRound, cur.spec, match.rounds).factor;
   const fixedColor = cur.spec.kind === 'color' && !cur.change;
   const totalBid = cur.calls.reduce((s, c) => s + c.bid, 0);
 
@@ -666,7 +791,7 @@ function commitCompletedRound(match, nowMs) {
     scoring: 'outcomes',
     factor,
     ...(cur.doubleChoice ? { doubleChoice: cur.doubleChoice } : {}),
-    ...(prev1 && prev1.doubleChoice === 'split' && canSplitRound14(seatIds, prev1, prev1.spec) ? { splitFromDouble: true } : {}),
+    ...(priorBank.lockedQueue.length > 0 ? { splitFromDouble: true } : {}),
     ...(cur.replayChoice ? { replayChoice: cur.replayChoice } : {}),
     ...(avoidIds.length ? { avoidSeats: avoidIds } : {})
   };
@@ -682,11 +807,13 @@ function commitCompletedRound(match, nowMs) {
   if (cur.spec.kind === 'color' && saeeda && !match.plan[match.rounds.length]?.saeedaReplay) {
     const playedSuit = roundRec.change ? roundRec.changeSuit : cur.spec.suit;
     const riskIdx = roundRec.change ? ((cur.changeBy + 3) % 4) : getColorOrder(match, cur.spec)[3];
+    const bankAfter = onlineDoubleBankState(seatIds, match.rounds);
+    const nextD = (bankAfter.lockedQueue[0] || 0) + bankAfter.unaskedCarry;
     const replaySpec = {
       ...cur.spec,
       suit: playedSuit,
       saeedaReplay: true,
-      replayFactor: cur.replayChoice === 'immediate' ? 4 : 2,
+      replayFactor: nextD > 0 ? (2 ** nextD) : (cur.replayChoice === 'immediate' ? 4 : 2),
       riskSeat: riskIdx
     };
     delete replaySpec.carriedDouble;
@@ -701,16 +828,12 @@ function commitCompletedRound(match, nowMs) {
     match.plan.splice(match.rounds.length, 0, replaySpec);
   }
 
-  if (!match.plan[match.rounds.length]) {
-    const p1 = match.rounds.at(-1), p2 = match.rounds.at(-2);
-    const pendingSD = isFourCallSaeedaRound(seatIds, p1) || isFourCallSaeedaRound(seatIds, p2) || saeeda;
-    if (pendingSD) {
-      match.plan.push({ kind: 'saeedaDouble' });
-    } else if (match.extraRounds) {
-      const sortedScores = [...match.totals].sort((a, b) => b - a);
-      const gap = Math.round((sortedScores[0] - sortedScores[1]) * 1000) / 1000;
-      if (gap <= 13) match.plan.push({ kind: 'extra' });
-    }
+  syncOnlinePlannedDoubles(match, seatIds);
+
+  if (!match.plan[match.rounds.length] && match.extraRounds) {
+    const sortedScores = [...match.totals].sort((a, b) => b - a);
+    const gap = Math.round((sortedScores[0] - sortedScores[1]) * 1000) / 1000;
+    if (gap <= 13) match.plan.push({ kind: 'extra' });
   }
 
   cur.phase = 'round_summary';
@@ -749,6 +872,7 @@ function finalizeOnlineMatch(match, nowMs = Date.now()) {
   match.completedGame = {
     id: match.id,
     online: true,
+    ...(match.withBots ? { withBots: true } : {}),
     ...(match.lengthMode && match.lengthMode !== 'full' ? { lengthMode: match.lengthMode } : {}),
     seats: [...seatIds],
     startedAt: match.startedAt,
@@ -947,15 +1071,15 @@ function resolveMajorityVote(match, nowMs) {
     if (Object.hasOwn(counts, choice)) counts[choice]++;
   }
   const ranked = [...cur.voteOptions].sort((a, b) => counts[b] - counts[a]);
-  const topCount = counts[ranked[0]];
+  const topCount = counts[ranked[0]] || 0;
   const tiedTop = ranked.filter(o => counts[o] === topCount);
-  if (tiedTop.length > 1) {
+  if (topCount === 0 || tiedTop.length > 1) {
     cur.votes = {};
     cur.voteTieCount = (cur.voteTieCount || 0) + 1;
-    cur.banner = 'تعادل في التصويت! أعيدوا التصويت لحسم الأغلبية';
-    cur.bannerUntil = nowMs + 3800;
+    cur.banner = 'الفوت خلص بتعادل — حد يغيّر رأيه عشان الفوت يتحسم!';
+    cur.bannerUntil = nowMs + 5000;
     cur.turnStartedAt = nowMs;
-    cur.deadline = nowMs + 15000;
+    cur.deadline = nowMs + 18000;
     match.revision += 1;
     match.updatedAt = new Date(nowMs).toISOString();
     return;
@@ -1039,6 +1163,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
   if (action.type === 'vote_decision' && (cur.phase === 'vote_double' || cur.phase === 'vote_replay')) {
     if (seatIdx < 0 || !cur.voteOptions.includes(action.choice)) return match;
     cur.votes[seatIdx] = action.choice;
+    cur.voteEmptyRetries = 0;
     const humans = activeHumanIndices(match);
     if (humans.every(h => cur.votes[h])) {
       resolveMajorityVote(match, nowMs);
@@ -1334,8 +1459,8 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
       const humans = activeHumanIndices(match);
       if (!humans.length || humans.every(h => cur.votes[h])) {
         if (!humans.length) {
-          if (cur.voteKind === 'double') cur.doubleChoice = 'together';
-          else cur.replayChoice = 'immediate';
+          if (cur.voteKind === 'double') cur.doubleChoice = cur.voteOptions?.[0] || 'together';
+          else cur.replayChoice = cur.voteOptions?.[0] || 'immediate';
           commitCompletedRound(match, nowMs);
         } else {
           resolveMajorityVote(match, nowMs);
@@ -1344,10 +1469,19 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
         continue;
       }
       if (nowMs >= cur.deadline) {
-        if (Object.keys(cur.votes).length === 0) {
-          cur.votes[humans[0]] = cur.voteOptions[0];
+        if (Object.keys(cur.votes).length > 0) {
+          resolveMajorityVote(match, nowMs);
+        } else {
+          cur.voteEmptyRetries = (cur.voteEmptyRetries || 0) + 1;
+          if (cur.voteEmptyRetries < 3) {
+            cur.turnStartedAt = nowMs;
+            cur.deadline = nowMs + 18000;
+            match.revision += 1;
+          } else {
+            cur.votes[humans[0]] = cur.voteOptions[0];
+            resolveMajorityVote(match, nowMs);
+          }
         }
-        resolveMajorityVote(match, nowMs);
         mutated = true;
         continue;
       }
@@ -1422,6 +1556,7 @@ function redactOnlineMatch(match, seatToken = '') {
     const hidePending = c.pendingChange && viewerSeat !== c.pendingChange.seat;
     publicCur = {
       ...c,
+      liveFactor: currentOnlineLiveFactor(match),
       hands: undefined,
       initialHands: undefined,
       myInitialHand: viewerSeat >= 0 ? [...(c.initialHands?.[viewerSeat] || c.hands[viewerSeat] || [])] : [],
@@ -1440,6 +1575,7 @@ function redactOnlineMatch(match, seatToken = '') {
     seasons: match.seasons,
     leaguePlayers: match.leaguePlayers,
     exhibition: match.exhibition,
+    withBots: Boolean(match.withBots),
     lengthMode: normalizeOnlineLength(match.lengthMode),
     timerSec: match.timerSec,
     startedAt: match.startedAt,
