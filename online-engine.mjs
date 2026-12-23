@@ -108,12 +108,36 @@ function sortHandCards(cards, sortAsc = false) {
   });
 }
 
-function standardOnlinePlan() {
+const ONLINE_LENGTH_MODES = ['micro', 'mini', 'full'];
+
+function normalizeOnlineLength(mode) {
+  return ONLINE_LENGTH_MODES.includes(mode) ? mode : 'full';
+}
+
+function buildOnlinePlan(lengthMode = 'full') {
+  const mode = normalizeOnlineLength(lengthMode);
+  if (mode === 'micro') {
+    return [
+      ...Array.from({ length: 5 }, () => ({ kind: 'normal' })),
+      { kind: 'double' }
+    ];
+  }
+  if (mode === 'mini') {
+    return [
+      ...Array.from({ length: 5 }, () => ({ kind: 'normal' })),
+      { kind: 'double' },
+      ...ON_SUITS.map(suit => ({ kind: 'color', suit }))
+    ];
+  }
   return [
     ...Array.from({ length: 13 }, () => ({ kind: 'normal' })),
     { kind: 'double' },
     ...ON_SUITS.map(suit => ({ kind: 'color', suit }))
   ];
+}
+
+function standardOnlinePlan(mode = 'full') {
+  return buildOnlinePlan(mode);
 }
 
 function isAuctionSpec(spec) {
@@ -282,12 +306,13 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     ...(room.seasonEntries ? { seasonEntries: room.seasonEntries } : {}),
     extraRounds: cfg.extraRounds !== false,
     streakBonus: Number(cfg.streakBonus ?? 1),
+    lengthMode: normalizeOnlineLength(room.lengthMode),
     timerSec: [10, 15, 20].includes(Number(room.timerSec)) ? Number(room.timerSec) : 15,
     startedAt: new Date(nowMs).toISOString(),
     updatedAt: new Date(nowMs).toISOString(),
     stage: 'playing',
     seats,
-    plan: standardOnlinePlan(),
+    plan: buildOnlinePlan(room.lengthMode),
     rounds: [],
     totals: [0, 0, 0, 0],
     colorRiskHolder: -1,
@@ -519,8 +544,9 @@ function checkPostPlayVotesOrCommit(match, nowMs) {
   const saeeda = isRoundSaeeda(seatIds, draftRound);
 
   if (canSplitRound14(seatIds, draftRound, cur.spec) && !cur.doubleChoice) {
+    const hasFollowingColor = match.plan[match.rounds.length + 1]?.kind === 'color';
     const humans = activeHumanIndices(match);
-    if (!humans.length) {
+    if (!hasFollowingColor || !humans.length) {
       cur.doubleChoice = 'together';
     } else {
       cur.phase = 'vote_double';
@@ -614,8 +640,12 @@ function commitCompletedRound(match, nowMs) {
   }
 
   const avoidIds = match.seats.filter((_, i) => Boolean(cur.avoidDealt?.[i])).map(s => s.id);
+  const cleanSpec = { ...cur.spec };
+  if (Number.isInteger(cleanSpec.riskSeat)) {
+    cleanSpec.riskSeat = seatIds[cleanSpec.riskSeat] || undefined;
+  }
   const roundRec = {
-    spec: { ...cur.spec },
+    spec: cleanSpec,
     calls: callsMap,
     results: resultsMap,
     startedAt: cur.startedAt,
@@ -710,6 +740,7 @@ function finalizeOnlineMatch(match, nowMs = Date.now()) {
   match.completedGame = {
     id: match.id,
     online: true,
+    ...(match.lengthMode && match.lengthMode !== 'full' ? { lengthMode: match.lengthMode } : {}),
     seats: [...seatIds],
     startedAt: match.startedAt,
     finishedAt,
@@ -1400,6 +1431,7 @@ function redactOnlineMatch(match, seatToken = '') {
     seasons: match.seasons,
     leaguePlayers: match.leaguePlayers,
     exhibition: match.exhibition,
+    lengthMode: normalizeOnlineLength(match.lengthMode),
     timerSec: match.timerSec,
     startedAt: match.startedAt,
     updatedAt: match.updatedAt,
@@ -1422,6 +1454,9 @@ export {
   ON_SUITS,
   ON_CARD_SUITS,
   ON_SUIT_INFO,
+  ONLINE_LENGTH_MODES,
+  normalizeOnlineLength,
+  buildOnlinePlan,
   sha256Hex,
   makeSeatCommit,
   matchSeatByToken,

@@ -1,7 +1,7 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=75';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=77';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=75';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=75';
+import { syncChampionship } from './championship.mjs?v=77';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=77';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -60,6 +60,7 @@ export function validLeagueEvent(event){
   if(event.kind==='room'){
     return typeof p.code==='string' && /^[A-Z0-9]{4,8}$/.test(p.code) && typeof event.key==='string' && event.key.startsWith('room:'+p.code+':') &&
       ['league','friendly'].includes(p.scope) && [10,15,20].includes(p.timerSec) &&
+      (p.lengthMode==null || ['micro','mini','full'].includes(p.lengthMode)) &&
       ['open','playing','closed'].includes(p.status) && Array.isArray(p.seats) && p.seats.length===4 &&
       validDate(p.updatedAt);
   }
@@ -118,6 +119,7 @@ export function validLeagueEvent(event){
     !Array.isArray(p.leagueRules?.awards) || p.leagueRules.awards.join(',')!=='3,1,0,-1' || !Number.isFinite(p.leagueRules.streakBonus) ||
     (p.leaguePlayers!=null && (!validListOfMembers(p.leaguePlayers)||!p.leaguePlayers.every(id=>p.seats.includes(id)))) ||
     (p.titlePlayoff!=null && !validListOfMembers(p.titlePlayoff)) ||
+    (p.lengthMode!=null && !['micro','mini','full'].includes(p.lengthMode)) ||
     (p.seasons!=null && !validSeasonsList(p.seasons)) || !validSeasonEntries(p.seasonEntries, p.seats) ||
     !Array.isArray(p.rounds) || !p.rounds.length)return false;
   return p.rounds.every(round=>validApprovedRound(round,p.seats));
