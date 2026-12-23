@@ -2095,7 +2095,6 @@ async function handleOnlineApi(request, env) {
 
   // 3. Automatic KV Fallback Path (before ONLINE_ROOMS is bound in Cloudflare)
   if (!env.LEAGUE_DB) return json({ error: 'kv-not-bound' }, 503);
-  const url = new URL(request.url);
   const now = Date.now();
 
   if (request.method === 'GET') {
