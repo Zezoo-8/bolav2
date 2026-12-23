@@ -93,12 +93,16 @@ export function timingStatistics(games){
     shortest:rounds.reduce((best,r)=>!best || r.duration<best.duration?r:best,null)};
 }
 const arabicDuration=new Intl.NumberFormat('ar-EG',{useGrouping:false});
-const cairoClock=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',hour12:true});
-export const clockLabel=value=>instant(value)===null?'—':cairoClock.format(new Date(value));
+const englishDuration=new Intl.NumberFormat('en-US',{useGrouping:false});
+const cairoClockAr=new Intl.DateTimeFormat('ar-EG',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',hour12:true});
+const cairoClockEn=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit',hour12:true});
+const isEnNumerals=()=>typeof document!=='undefined' && document.documentElement?.dataset?.numerals==='en';
+export const clockLabel=value=>instant(value)===null?'—':(isEnNumerals()?cairoClockEn:cairoClockAr).format(new Date(value));
 export function durationLabel(ms){
   if(!Number.isFinite(ms) || ms<0)return 'غير مسجّل';
   const seconds=Math.floor(ms/1000),h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;
-  const f=n=>arabicDuration.format(n);
-  return [h && f(h)+' س',(m || h) && f(m)+' د',(!h || s) && f(s)+' ث'].filter(Boolean).join(' ')||'٠ ث';
+  const en=isEnNumerals();
+  const f=n=>(en?englishDuration:arabicDuration).format(n);
+  return [h && f(h)+' س',(m || h) && f(m)+' د',(!h || s) && f(s)+' ث'].filter(Boolean).join(' ')||(en?'0 ث':'٠ ث');
 }
 

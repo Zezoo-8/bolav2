@@ -386,8 +386,21 @@ export function magnitude(value) {
 }
 const arNumFmt = new Intl.NumberFormat('ar-EG', {useGrouping:false});
 const enNumFmt = new Intl.NumberFormat('en-US', {useGrouping:false});
-export const fmt = value => ((typeof document!=='undefined' && document.documentElement?.dataset?.numerals==='en')?enNumFmt:arNumFmt).format(value).replace(/\u061c/g, '');
-export const signed = value => value > 0 ? '+' + fmt(value) : fmt(value);
+export function fmt(value) {
+  const n = Number(value);
+  const en = typeof document !== 'undefined' && document.documentElement?.dataset?.numerals === 'en';
+  if (!Number.isFinite(n)) return (en ? enNumFmt : arNumFmt).format(value).replace(/[\u061c\u200e\u200f]/g, '');
+  const absStr = (en ? enNumFmt : arNumFmt).format(Math.abs(n)).replace(/[\u061c\u200e\u200f]/g, '');
+  return n < 0 ? '-' + absStr : absStr;
+}
+export const signed = value => Number(value) > 0 ? '+' + fmt(value) : fmt(value);
+export function localizeDigits(text) {
+  const s = String(text ?? '');
+  const en = typeof document !== 'undefined' && document.documentElement?.dataset?.numerals === 'en';
+  return en
+    ? s.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x0660))
+    : s;
+}
 const defaultStreakBonus = 1;
 export const blankSettings = () => ({
   name: 'دوري استميشان', target: 20, awards: [...placementPoints], streakBonus: defaultStreakBonus, absence: 1, extraRounds:true,
