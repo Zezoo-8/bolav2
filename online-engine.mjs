@@ -169,6 +169,9 @@ function dealCurrentRound(match, nowMs = Date.now(), banner = '') {
     sortHandCards(deck.slice(26, 39)),
     sortHandCards(deck.slice(39, 52))
   ];
+  const avoidDealt = hands.map(h => new Set(h.map(c => String(c).split('-')[0])).size < 4);
+  const avoidNames = (match.seats || []).filter((_, i) => avoidDealt[i]).map(s => s.nickname || s.name);
+  const initBanner = banner || (avoidNames.length ? ('أفويد في الراوند ده · ' + avoidNames.join('، ')) : '');
   if (spec.kind === 'color' && match.colorRiskHolder < 0) {
     const holder = hands.findIndex(h => h.includes('C-2'));
     match.colorRiskHolder = holder >= 0 ? holder : 0;
@@ -180,11 +183,12 @@ function dealCurrentRound(match, nowMs = Date.now(), banner = '') {
     startedAt: new Date(nowMs).toISOString(),
     initialHands: hands.map(h => [...h]),
     hands,
+    avoidDealt,
     voidSuits: [[], [], [], []],
     redealUsedBy: [],
     restartVote: null,
-    banner: banner || '',
-    bannerUntil: banner ? nowMs + 3400 : 0,
+    banner: initBanner,
+    bannerUntil: initBanner ? nowMs + 4200 : 0,
     phase: spec.kind === 'color' ? 'color_bid' : 'dash_prompt',
     dashAnswers: [null, null, null, null],
     dashed: [false, false, false, false],
@@ -243,6 +247,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
   if (room.scope === 'league' && room.seats.some(s => s.kind !== 'member')) {
     throw Error('بولة الدوري الرسمي لازم تكون بـ ٤ لعيبة أعضاء بدون بوتات أو ضيوف.');
   }
+  const tintPool = shuffleArray([0, 1, 2, 3, 4, 5]);
   const usedIds = new Set();
   const seats = room.seats.map((s, idx) => {
     let id = s.id;
@@ -260,6 +265,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
       nickname: (s.kind === 'bot' && (!s.nickname || s.nickname === 'BOT')) ? ('BOT ' + (idx + 1)) : (s.nickname || s.name || ('P' + (idx + 1))),
       tokenCommit: s.tokenCommit || '',
       seatToken: s.seatToken || '',
+      botTint: Number.isInteger(s.botTint) ? s.botTint : tintPool[idx % tintPool.length],
       strikes: 0,
       botReplaced: s.kind === 'bot'
     };
@@ -607,7 +613,7 @@ function commitCompletedRound(match, nowMs) {
     resultsMap[id] = { outcome: won ? 'win' : 'loss', amount: Math.abs(delta), delta };
   }
 
-  const avoidIds = match.seats.filter((_, i) => cur.voidSuits[i]?.length > 0).map(s => s.id);
+  const avoidIds = match.seats.filter((_, i) => Boolean(cur.avoidDealt?.[i])).map(s => s.id);
   const roundRec = {
     spec: { ...cur.spec },
     calls: callsMap,
@@ -674,6 +680,7 @@ function commitCompletedRound(match, nowMs) {
     roundNumber: match.rounds.length,
     saeeda,
     factor,
+    onlyOutcome,
     prevTotals,
     newTotals: [...match.totals],
     deltas,
@@ -1365,6 +1372,7 @@ function redactOnlineMatch(match, seatToken = '') {
     kind: s.kind,
     name: s.name,
     nickname: s.nickname,
+    botTint: Number.isInteger(s.botTint) ? s.botTint : (s.index % 6),
     strikes: s.strikes || 0,
     botReplaced: Boolean(s.botReplaced)
   }));
@@ -1390,6 +1398,7 @@ function redactOnlineMatch(match, seatToken = '') {
     scope: match.scope,
     seasonNumber: match.seasonNumber,
     seasons: match.seasons,
+    leaguePlayers: match.leaguePlayers,
     exhibition: match.exhibition,
     timerSec: match.timerSec,
     startedAt: match.startedAt,

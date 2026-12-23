@@ -1,22 +1,22 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=73';
-import { icon,drawIcons } from './icons.mjs?v=73';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=73';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=73';
-import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=73';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=74';
+import { icon,drawIcons } from './icons.mjs?v=74';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=74';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=74';
+import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=74';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=73';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=73';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=73';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=73';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=74';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=74';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=74';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=74';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=73';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=73';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=73';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=73';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=73';
-import { ON_SUITS,ON_SUIT_INFO,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=73';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=74';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=74';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=74';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=74';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=74';
+import { ON_SUITS,ON_SUIT_INFO,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=74';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -32,6 +32,7 @@ let archiveSeasonNum=null, ledgerTab='sheet', ledgerTabGame='', historyKindFilte
 let authMode='login', authLoginPick='', profileTab='identity';
 let onlineTimerDraft=15, activeRoomCode='', onlineSpectating=false, onlinePreviewOpen=false, onlineSheetOpen=false, onlineSettingsOpen=false, onlineGuestMode=false;
 let onlineUserExited=false, onlineLastTrickSig='', onlineLastLocalCardAt=0, onlineBustedPlayed=new Set();
+let onlineThrowCard=null, onlineNopeCard='', onlineNopeTimer=0;
 let liveOnlineMatch=null, onlineClockOffset=0, onlinePollBusy=false, onlineActionBusy=false;
 let onlineBidNum=4, onlineBidSuit='sans', onlineBidPhaseKey='', onlineForceLandscape=true;
 let onlineDialRound=-1, onlineDialValues=null, onlineDialRaf=0;
@@ -725,7 +726,7 @@ function person(id,alias=true){
 function brand(atMenu){
   const theme=getTheme(readPrefs().theme);
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
-  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=73" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
+  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=74" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function themeGarland(themeId){
   if(themeId==='standard')return '';
@@ -1316,7 +1317,66 @@ function startScoreDialAnimation(summary){
   onlineDialRaf=requestAnimationFrame(step);
 }
 
+const BOT_TINT_PALETTES=Object.freeze([
+  {bg1:'#0b1e3b',bg2:'#163d73',metal1:'#9cc2e6',metal2:'#4a739e',hood1:'#102a52',hood2:'#38bdf8',visor1:'#22d3ee',visor2:'#3b82f6',glow:'#7dd3fc'},
+  {bg1:'#09291e',bg2:'#13543d',metal1:'#a3e0c4',metal2:'#45876b',hood1:'#0e3b2b',hood2:'#34d399',visor1:'#4ade80',visor2:'#10b981',glow:'#86efac'},
+  {bg1:'#2e1f08',bg2:'#5e4011',metal1:'#f2d694',metal2:'#9c7832',hood1:'#3d290a',hood2:'#fbbf24',visor1:'#fde047',visor2:'#f59e0b',glow:'#fef08a'},
+  {bg1:'#330c14',bg2:'#691829',metal1:'#f0adb8',metal2:'#994958',hood1:'#45101b',hood2:'#fb7185',visor1:'#ff6b81',visor2:'#e11d48',glow:'#fda4af'},
+  {bg1:'#1f0e38',bg2:'#431e75',metal1:'#ceb3f2',metal2:'#7451a6',hood1:'#2c144f',hood2:'#c084fc',visor1:'#e879f9',visor2:'#9333ea',glow:'#f0abfc'},
+  {bg1:'#082830',bg2:'#125463',metal1:'#9de3eb',metal2:'#418994',hood1:'#0c3942',hood2:'#2dd4bf',visor1:'#5eead4',visor2:'#0891b2',glow:'#99f6e4'}
+]);
+
+function renderBotPortraitSvg(tintIdx=0){
+  const t=((Number(tintIdx)||0)%BOT_TINT_PALETTES.length+BOT_TINT_PALETTES.length)%BOT_TINT_PALETTES.length;
+  const p=BOT_TINT_PALETTES[t];
+  return '<svg class="bot-portrait-svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<defs>'+
+      '<radialGradient id="btBg'+t+'" cx="50%" cy="38%" r="72%"><stop offset="0%" stop-color="'+p.bg2+'"/><stop offset="100%" stop-color="'+p.bg1+'"/></radialGradient>'+
+      '<linearGradient id="btMet'+t+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="'+p.metal1+'"/><stop offset="100%" stop-color="'+p.metal2+'"/></linearGradient>'+
+      '<linearGradient id="btVis'+t+'" x1="0%" y1="0%" x2="100%" y2="90%"><stop offset="0%" stop-color="'+p.visor1+'"/><stop offset="100%" stop-color="'+p.visor2+'"/></linearGradient>'+
+    '</defs>'+
+    '<rect width="120" height="120" fill="url(#btBg'+t+')"/>'+
+    '<circle cx="60" cy="48" r="46" fill="'+p.glow+'" fill-opacity="0.14"/>'+
+    '<path d="M-6 26 L42 -6 M78 126 L126 84" stroke="'+p.glow+'" stroke-width="5" stroke-opacity="0.14"/>'+
+    '<g transform="translate(95,90) rotate(16)">'+
+      '<rect x="-13" y="-19" width="26" height="38" rx="3.5" fill="#fbf4e4" stroke="'+p.hood2+'" stroke-width="1.6"/>'+
+      '<polygon points="0,-7 6,0 0,7 -6,0" fill="#d93848"/>'+
+    '</g>'+
+    '<path d="M10 122 C13 92 31 82 60 82 C89 82 107 92 110 122 Z" fill="'+p.hood1+'" stroke="'+p.hood2+'" stroke-width="2.4"/>'+
+    '<path d="M40 83 L60 105 L80 83" fill="none" stroke="'+p.glow+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<rect x="49" y="69" width="22" height="17" rx="6" fill="'+p.metal2+'"/>'+
+    '<line x1="30" y1="22" x2="26" y2="8" stroke="'+p.hood2+'" stroke-width="2.8" stroke-linecap="round"/>'+
+    '<circle cx="25.5" cy="7.5" r="3.4" fill="'+p.visor1+'"/>'+
+    '<rect x="19" y="38" width="10" height="24" rx="5" fill="'+p.hood1+'" stroke="'+p.hood2+'" stroke-width="2"/>'+
+    '<rect x="91" y="38" width="10" height="24" rx="5" fill="'+p.hood1+'" stroke="'+p.hood2+'" stroke-width="2"/>'+
+    '<rect x="27" y="19" width="66" height="57" rx="22" fill="url(#btMet'+t+')" stroke="#0b1017" stroke-width="2.4"/>'+
+    '<path d="M40 22 H80" stroke="#ffffff" stroke-width="2.2" stroke-opacity="0.45" stroke-linecap="round"/>'+
+    '<rect x="31" y="34" width="58" height="22" rx="10" fill="#090f17" stroke="'+p.hood2+'" stroke-width="2"/>'+
+    '<rect x="34" y="37" width="52" height="16" rx="7.5" fill="url(#btVis'+t+')" fill-opacity="0.9"/>'+
+    '<path d="M39 50 L51 38 H58 L46 50 Z" fill="#ffffff" fill-opacity="0.42"/>'+
+    '<circle cx="47" cy="45" r="3.1" fill="#ffffff" fill-opacity="0.92"/>'+
+    '<circle cx="73" cy="45" r="3.1" fill="#ffffff" fill-opacity="0.92"/>'+
+    '<path d="M47 64 Q60 70 73 63" fill="none" stroke="#0d1520" stroke-width="2.8" stroke-linecap="round"/>'+
+    '<path d="M51 64.5 Q60 68.5 69 63.8" fill="none" stroke="'+p.glow+'" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>'+
+  '</svg>';
+}
+
+function botAvatarHtml(tintIdx=0,sz=''){
+  return '<span aria-hidden="true" class="avatar has-bot-art '+sz+'">'+renderBotPortraitSvg(tintIdx)+'</span>';
+}
+
 function pkSuitSvg(suit,cls='pk-suit-svg',isAceCenter=false){
+  if(suit==='sans'){
+    return '<svg class="'+cls+' is-sans-svg" viewBox="0 0 40 40" aria-hidden="true">'+
+      '<circle cx="20" cy="20" r="8.8" fill="#fbbf24" stroke="#fef08a" stroke-width="1.6"/>'+
+      '<g stroke="#fde047" stroke-width="2.5" stroke-linecap="round">'+
+        '<line x1="20" y1="3" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="37"/>'+
+        '<line x1="3" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="37" y2="20"/>'+
+        '<line x1="8" y1="8" x2="11.6" y2="11.6"/><line x1="28.4" y1="28.4" x2="32" y2="32"/>'+
+        '<line x1="32" y1="8" x2="28.4" y2="11.6"/><line x1="11.6" y1="28.4" x2="8" y2="32"/>'+
+      '</g>'+
+    '</svg>';
+  }
   if(suit==='diamonds'){
     return isAceCenter
       ?'<svg class="'+cls+' is-ace-svg" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,5 91,50 50,95 9,50" fill="currentColor"/><polygon points="50,19 78,50 50,81 22,50" fill="none" stroke="#fff7ed" stroke-width="3.2" stroke-opacity="0.55"/><polygon points="50,33 65,50 50,67 35,50" fill="#fff7ed" fill-opacity="0.24"/></svg>'
@@ -1332,7 +1392,6 @@ function pkSuitSvg(suit,cls='pk-suit-svg',isAceCenter=false){
       ?'<svg class="'+cls+' is-ace-svg" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="26" r="18.5" fill="currentColor"/><circle cx="27" cy="53" r="18.5" fill="currentColor"/><circle cx="73" cy="53" r="18.5" fill="currentColor"/><circle cx="50" cy="48" r="12" fill="currentColor"/><path d="M45 56 L36 90 L64 90 L55 56 Z" fill="currentColor"/><circle cx="50" cy="47" r="6.5" fill="#fbf6ea" fill-opacity="0.32"/></svg>'
       :'<svg class="'+cls+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="9.5" r="6.8" fill="currentColor"/><circle cx="9.6" cy="19.5" r="6.8" fill="currentColor"/><circle cx="26.4" cy="19.5" r="6.8" fill="currentColor"/><circle cx="18" cy="17.5" r="4.5" fill="currentColor"/><path d="M16 20 L12.2 33 L23.8 33 L20 20 Z" fill="currentColor"/></svg>';
   }
-  // spades
   return isAceCenter
     ?'<svg class="'+cls+' is-ace-svg" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7 C36 25 11 40 11 58 C11 71 21 79 32 79 C39 79 44 75 47 70 L38 92 L62 92 L53 70 C56 75 61 79 68 79 C79 79 89 71 89 58 C89 40 64 25 50 7 Z" fill="currentColor"/><path d="M50 22 C40 35 23 46 23 58 C23 65 28 69 34 69 C41 69 47 63 50 56 C53 63 59 69 66 69 C72 69 77 65 77 58 C77 46 60 35 50 22 Z" fill="none" stroke="#fbf6ea" stroke-width="2.8" stroke-opacity="0.42"/></svg>'
     :'<svg class="'+cls+'" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2.5 C12.8 9.4 3.6 14.8 3.6 21.5 C3.6 26.3 7.3 29.2 11.4 29.2 C14 29.2 15.9 27.8 17 25.8 L13.5 33.5 L22.5 33.5 L19 25.8 C20.1 27.8 22 29.2 24.6 29.2 C28.7 29.2 32.4 26.3 32.4 21.5 C32.4 14.8 23.2 9.4 18 2.5 Z" fill="currentColor"/></svg>';
@@ -1350,10 +1409,18 @@ function applyIncomingOnlineMatch(match,{forceRender=false}={}){
   }
   const cur=match.cur;
   if(onlinePreviewOpen && !onlineUserExited && cur){
-    // 1. Card friction sound whenever a new card lands on the table
     const tLen=cur.trick?.length||0;
     const tSig=match.id+':'+cur.roundIndex+':'+cur.trickNum+':'+tLen;
     if(tLen>0 && tSig!==onlineLastTrickSig){
+      const newest=cur.trick[tLen-1];
+      const vSeat=match.viewerSeat>=0?match.viewerSeat:0;
+      const rel=(newest.seat-vSeat+4)%4;
+      if(!onlineThrowCard || onlineThrowCard.card!==newest.card){
+        const dx=rel===1?'-27cqw':rel===3?'27cqw':'0cqw';
+        const dy=rel===2?'-21cqh':rel===0?'29cqh':'3cqh';
+        const rot=rel===1?'-22deg':rel===3?'22deg':rel===2?'-10deg':'0deg';
+        onlineThrowCard={card:newest.card,dx,dy,rot,startedAt:Date.now(),dur:255};
+      }
       if(Date.now()-onlineLastLocalCardAt>380)playUiSound('card');
     }
     onlineLastTrickSig=tSig;
@@ -1500,12 +1567,15 @@ function startPracticeDemoMatch(){
     timerSec:onlineTimerDraft||15,
     hostId:myIdent.id,
     status:'playing',
-    seats:[
-      myIdent,
-      {kind:'bot',id:'bot_1',name:'Bot 1',nickname:'BOT 1'},
-      {kind:'bot',id:'bot_2',name:'Bot 2',nickname:'BOT 2'},
-      {kind:'bot',id:'bot_3',name:'Bot 3',nickname:'BOT 3'}
-    ]
+    seats:(()=>{
+      const tp=shuffled([0,1,2,3,4,5]);
+      return [
+        myIdent,
+        {kind:'bot',id:'bot_1',name:'Bot 1',nickname:'BOT 1',botTint:tp[0]},
+        {kind:'bot',id:'bot_2',name:'Bot 2',nickname:'BOT 2',botTint:tp[1]},
+        {kind:'bot',id:'bot_3',name:'Bot 3',nickname:'BOT 3',botTint:tp[2]}
+      ];
+    })()
   };
   const raw=createOnlineMatch(demoRoom,{extraRounds:true,streakBonus:state.settings.streakBonus},Date.now());
   writeLocalRawMatch('DEMO',raw);
@@ -1645,7 +1715,7 @@ function renderCenterPromptModal(match){
     const row2=[7,8,9,10,11,12,13].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numValid(n)?'':' disabled')+'>'+n+'</button>').join('');
     const suitRow=ON_SUITS.map(s=>{
       const info=ON_SUIT_INFO[s],ok=suitValid(s);
-      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+info.mark+'</button>';
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+pkSuitSvg(s,'pk-bid-suit-svg',false)+'</button>';
     }).join('');
     const isLeaderTurn=cur.highCall?.seat===vSeat;
     const canCallNow=numValid(onlineBidNum) && suitValid(onlineBidSuit);
@@ -1677,7 +1747,7 @@ function renderCenterPromptModal(match){
     const row2=[7,8,9,10,11,12,13].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numOk(n)?'':' disabled')+'>'+n+'</button>').join('');
     const suitRow=ON_SUITS.map(s=>{
       const info=ON_SUIT_INFO[s],ok=suitOk(s);
-      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+info.mark+'</button>';
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+pkSuitSvg(s,'pk-bid-suit-svg',false)+'</button>';
     }).join('');
     return '<div class="pk-bid-pad" dir="ltr">'+
       '<div class="pk-pad-note" dir="rtl">كسبت المزايدة — ثبّت الكول أو علّي / غيّر اللون</div>'+
@@ -1743,7 +1813,7 @@ function renderCenterPromptModal(match){
     const suitRow=ON_SUITS.map(s=>{
       const info=ON_SUIT_INFO[s];
       const unlocked=s===cur.spec.suit || canUnlockChange;
-      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+(!unlocked?' is-locked-suit':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(unlocked?'':' disabled')+'>'+info.mark+'</button>';
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+(!unlocked?' is-locked-suit':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(unlocked?'':' disabled')+'>'+pkSuitSvg(s,'pk-bid-suit-svg',false)+'</button>';
     }).join('');
     const hint=isChanging
       ?'🔄 Change إلى '+onlineBidNum+' '+(ON_SUIT_INFO[onlineBidSuit]?.mark||'')+' (هيسأل الباقيين Dash Call الأول)'
@@ -1801,25 +1871,48 @@ function renderLiveOnlineTable(match){
   };
   let lastTrickHtml='';
   if(cur?.lastTrick?.length===4){
-    lastTrickHtml=cur.lastTrick.map(entry=>{
+    lastTrickHtml=cur.lastTrick.map((entry,ltOrder)=>{
       const pc=parseCard(entry.card);
-      return '<span class="lt-card '+posForSeat(entry.seat)+(pc.warm?' warm':'')+'"><small><b>'+pc.label+'</b><i>'+pc.mark+'</i></small><em>'+pc.mark+'</em></span>';
+      const isAce=pc.rank===14;
+      return '<span class="lt-card suit-'+pc.suit+' '+posForSeat(entry.seat)+(pc.warm?' warm':'')+(isAce?' is-ace':'')+'" style="z-index:'+(2+ltOrder)+'">'+
+        '<span class="lt-idx"><b>'+pc.label+'</b>'+pkSuitSvg(pc.suit,'lt-mini-suit',false)+'</span>'+
+        '<span class="lt-center">'+pkSuitSvg(pc.suit,'lt-big-suit',isAce)+'</span>'+
+      '</span>';
     }).join('');
   }else{
     lastTrickHtml='<span class="lt-card is-back lt-n"></span><span class="lt-card is-back lt-w"></span><span class="lt-card is-back lt-e"></span><span class="lt-card is-back lt-s"></span>';
   }
 
+  const nowAnim=Date.now();
   const centerTrickHtml=(cur?.trick||[]).map((entry,playOrder)=>{
     const pc=parseCard(entry.card);
     const isAce=pc.rank===14;
     const rel=(entry.seat-vSeat+4)%4;
     const slotCls=rel===0?'ct-s':rel===1?'ct-w':rel===2?'ct-n':'ct-e';
     const isWin=cur.trickPauseUntil>0 && cur.trickWinnerSeat===entry.seat;
-    return '<div class="pk-played-card suit-'+pc.suit+' '+slotCls+(pc.warm?' warm':'')+(isAce?' is-ace':'')+(isWin?' is-trick-winner':'')+'" style="z-index:'+(10+playOrder)+'">'+
+    let animCls='', animVars='';
+    if(onlineThrowCard && onlineThrowCard.card===entry.card){
+      const elapsed=Math.max(0,nowAnim-onlineThrowCard.startedAt);
+      if(elapsed<onlineThrowCard.dur){
+        animCls=' is-throwing';
+        animVars=';--throw-dx:'+onlineThrowCard.dx+';--throw-dy:'+onlineThrowCard.dy+';--throw-rot:'+onlineThrowCard.rot+';animation-delay:-'+elapsed+'ms';
+      }
+    }
+    return '<div class="pk-played-card suit-'+pc.suit+' '+slotCls+(pc.warm?' warm':'')+(isAce?' is-ace':'')+(isWin?' is-trick-winner':'')+animCls+'" style="z-index:'+(10+playOrder)+animVars+'">'+
       '<span class="pk-pc-idx"><b>'+pc.label+'</b>'+pkSuitSvg(pc.suit,'pk-pc-mini-suit',false)+'</span>'+
       '<span class="pk-pc-center">'+pkSuitSvg(pc.suit,'pk-pc-big-suit',isAce)+'</span>'+
     '</div>';
   }).join('');
+
+  const pkCallFlag=role=>{
+    if(role==='with')return '<span class="call-flag">'+icon('cards',12)+'ويز</span>';
+    if(role==='super')return '<span class="call-flag">'+icon('cards',12)+'سوبر</span>';
+    if(role==='main')return '<span class="call-flag">'+icon('cards',12)+'كول</span>';
+    return '';
+  };
+  const pkDashFlag=role=>role==='dash'?'<span class="dash-flag">'+icon('minus',12)+'داش</span>':'';
+  const pkRiskFlag=(lvl,force=false)=>lvl>0?'<span class="risk-flag">'+icon('flag',12)+'ريسك ×'+fmt(lvl)+'</span>':(force?'<span class="risk-flag">'+icon('flag',12)+'ريسك</span>':'');
+  const pkAvoidFlag=on=>on?'<span class="avoid-flag">'+icon('warning',12)+'أفويد</span>':'';
 
   const renderSeatHud=(actualIdx,posCls,isMe=false)=>{
     const s=match.seats[actualIdx];
@@ -1832,38 +1925,68 @@ function renderLiveOnlineTable(match){
     const remSec=isTurn && cur?.deadline?Math.max(0,Math.ceil((cur.deadline-nowClient)/1000)):0;
     const bubble=isTurn?'<span class="pk-timer-bubble" data-pk-deadline="'+(cur?.deadline||0)+'">'+remSec+'</span>':'';
 
-    let statHtml='';
+    const hasAvoid=Boolean(cur?.avoidDealt?.[actualIdx]);
+    const isColorRiskPre=!call && cur?.spec?.kind==='color' && !cur?.change && cur?.colorOrder?.[3]===actualIdx;
+    const isFiller=!match.exhibition && Array.isArray(match.leaguePlayers) && match.leaguePlayers.length>0 && !match.leaguePlayers.includes(s.id);
+    const onlyBadge=(isSummary && cur.summary?.onlyOutcome?.playerId===s.id)
+      ?'<span class="only-outcome '+(cur.summary.onlyOutcome.type==='onlyWin'?'positive':'negative')+'" lang="en" dir="ltr">'+(cur.summary.onlyOutcome.type==='onlyWin'?'Only Win':'Only Lose')+'</span>'
+      :'';
+
+    let role='', rLvl=0, statHtml='', flagsHtml='';
     if(call){
-      const rLvl=call.riskLevel||(call.role==='risk'?1:0);
-      const roleTag=call.role==='super'?'سوبر':call.role==='main'?'كول':call.role==='with'?'ويز':call.role==='dash'?'DASH':rLvl>0?('R'+(rLvl>1?rLvl:'')):'لمّات';
-      const roleCls=call.role==='super'?'super':call.role==='main'?'call':call.role==='with'?'with':call.role==='dash'?'dash':rLvl>0?'r':'norm';
+      role=call.role||'normal';
+      rLvl=call.riskLevel||(role==='risk'?1:0);
       const inPlay=cur.phase==='playing' || isSummary;
       const won=cur.tricksWon[actualIdx]??0;
-      const target=call.role==='dash'?0:call.bid;
+      const target=role==='dash'?0:call.bid;
       const stateCls=inPlay?(won===target?' is-made':won>target?' is-busted':' is-hunting'):'';
+      const toneCls=['main','super','with'].includes(role)?'has-call':role==='dash'?'has-dash':rLvl>0?'has-risk':'tone-norm';
       const tricksHtml=inPlay
         ?'<span class="pk-tr-won">'+won+'</span><i class="pk-tr-sep">/</i><span class="pk-tr-bid">'+target+'</span>'
-        :'<span class="pk-tr-bid">'+(call.role==='dash'?'0':String(call.bid)+(call.suit?' '+(ON_SUIT_INFO[call.suit]?.mark||''):''))+'</span>';
-      statHtml='<div class="pk-tricks-plaque tone-'+roleCls+stateCls+'">'+
+        :'<span class="pk-tr-bid">'+(role==='dash'?'0':String(call.bid)+(call.suit?' '+(ON_SUIT_INFO[call.suit]?.mark||''):''))+'</span>';
+      flagsHtml=pkCallFlag(role)+pkDashFlag(role)+pkRiskFlag(rLvl,false)+pkAvoidFlag(hasAvoid);
+      statHtml='<div class="pk-tricks-plaque '+toneCls+stateCls+'">'+
         '<div class="pk-tricks-nums" dir="ltr">'+tricksHtml+'</div>'+
-        '<span class="pk-role-pill role-'+roleCls+'">'+roleTag+'</span>'+
+        (flagsHtml?'<div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div>':'')+
       '</div>';
     }else if(cur?.phase==='auction' || cur?.phase==='confirm_call'){
-      if(cur.dashed[actualIdx])statHtml='<div class="pk-tricks-plaque tone-dash"><span class="pk-role-pill role-dash">DASH</span></div>';
-      else if(cur.highCall?.seat===actualIdx){
+      if(cur.dashed[actualIdx]){
+        role='dash';
+        flagsHtml=pkDashFlag('dash')+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-tricks-plaque has-dash"><div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div></div>';
+      }else if(cur.highCall?.seat===actualIdx){
+        role=cur.highCall.bid>=8?'super':'main';
         const hSuit=ON_SUIT_INFO[cur.highCall.suit];
-        statHtml='<div class="pk-tricks-plaque tone-call"><div class="pk-tricks-nums" dir="ltr"><span class="pk-tr-won">'+cur.highCall.bid+'</span>'+(hSuit?' <em class="'+(hSuit.warm?'warm':'')+'">'+hSuit.mark+'</em>':'')+'</div><span class="pk-role-pill role-call">أعلى كول</span></div>';
+        flagsHtml=pkCallFlag(role)+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-tricks-plaque has-call"><div class="pk-tricks-nums" dir="ltr"><span class="pk-tr-won">'+cur.highCall.bid+'</span>'+(hSuit?' <em class="'+(hSuit.warm?'warm':'')+'">'+hSuit.mark+'</em>':'')+'</div><div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div></div>';
+      }else if(cur.withJoin[actualIdx]){
+        role='with';
+        flagsHtml=pkCallFlag('with')+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-tricks-plaque has-call"><div class="pk-tricks-nums" dir="ltr"><span class="pk-tr-won">'+cur.withJoin[actualIdx].minBid+'</span></div><div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div></div>';
+      }else if(cur.passed[actualIdx]){
+        flagsHtml='<span class="pk-pass-chip">PASS</span>'+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-tricks-plaque tone-norm"><div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div></div>';
+      }else if(hasAvoid){
+        flagsHtml=pkAvoidFlag(true);
+        statHtml='<div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div>';
       }
-      else if(cur.withJoin[actualIdx])statHtml='<div class="pk-tricks-plaque tone-with"><span class="pk-role-pill role-with">ويز '+cur.withJoin[actualIdx].minBid+'</span></div>';
-      else if(cur.passed[actualIdx])statHtml='<div class="pk-tricks-plaque tone-pass"><span class="pk-role-pill role-pass">PASS</span></div>';
-    }else if(cur?.phase==='color_bid' && cur.rawBids[actualIdx]!==null){
-      statHtml='<div class="pk-tricks-plaque tone-norm"><div class="pk-tricks-nums" dir="ltr"><span class="pk-tr-won">'+cur.rawBids[actualIdx]+'</span></div><span class="pk-role-pill role-norm">طلب</span></div>';
+    }else if(cur?.phase==='color_bid'){
+      if(cur.rawBids[actualIdx]!==null){
+        flagsHtml=pkRiskFlag(0,isColorRiskPre)+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-tricks-plaque'+(isColorRiskPre?' has-risk':' tone-norm')+'"><div class="pk-tricks-nums" dir="ltr"><span class="pk-tr-won">'+cur.rawBids[actualIdx]+'</span></div>'+(flagsHtml?'<div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div>':'')+'</div>';
+      }else if(isColorRiskPre || hasAvoid){
+        flagsHtml=pkRiskFlag(0,isColorRiskPre)+pkAvoidFlag(hasAvoid);
+        statHtml='<div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div>';
+      }
+    }else if(hasAvoid){
+      flagsHtml=pkAvoidFlag(true);
+      statHtml='<div class="pk-present-flags" dir="rtl">'+flagsHtml+'</div>';
     }
 
-    const voids=(cur?.voidSuits?.[actualIdx]||[]).map(vs=>'<span class="pk-void-chip" title="معندوش '+(ON_SUIT_INFO[vs]?.name||'')+'">≠'+(ON_SUIT_INFO[vs]?.mark||'')+'</span>').join('');
-    const avHtml=s.botReplaced && s.kind!=='bot'
-      ?'<span class="avatar">🤖</span>'
-      :(s.kind==='member'?avatar(s.id):'<span class="avatar">'+(s.kind==='bot'?'🤖':'ض')+'</span>');
+    const seatStateCls=(['main','super','with'].includes(role)?' has-call':'')+(role==='dash'?' has-dash':'')+((rLvl>0||isColorRiskPre)?' has-risk':'')+(hasAvoid?' has-avoid':'');
+    const avHtml=(s.kind==='bot' || s.botReplaced)
+      ?botAvatarHtml(s.botTint??actualIdx)
+      :(s.kind==='member'?avatar(s.id):'<span class="avatar">ض</span>');
 
     let dialOverlay='';
     if(isSummary){
@@ -1874,10 +1997,11 @@ function renderLiveOnlineTable(match){
 
     const totalShown=match.totals[actualIdx]??0;
     const isHolder2C=match.colorRiskHolder===actualIdx && cur?.spec?.kind==='color';
-    return '<div class="pk-seat '+posCls+(isMe?' is-me-seat':'')+(isTurn?' is-active-turn':'')+'">'+
+    const fillerHtml=isFiller?'<span class="filler-flag">كمالة عدد</span>':'';
+    return '<div class="pk-seat '+posCls+(isMe?' is-me-seat':'')+(isTurn?' is-active-turn':'')+seatStateCls+'">'+
       '<div class="pk-seat-main">'+
         '<div class="pk-avatar-box'+(isSummary?' is-dimmed':'')+'">'+avHtml+dialOverlay+bubble+(isHolder2C?'<span class="pk-2c-chip" title="صاحب الـ ٢ تريفل">2♣</span>':'')+'</div>'+
-        (statHtml||voids?'<div class="pk-seat-side">'+statHtml+(voids?'<div class="pk-voids-row">'+voids+'</div>':'')+'</div>':'')+
+        (statHtml||onlyBadge||fillerHtml?'<div class="pk-seat-side">'+statHtml+onlyBadge+fillerHtml+'</div>':'')+
       '</div>'+
       '<div class="pk-name-line"><bdi dir="ltr">'+esc(s.nickname||s.name)+'</bdi> <span>('+fmt(totalShown)+')</span></div>'+
     '</div>';
@@ -1943,11 +2067,11 @@ function renderLiveOnlineTable(match){
       if(!currentSet.has(code))return '';
       const pc=parseCard(code);
       const isAce=pc.rank===14;
-      const legal=legalSet.has(code);
+      const isNope=onlineNopeCard===code;
       const leftPct=(slotIdx*stepPct).toFixed(2);
       const norm=(slotIdx-(slotCount-1)/2)/((slotCount-1)/2||1);
       const arcLift=((1-norm*norm)*1.7).toFixed(2);
-      return '<button type="button" class="pk-card suit-'+pc.suit+(isAce?' is-ace':'')+(isMyPlayTurn && !legal?' is-illegal':'')+'" style="left:'+leftPct+'%;--arc:'+arcLift+'cqh;z-index:'+(10+slotIdx)+'" data-action="online-tap-card" data-value="'+code+'"'+(isMyPlayTurn && !legal?' disabled':'')+'>'+
+      return '<button type="button" class="pk-card suit-'+pc.suit+(isAce?' is-ace':'')+(isNope?' is-nope':'')+'" style="left:'+leftPct+'%;--arc:'+arcLift+'cqh;z-index:'+(10+slotIdx)+'" data-slot-idx="'+slotIdx+'" data-action="online-tap-card" data-value="'+code+'">'+
         '<span class="pk-idx"><b>'+pc.label+'</b>'+pkSuitSvg(pc.suit,'pk-corner-suit',false)+'</span>'+
         '<span class="pk-center-art">'+pkSuitSvg(pc.suit,'pk-center-suit',isAce)+'</span>'+
       '</button>';
@@ -2065,7 +2189,7 @@ function onlineLobbyHub(scope){
         }
       }
       const badge=s?(s.kind==='bot'?'<span class="chip">Bot</span>':s.kind==='guest'?'<span class="chip">ضيف</span>':'<span class="chip gold">جاهز</span>'):'<span class="muted-cell">فاضي</span>';
-      const personHtml=s?(s.kind==='member'?person(s.id):'<span class="person"><span class="avatar">'+(s.kind==='bot'?'🤖':'ض')+'</span><span><strong>'+esc(s.name)+'</strong>'+(s.nickname?'<small dir="ltr">'+esc(s.nickname)+'</small>':'')+'</span></span>'):'<span class="person"><span class="avatar">؟</span><span><strong>كرسي '+fmt(idx+1)+'</strong><small>في انتظار لاعب</small></span></span>';
+      const personHtml=s?(s.kind==='member'?person(s.id):'<span class="person">'+(s.kind==='bot'?botAvatarHtml(s.botTint??idx):'<span class="avatar">ض</span>')+'<span><strong>'+esc(s.name)+'</strong>'+(s.nickname?'<small dir="ltr">'+esc(s.nickname)+'</small>':'')+'</span></span>'):'<span class="person"><span class="avatar">؟</span><span><strong>كرسي '+fmt(idx+1)+'</strong><small>في انتظار لاعب</small></span></span>';
       return '<div class="room-seat-card'+(isMine?' is-mine':'')+(s?' is-taken':'')+'"><div class="room-seat-top"><span class="seat-num">'+fmt(idx+1)+'</span>'+badge+'</div>'+personHtml+'<div class="room-seat-act">'+actionHtml+'</div></div>';
     }).join('')+'</div>';
 
@@ -3162,7 +3286,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v73</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v74</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -4710,8 +4834,10 @@ app.addEventListener('click',event=>{
   if(action==='room-fill-bots'){
     transaction(s=>{
       const r=s.onlineRooms?.[activeRoomCode];if(!r || r.scope!=='friendly')return;
-      let bNum=1;
-      r.seats=r.seats.map(st=>st?st:{kind:'bot',id:'bot_'+bNum,name:'Bot '+bNum,nickname:'BOT '+(bNum++)});
+      const usedTints=new Set(r.seats.filter(x=>x?.kind==='bot' && Number.isInteger(x.botTint)).map(x=>x.botTint));
+      const pool=shuffled([0,1,2,3,4,5].filter(t=>!usedTints.has(t)));
+      let bNum=1, pIdx=0;
+      r.seats=r.seats.map(st=>st?st:{kind:'bot',id:'bot_'+bNum,name:'Bot '+bNum,nickname:'BOT '+(bNum++),botTint:pool[pIdx++%pool.length]??bNum});
       r.updatedAt=new Date().toISOString();
       queueRoomSync(s,r,r.updatedAt);
     },()=>notify('اتكمّلت الكراسي الفاضية ببوتات.'),{recordUndo:false});
@@ -4796,10 +4922,33 @@ app.addEventListener('click',event=>{
   if(action==='online-tap-card'){
     const cardCode=String(v||'');
     const cur=liveOnlineMatch?.cur;
-    const isMyTurn=cur?.phase==='playing' && cur.turnSeat===liveOnlineMatch?.viewerSeat && !cur.trickPauseUntil && !cur.restartVote && !liveOnlineMatch?.seats?.[liveOnlineMatch.viewerSeat]?.botReplaced;
+    const vSeat=liveOnlineMatch?.viewerSeat??-1;
+    const isMyTurn=cur?.phase==='playing' && cur.turnSeat===vSeat && !cur.trickPauseUntil && !cur.restartVote && !liveOnlineMatch?.seats?.[vSeat]?.botReplaced;
     if(!isMyTurn)return;
+    const acc=loggedInAccount();
+    const myCurrent=sortHandCards(cur.myHand||[],Boolean(acc?.sortAsc));
+    const legal=legalCardsForHand(myCurrent,cur.trick);
+    if(!legal.includes(cardCode)){
+      playUiSound('nope');
+      haptic(20);
+      onlineNopeCard=cardCode;
+      clearTimeout(onlineNopeTimer);
+      onlineNopeTimer=setTimeout(()=>{onlineNopeCard='';const el=app.querySelector('.pk-card.is-nope');if(el)el.classList.remove('is-nope');},260);
+      const btnEl=b.closest('.pk-card');
+      if(btnEl){btnEl.classList.remove('is-nope');void btnEl.offsetWidth;btnEl.classList.add('is-nope');}
+      return;
+    }
+    const slotIdx=Number(b.closest('.pk-card')?.dataset.slotIdx??6);
+    const cardCenterX=5.2+0.896*(slotIdx*(87.2/12)+6.4);
+    const dxCqw=(cardCenterX-50.0).toFixed(1)+'cqw';
+    onlineThrowCard={card:cardCode,dx:dxCqw,dy:'32cqh',rot:(slotIdx<6?'-11deg':'11deg'),startedAt:Date.now(),dur:260};
     onlineLastLocalCardAt=Date.now();
     playUiSound('card');
+    cur.myHand=(cur.myHand||[]).filter(c=>c!==cardCode);
+    cur.trick=[...(cur.trick||[]),{seat:vSeat,card:cardCode}];
+    cur.turnSeat=(vSeat+1)%4;
+    onlineLastTrickSig=liveOnlineMatch.id+':'+cur.roundIndex+':'+cur.trickNum+':'+cur.trick.length;
+    render();
     sendOnlineMatchAction({type:'play_card',card:cardCode});
     return;
   }

@@ -307,6 +307,9 @@ export function playUiSound(kind = 'click') {
     };
     if (kind === 'click') {
       beep(620, now, 0.055, 0.06, 'triangle');
+    } else if (kind === 'nope') {
+      beep(340, now, 0.065, 0.13, 'square');
+      beep(250, now + 0.08, 0.085, 0.14, 'square');
     } else if (kind === 'lock') {
       beep(523.25, now, 0.08, 0.1, 'triangle');
       beep(783.99, now + 0.06, 0.12, 0.11, 'triangle');
