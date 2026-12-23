@@ -2515,7 +2515,7 @@ async function handleLeaguePost(request, env) {
   return json({ ok: true, seq });
 }
 
-export { BolaRoomDO };
+//export { BolaRoomDO };
 
 export default {
   async fetch(request, env) {
