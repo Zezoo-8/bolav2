@@ -1,21 +1,22 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=70';
-import { icon,drawIcons } from './icons.mjs?v=70';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=70';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=70';
-import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=70';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=71';
+import { icon,drawIcons } from './icons.mjs?v=71';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=71';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=71';
+import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=71';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=70';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=70';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=70';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=70';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=71';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=71';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=71';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=71';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=70';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=70';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=70';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=70';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=70';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=71';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=71';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=71';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=71';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=71';
+import { ON_SUITS,ON_SUIT_INFO,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=71';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -30,6 +31,9 @@ let trophyView='progress', trophyPlayerId='', trophyGroup='general', trophyDesig
 let archiveSeasonNum=null, ledgerTab='sheet', ledgerTabGame='', historyKindFilter='all';
 let authMode='login', authLoginPick='', profileTab='identity';
 let onlineTimerDraft=15, activeRoomCode='', onlineSpectating=false, onlinePreviewOpen=false, onlineSheetOpen=false, onlineSettingsOpen=false, onlineGuestMode=false;
+let liveOnlineMatch=null, onlineClockOffset=0, onlinePollBusy=false, onlineActionBusy=false;
+let onlineBidNum=4, onlineBidSuit='sans', onlineBidPhaseKey='', onlineSelectedCard='', onlineForceLandscape=true;
+let onlineDialRound=-1, onlineDialValues=null, onlineDialRaf=0;
 let creatorDraft=null, editingPlayerId='';
 let seatEdit=null;
 let trendRound=null,trendGame='',trendObserver=null;
@@ -1211,79 +1215,691 @@ function seatLabelInRoom(seat){
   return playerName(seat.id);
 }
 
-function renderPocketLandscapePreview(room){
+const ONLINE_SEAT_TOKEN_KEY='el-bola.online-seat-token.v1';
+const LOCAL_MATCHES_KEY='el-bola.local-online-matches.v1';
+
+function getOnlineSeatToken(){
+  try{
+    let tok=localStorage.getItem(ONLINE_SEAT_TOKEN_KEY);
+    if(!tok || tok.length<16){
+      tok='st_'+uniqueId()+'_'+Math.random().toString(36).slice(2,12);
+      localStorage.setItem(ONLINE_SEAT_TOKEN_KEY,tok);
+    }
+    return tok;
+  }catch{return 'st_'+getDeviceId();}
+}
+
+function currentOnlineIdentity(allowGuest=true){
+  const acc=loggedInAccount();
+  if(acc && !acc.mustChange){
+    return {
+      kind:'member',
+      id:acc.id,
+      name:playerName(acc.id),
+      nickname:idMap[acc.id]?.alias||playerName(acc.id).split(' ')[0],
+      deviceId:getDeviceId(),
+      tokenCommit:makeSeatCommit(getOnlineSeatToken())
+    };
+  }
   const sess=readLocalSession();
+  if(allowGuest && sess?.isGuest){
+    return {
+      kind:'guest',
+      id:sess.id,
+      name:sess.name,
+      nickname:sess.nickname,
+      deviceId:getDeviceId(),
+      tokenCommit:makeSeatCommit(getOnlineSeatToken())
+    };
+  }
+  return null;
+}
+
+function readLocalRawMatch(code){
+  try{
+    const map=JSON.parse(localStorage.getItem(LOCAL_MATCHES_KEY)||'{}');
+    return map[code]||null;
+  }catch{return null;}
+}
+function writeLocalRawMatch(code,rawMatch){
+  try{
+    const map=JSON.parse(localStorage.getItem(LOCAL_MATCHES_KEY)||'{}');
+    if(!rawMatch)delete map[code];
+    else map[code]=rawMatch;
+    localStorage.setItem(LOCAL_MATCHES_KEY,JSON.stringify(map));
+  }catch{}
+}
+
+function tryLockLandscape(){
+  try{screen.orientation?.lock?.('landscape').catch(()=>{});}catch{}
+}
+function tryUnlockOrientation(){
+  try{screen.orientation?.unlock?.();}catch{}
+}
+
+function ingestCompletedOnlineGame(doneGame,roomCode){
+  if(!doneGame || !doneGame.id)return;
+  if(state.games.some(g=>g.id===doneGame.id))return;
+  transaction(s=>{
+    if(!s.games.some(g=>g.id===doneGame.id)){
+      s.games.push(JSON.parse(JSON.stringify(doneGame)));
+      s.games.sort((a,b)=>Date.parse(a.finishedAt??a.recordedAt)-Date.parse(b.finishedAt??b.recordedAt) || a.id.localeCompare(b.id));
+    }
+    if(roomCode && s.onlineRooms?.[roomCode]){
+      const closed={...s.onlineRooms[roomCode],status:'closed',updatedAt:doneGame.finishedAt};
+      delete s.onlineRooms[roomCode];
+      queueRoomSync(s,closed,doneGame.finishedAt);
+    }
+  },()=>notify('خلصت البولة الأونلاين واتحفظت النتيجة في السجل!'),{recordUndo:false});
+}
+
+function startScoreDialAnimation(summary){
+  if(!summary || onlineDialRound===summary.roundNumber)return;
+  onlineDialRound=summary.roundNumber;
+  cancelAnimationFrame(onlineDialRaf);
+  if(summary.saeeda)playUiSound('saeeda');
+  else playUiSound('round');
+  const from=[...summary.prevTotals], to=[...summary.newTotals];
+  onlineDialValues=[...from];
+  const t0=performance.now(), dur=1650;
+  const step=now=>{
+    const p=Math.min(1,(now-t0)/dur);
+    const ease=1-Math.pow(1-p,3);
+    onlineDialValues=from.map((v,i)=>Math.round(v+(to[i]-v)*ease));
+    for(let i=0;i<4;i++){
+      const el=document.querySelector('[data-pk-dial="'+i+'"]');
+      if(el)el.textContent=fmt(onlineDialValues[i]);
+    }
+    if(p<1)onlineDialRaf=requestAnimationFrame(step);
+  };
+  onlineDialRaf=requestAnimationFrame(step);
+}
+
+function applyIncomingOnlineMatch(match,{forceRender=false}={}){
+  if(!match)return;
+  const prevRev=liveOnlineMatch?.revision;
+  const prevStage=liveOnlineMatch?.stage;
+  const prevPhase=liveOnlineMatch?.cur?.phase;
+  if(match.serverNow)onlineClockOffset=match.serverNow-Date.now();
+  liveOnlineMatch=match;
+  if(match.stage==='done' && match.completedGame){
+    ingestCompletedOnlineGame(match.completedGame,match.code);
+  }
+  if(match.cur?.phase==='round_summary' && match.cur.summary){
+    startScoreDialAnimation(match.cur.summary);
+  }
+  if(forceRender || match.revision!==prevRev || match.stage!==prevStage || match.cur?.phase!==prevPhase){
+    onlineSelectedCard='';
+    render();
+  }
+}
+
+async function onlineApiStart(room){
+  const tok=getOnlineSeatToken();
+  const cfg={extraRounds:state.settings.extraRounds!==false,streakBonus:state.settings.streakBonus};
+  if(hostedLeague && navigator.onLine!==false && room.code!=='DEMO'){
+    try{
+      const res=await fetch('./api/online',{
+        method:'POST',
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({op:'start',token:tok,room,cfg}),
+        signal:AbortSignal.timeout(10000)
+      });
+      const data=await res.json();
+      if(!res.ok)throw Error(data?.error||'تعذّر بدء الترابيزة على السيرفر.');
+      if(data?.match)return data.match;
+    }catch(err){
+      if(room.scope==='league')throw err;
+    }
+  }
+  let raw=readLocalRawMatch(room.code);
+  if(!raw || raw.stage==='done')raw=createOnlineMatch(room,cfg,Date.now());
+  writeLocalRawMatch(room.code,raw);
+  return redactOnlineMatch(raw,onlineSpectating?'':tok);
+}
+
+async function onlineApiPoll(code){
+  if(!code || onlinePollBusy)return;
+  onlinePollBusy=true;
+  const tok=onlineSpectating?'':getOnlineSeatToken();
+  try{
+    if(hostedLeague && navigator.onLine!==false && code!=='DEMO' && !readLocalRawMatch(code)){
+      const res=await fetch('./api/online?code='+encodeURIComponent(code)+'&token='+encodeURIComponent(tok),{
+        credentials:'same-origin',
+        cache:'no-store',
+        signal:AbortSignal.timeout(8000)
+      });
+      if(res.ok){
+        const data=await res.json();
+        if(data?.match)applyIncomingOnlineMatch(data.match);
+        return;
+      }
+    }
+    const raw=readLocalRawMatch(code);
+    if(raw){
+      const changed=tickOnlineMatch(raw,Date.now());
+      if(changed)writeLocalRawMatch(code,raw);
+      applyIncomingOnlineMatch(redactOnlineMatch(raw,tok));
+    }
+  }catch{}
+  finally{onlinePollBusy=false;}
+}
+
+async function sendOnlineMatchAction(action){
+  const code=liveOnlineMatch?.code||activeRoomCode;
+  if(!code || onlineActionBusy)return;
+  onlineActionBusy=true;
+  const tok=onlineSpectating?'':getOnlineSeatToken();
+  try{
+    if(hostedLeague && navigator.onLine!==false && code!=='DEMO' && !readLocalRawMatch(code)){
+      const res=await fetch('./api/online',{
+        method:'POST',
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({op:'action',code,token:tok,action}),
+        signal:AbortSignal.timeout(9000)
+      });
+      const data=await res.json();
+      if(data?.match)applyIncomingOnlineMatch(data.match,{forceRender:true});
+      if(!res.ok)throw Error(data?.error||'تعذّر تنفيذ الحركة.');
+      haptic(8);
+      return;
+    }
+    const raw=readLocalRawMatch(code);
+    if(!raw)throw Error('الترابيزة مش موجودة.');
+    tickOnlineMatch(raw,Date.now());
+    let seatIdx=tok?raw.seats.findIndex(s=>s.tokenCommit===makeSeatCommit(tok)): -1;
+    if(action.type==='rejoin' && seatIdx<0 && action.playerId){
+      seatIdx=raw.seats.findIndex(s=>s.kind!=='bot' && s.id===action.playerId);
+      if(seatIdx>=0)action.tokenCommit=makeSeatCommit(tok);
+    }
+    applyOnlineAction(raw,seatIdx,action,Date.now());
+    tickOnlineMatch(raw,Date.now());
+    writeLocalRawMatch(code,raw);
+    haptic(8);
+    applyIncomingOnlineMatch(redactOnlineMatch(raw,tok),{forceRender:true});
+  }catch(err){
+    problem(err.message);
+  }finally{onlineActionBusy=false;}
+}
+
+function startPracticeDemoMatch(){
+  const myIdent=currentOnlineIdentity(true) || {
+    kind:'member',
+    id:players[0]?.id||'zezo',
+    name:playerName(players[0]?.id||'zezo'),
+    nickname:idMap[players[0]?.id||'zezo']?.alias||'ZEZO',
+    deviceId:getDeviceId(),
+    tokenCommit:makeSeatCommit(getOnlineSeatToken())
+  };
+  const demoRoom={
+    code:'DEMO',
+    scope:'friendly',
+    seasonNumber:null,
+    timerSec:onlineTimerDraft||15,
+    hostId:myIdent.id,
+    status:'playing',
+    seats:[
+      myIdent,
+      {kind:'bot',id:'bot_1',name:'Bot 1',nickname:'BOT 1'},
+      {kind:'bot',id:'bot_2',name:'Bot 2',nickname:'BOT 2'},
+      {kind:'bot',id:'bot_3',name:'Bot 3',nickname:'BOT 3'}
+    ]
+  };
+  const raw=createOnlineMatch(demoRoom,{extraRounds:true,streakBonus:state.settings.streakBonus},Date.now());
+  writeLocalRawMatch('DEMO',raw);
+  activeRoomCode='DEMO';
+  onlineSpectating=false;
+  onlinePreviewOpen=true;
+  onlineSheetOpen=false;
+  onlineSettingsOpen=false;
+  tryLockLandscape();
+  applyIncomingOnlineMatch(redactOnlineMatch(raw,getOnlineSeatToken()),{forceRender:true});
+}
+
+function formatPkRoundMarker(spec,idx){
+  if(!spec || spec.kind==='normal')return String(idx+1);
+  if(spec.kind==='double' || spec.kind==='saeedaDouble')return '×2';
+  if(spec.kind==='extra')return '+'+String(idx+1);
+  if(spec.kind==='color')return ON_SUIT_INFO[spec.suit]?.mark||'•';
+  return String(idx+1);
+}
+
+function formatPkSheetCall(spec,round,seatId){
+  const c=round?.calls?.[seatId];
+  if(!c)return '';
+  const lvl=c.riskLevel||(c.role==='risk'?1:0);
+  const rBadge=lvl>1?'<b class="r">R'+lvl+'</b> ':lvl===1?'<b class="r">R</b> ':'';
+  if(c.role==='dash')return '<span class="pk-tag-dash">DASH</span>';
+  const suitId=(round?.change && round.changeBy===seatId)?round.changeSuit:(c.suit || (spec?.kind==='color' && !round?.change && ['main','super'].includes(c.role)?spec.suit:''));
+  const sInfo=ON_SUIT_INFO[suitId];
+  const sMark=sInfo?' <i class="'+(sInfo.warm?'warm':'')+'">'+sInfo.mark+'</i>':'';
+  const chg=(round?.change && round.changeBy===seatId)?'<sup class="pk-ch">Ch</sup>':'';
+  if(c.role==='with')return rBadge+'<b class="w">W</b> '+c.bid;
+  if(c.role==='main' || c.role==='super')return rBadge+c.bid+sMark+chg;
+  return rBadge+c.bid;
+}
+
+function ensureBidDefaults(cur,viewerSeat){
+  const pKey=cur.roundIndex+':'+cur.phase+':'+(cur.highCall?cur.highCall.bid+cur.highCall.suit:'none');
+  if(onlineBidPhaseKey===pKey)return;
+  onlineBidPhaseKey=pKey;
+  if(cur.phase==='auction'){
+    const minStart=cur.change?8:4;
+    if(!cur.highCall){
+      onlineBidNum=minStart;
+      onlineBidSuit=cur.change?(cur.spec.suit==='spades'?'sans':'spades'):'clubs';
+    }else{
+      let found=false;
+      for(let b=Math.max(minStart,cur.highCall.bid);b<=13 && !found;b++){
+        for(const s of ['clubs','diamonds','hearts','spades','sans']){
+          if(cur.change && s===cur.spec.suit)continue;
+          if(isHigherAuctionCall(b,s,cur.highCall)){onlineBidNum=b;onlineBidSuit=s;found=true;break;}
+        }
+      }
+      if(!found){onlineBidNum=13;onlineBidSuit='sans';}
+    }
+  }else if(cur.phase==='confirm_call' && cur.highCall){
+    onlineBidNum=cur.highCall.bid;
+    onlineBidSuit=cur.highCall.suit;
+  }else if(cur.phase==='tricks_bid'){
+    const {allowed}=tricksBidConstraints(cur,viewerSeat);
+    onlineBidNum=allowed[0]??0;
+  }else if(cur.phase==='color_bid'){
+    const isLast=cur.colorPos===3;
+    const sumSoFar=cur.rawBids.reduce((a,v)=>a+(v??0),0);
+    onlineBidSuit=cur.spec.suit;
+    onlineBidNum=(isLast && sumSoFar+2===13)?1:2;
+  }
+}
+
+function renderCenterPromptModal(match){
+  const cur=match.cur;
+  if(!cur)return '';
+  const vSeat=match.viewerSeat;
+  const canAct=vSeat>=0 && !onlineSpectating && !match.seats[vSeat]?.botReplaced;
+
+  if(cur.restartVote){
+    const initiatorName=match.seats[cur.restartVote.initiator]?.nickname||'لاعب';
+    const myVote=vSeat>=0?cur.restartVote.votes?.[vSeat]:null;
+    const btns=(canAct && !myVote)
+      ?'<div class="pk-modal-btns"><button type="button" class="pk-btn-yes" data-action="online-vote-restart" data-value="yes"><i>✔</i> موافق</button><button type="button" class="pk-btn-no" data-action="online-vote-restart" data-value="no"><i>✖</i> رفض</button></div>'
+      :'<p class="pk-modal-sub">في انتظار تصويت باقي اللعيبة على الترابيزة…</p>';
+    return '<div class="pk-center-modal"><div class="pk-modal-title">Restart Round?</div><p class="pk-modal-sub">'+esc(initiatorName)+' طلب إعادة توزيع الراوند (لازم موافقة الكل)</p>'+btns+'</div>';
+  }
+
+  if(cur.phase==='vote_double' || cur.phase==='vote_replay'){
+    const myChoice=vSeat>=0?cur.votes?.[vSeat]:'';
+    const labels=cur.phase==='vote_double'
+      ?{together:'راوند ١٤ ×٤ مع بعض',split:'×٢ هنا وترحيل ×٢ للصنز ☀️'}
+      :{immediate:'إعادة اللون فورًا ×٤','next-color':'إعادة ×٢ واللون الجاي ×٢',extra:'إعادة ×٢ ومزايدة إضافية ×٢'};
+    const heading=cur.phase==='vote_double'?'توزيع الدوبل (تصويت الأغلبية)':'إعادة لون الصعايدة (تصويت الأغلبية)';
+    const tieNote=cur.voteTieCount>0?'<small class="pk-tie-warn">تعادل التصويت اللي فات — اختاروا لحسم الأغلبية</small>':'';
+    const optBtns=cur.voteOptions.map(k=>
+      '<button type="button" class="pk-vote-opt'+(myChoice===k?' is-picked':'')+'" data-action="online-vote-decision" data-value="'+k+'"'+(canAct?'':' disabled')+'>'+esc(labels[k]||k)+'</button>'
+    ).join('');
+    return '<div class="pk-center-modal is-wide-modal"><div class="pk-modal-title">'+heading+'</div>'+tieNote+'<div class="pk-vote-list">'+optBtns+'</div></div>';
+  }
+
+  if(cur.phase==='dash_prompt' || cur.phase==='change_dash_prompt'){
+    if(!canAct){
+      return '<div class="pk-center-pill">مرحلة Dash Call…</div>';
+    }
+    if(cur.dashAnswers[vSeat]!==null){
+      return '<div class="pk-center-pill">'+(cur.pendingChange?.seat===vSeat?'تم تسجيل الـ Change (مخفي) · في انتظار رد الباقيين على Dash Call…':'تم اختيارك · في انتظار باقي الترابيزة…')+'</div>';
+    }
+    const sub=cur.phase==='change_dash_prompt'?'<p class="pk-modal-sub">فيه لاعب طلب Change — تحب تطلب Dash Call قبل كشف الكول؟</p>':'';
+    return '<div class="pk-center-modal pk-dash-modal"><div class="pk-modal-title" dir="ltr">Dash Call?</div>'+sub+
+      '<div class="pk-modal-btns" dir="ltr">'+
+        '<button type="button" class="pk-btn-yes" data-action="online-dash" data-value="yes"><span class="pk-ic-yes">✔</span> Yes</button>'+
+        '<button type="button" class="pk-btn-no" data-action="online-dash" data-value="no"><span class="pk-ic-no">✖</span> No</button>'+
+      '</div></div>';
+  }
+
+  if(cur.phase==='auction'){
+    if(!canAct || cur.turnSeat!==vSeat){
+      const who=match.seats[cur.turnSeat]?.nickname||'اللاعب';
+      const hc=cur.highCall?(' · أعلى كول: '+cur.highCall.bid+' '+(ON_SUIT_INFO[cur.highCall.suit]?.mark||'')):'';
+      return '<div class="pk-center-pill">دور المزايدة عند '+esc(who)+hc+'</div>';
+    }
+    ensureBidDefaults(cur,vSeat);
+    const dashCnt=cur.dashed.filter(Boolean).length;
+    const minReq=cur.change?8:4;
+    const numValid=n=>{
+      if(n<minReq || n>13)return false;
+      if(dashCnt===3 && n===13)return false;
+      return ON_SUITS.some(s=>(!cur.change || s!==cur.spec.suit) && isHigherAuctionCall(n,s,cur.highCall));
+    };
+    if(!numValid(onlineBidNum)){
+      const firstOk=Array.from({length:14},(_,i)=>i).find(numValid);
+      if(firstOk!==undefined)onlineBidNum=firstOk;
+    }
+    const suitValid=s=>(!cur.change || s!==cur.spec.suit) && isHigherAuctionCall(onlineBidNum,s,cur.highCall);
+    if(!suitValid(onlineBidSuit)){
+      const firstSuit=['clubs','diamonds','hearts','spades','sans'].find(suitValid);
+      if(firstSuit)onlineBidSuit=firstSuit;
+    }
+    const row1=[0,1,2,3,4,5,6].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numValid(n)?'':' disabled')+'>'+n+'</button>').join('');
+    const row2=[7,8,9,10,11,12,13].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numValid(n)?'':' disabled')+'>'+n+'</button>').join('');
+    const suitRow=ON_SUITS.map(s=>{
+      const info=ON_SUIT_INFO[s],ok=suitValid(s);
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+info.mark+'</button>';
+    }).join('');
+    const isLeaderTurn=cur.highCall?.seat===vSeat;
+    const canCallNow=numValid(onlineBidNum) && suitValid(onlineBidSuit);
+    const withBtn=(!isLeaderTurn && cur.highCall)?'<button type="button" class="pk-act-with" data-action="online-auction-with">ويز ('+cur.highCall.bid+')</button>':'';
+    const passBtn=isLeaderTurn
+      ?'<button type="button" class="pk-act-pass" data-action="online-auction-hold">تثبيت '+cur.highCall.bid+(ON_SUIT_INFO[cur.highCall.suit]?.mark||'')+'</button>'
+      :'<button type="button" class="pk-act-pass" data-action="online-auction-pass">PASS</button>';
+    return '<div class="pk-bid-pad" dir="ltr">'+
+      '<div class="pk-num-row">'+row1+'</div>'+
+      '<div class="pk-num-row">'+row2+'</div>'+
+      '<div class="pk-suit-row">'+suitRow+'</div>'+
+      '<div class="pk-act-row">'+passBtn+withBtn+'<button type="button" class="pk-act-call" data-action="online-auction-call"'+(canCallNow?'':' disabled')+'>كول</button></div>'+
+    '</div>';
+  }
+
+  if(cur.phase==='confirm_call'){
+    if(!canAct || cur.turnSeat!==vSeat){
+      const who=match.seats[cur.turnSeat]?.nickname||'صاحب الكول';
+      return '<div class="pk-center-pill">'+esc(who)+' بيأكد الكول النهائي…</div>';
+    }
+    ensureBidDefaults(cur,vSeat);
+    const hc=cur.highCall;
+    const dashCnt=cur.dashed.filter(Boolean).length;
+    const numOk=n=>n>=hc.bid && n<=13 && !(dashCnt===3 && n===13);
+    if(!numOk(onlineBidNum))onlineBidNum=hc.bid;
+    const suitOk=s=>(!cur.change || s!==cur.spec.suit) && (onlineBidNum>hc.bid || ON_SUIT_INFO[s].rank>=ON_SUIT_INFO[hc.suit].rank);
+    if(!suitOk(onlineBidSuit))onlineBidSuit=hc.suit;
+    const row1=[0,1,2,3,4,5,6].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numOk(n)?'':' disabled')+'>'+n+'</button>').join('');
+    const row2=[7,8,9,10,11,12,13].map(n=>'<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(numOk(n)?'':' disabled')+'>'+n+'</button>').join('');
+    const suitRow=ON_SUITS.map(s=>{
+      const info=ON_SUIT_INFO[s],ok=suitOk(s);
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(ok?'':' disabled')+'>'+info.mark+'</button>';
+    }).join('');
+    return '<div class="pk-bid-pad" dir="ltr">'+
+      '<div class="pk-pad-note" dir="rtl">كسبت المزايدة — ثبّت الكول أو علّي / غيّر اللون</div>'+
+      '<div class="pk-num-row">'+row1+'</div>'+
+      '<div class="pk-num-row">'+row2+'</div>'+
+      '<div class="pk-suit-row">'+suitRow+'</div>'+
+      '<div class="pk-act-row is-single"><button type="button" class="pk-act-call" data-action="online-confirm-call">CONFIRM</button></div>'+
+    '</div>';
+  }
+
+  if(cur.phase==='tricks_bid'){
+    if(!canAct || cur.turnSeat!==vSeat){
+      const who=match.seats[cur.turnSeat]?.nickname||'اللاعب';
+      return '<div class="pk-center-pill">'+esc(who)+' بيطلب لمّاته…</div>';
+    }
+    ensureBidDefaults(cur,vSeat);
+    const {allowed,forbidden,isLast,hasWith,sumSoFar,callerBid}=tricksBidConstraints(cur,vSeat);
+    if(!allowed.includes(onlineBidNum))onlineBidNum=allowed[0]??0;
+    const diff=sumSoFar+onlineBidNum-13;
+    const riskPreview=(isLast && diff!==0 && Math.abs(diff)%2===0)?' · <b class="pk-preview-r">ريسك ×'+(Math.abs(diff)/2)+'</b>':'';
+    const withPreview=(hasWith || onlineBidNum===callerBid)?' · <b class="pk-preview-w">ويز</b>':'';
+    const diffPreview=isLast?' · الراوند <b dir="ltr">'+(diff>0?'+'+diff:diff)+'</b>':'';
+    const sMark=ON_SUIT_INFO[cur.trumpSuit]?.mark||'';
+    const row1=[0,1,2,3,4,5,6].map(n=>{
+      const ok=allowed.includes(n),forb=isLast && n===forbidden;
+      return '<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+(forb?' is-forb':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(ok?'':' disabled')+'>'+n+'</button>';
+    }).join('');
+    const row2=[7,8,9,10,11,12,13].map(n=>{
+      const ok=allowed.includes(n),forb=isLast && n===forbidden;
+      return '<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+(forb?' is-forb':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(ok?'':' disabled')+'>'+n+'</button>';
+    }).join('');
+    return '<div class="pk-bid-pad" dir="ltr">'+
+      '<div class="pk-pad-note" dir="rtl">الكول '+callerBid+' '+sMark+withPreview+riskPreview+diffPreview+'</div>'+
+      '<div class="pk-num-row">'+row1+'</div>'+
+      '<div class="pk-num-row">'+row2+'</div>'+
+      '<div class="pk-act-row is-single"><button type="button" class="pk-act-call" data-action="online-pick-tricks">تأكيد ('+onlineBidNum+')</button></div>'+
+    '</div>';
+  }
+
+  if(cur.phase==='color_bid'){
+    if(!canAct || cur.turnSeat!==vSeat){
+      const who=match.seats[cur.turnSeat]?.nickname||'اللاعب';
+      const fMark=ON_SUIT_INFO[cur.spec.suit]?.mark||'';
+      return '<div class="pk-center-pill">راوندات الألوان ('+fMark+') · الدور على '+esc(who)+'</div>';
+    }
+    ensureBidDefaults(cur,vSeat);
+    const isLast=cur.colorPos===3;
+    const sumSoFar=cur.rawBids.reduce((a,v)=>a+(v??0),0);
+    const canUnlockChange=!cur.spec.saeedaReplay && onlineBidNum>=8;
+    if(!canUnlockChange)onlineBidSuit=cur.spec.suit;
+    const isChanging=canUnlockChange && onlineBidSuit!==cur.spec.suit;
+    const forbidden=(!isChanging && isLast)?(13-sumSoFar):-1;
+    if(onlineBidNum===forbidden)onlineBidNum=onlineBidNum>0?onlineBidNum-1:onlineBidNum+1;
+
+    const row1=[0,1,2,3,4,5,6].map(n=>{
+      const forb=isLast && n===13-sumSoFar;
+      return '<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+(forb?' is-forb':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(forb?' disabled':'')+'>'+n+'</button>';
+    }).join('');
+    const row2=[7,8,9,10,11,12,13].map(n=>{
+      const forb=(!canUnlockChange || onlineBidSuit===cur.spec.suit) && isLast && n===13-sumSoFar && n<8;
+      return '<button type="button" class="pk-num-btn'+(onlineBidNum===n?' is-sel':'')+(forb?' is-forb':'')+'" data-action="online-pick-num" data-value="'+n+'"'+(forb?' disabled':'')+'>'+n+'</button>';
+    }).join('');
+    const suitRow=ON_SUITS.map(s=>{
+      const info=ON_SUIT_INFO[s];
+      const unlocked=s===cur.spec.suit || canUnlockChange;
+      return '<button type="button" class="pk-suit-btn'+(info.warm?' warm':'')+(onlineBidSuit===s?' is-sel':'')+(!unlocked?' is-locked-suit':'')+'" data-action="online-pick-suit" data-value="'+s+'"'+(unlocked?'':' disabled')+'>'+info.mark+'</button>';
+    }).join('');
+    const hint=isChanging
+      ?'🔄 Change إلى '+onlineBidNum+' '+(ON_SUIT_INFO[onlineBidSuit]?.mark||'')+' (هيسأل الباقيين Dash Call الأول)'
+      :(canUnlockChange?'الألوان مفتوحة — اختار لون تاني لو عايز Change':'اطلب لمّاتك في '+(ON_SUIT_INFO[cur.spec.suit]?.name||'')+' (دوس 8+ لفتح Change)');
+    const blockSame13=!isChanging && isLast && (sumSoFar+onlineBidNum===13);
+    return '<div class="pk-bid-pad" dir="ltr">'+
+      '<div class="pk-pad-note" dir="rtl">'+hint+'</div>'+
+      '<div class="pk-num-row">'+row1+'</div>'+
+      '<div class="pk-num-row">'+row2+'</div>'+
+      '<div class="pk-suit-row">'+suitRow+'</div>'+
+      '<div class="pk-act-row is-single"><button type="button" class="pk-act-call" data-action="online-color-pick"'+(blockSame13?' disabled':'')+'>'+(isChanging?'CHANGE':'كول')+'</button></div>'+
+    '</div>';
+  }
+
+  return '';
+}
+
+function renderLiveOnlineTable(match){
   const acc=loggedInAccount();
   const fourCol=Boolean(acc?.fourColor);
   const sortAsc=Boolean(acc?.sortAsc);
-  const seats=(room?.seats||[]).map((s,idx)=>s||{kind:'member',id:(players[idx]?.id||'zezo'),name:playerName(players[idx]?.id||'zezo')});
-  const myIdx=Math.max(0,seats.findIndex(s=>s.id===(sess?.id||'zezo')));
-  const rot=[0,1,2,3].map(off=>seats[(myIdx+off)%4]);
-  const sampleHand=[
-    {r:'A',s:'♠',c:'spades'},{r:'10',s:'♠',c:'spades'},{r:'6',s:'♠',c:'spades'},
-    {r:'A',s:'♥',c:'hearts'},{r:'Q',s:'♥',c:'hearts'},{r:'9',s:'♥',c:'hearts'},{r:'7',s:'♥',c:'hearts'},
-    {r:'A',s:'♣',c:'clubs'},{r:'Q',s:'♣',c:'clubs'},{r:'8',s:'♣',c:'clubs'},
-    {r:'A',s:'♦',c:'diamonds'},{r:'J',s:'♦',c:'diamonds'},{r:'8',s:'♦',c:'diamonds'}
-  ];
-  const cardsList=sortAsc?[...sampleHand].reverse():sampleHand;
-  const handHtml=onlineSpectating
-    ?'<div class="pk-spectate-strip">👁️ وضع المشاهدة اللايف (Spectator) — ورق اللعيبة مخفي تمامًا</div>'
-    :'<div class="pk-hand'+(fourCol?' is-four-color':'')+'" aria-label="١٣ ورقة كوتشينة ستاندارد">'+cardsList.map(card=>
-      '<button type="button" class="pk-card suit-'+card.c+'"><span class="pk-idx"><b>'+card.r+'</b><i>'+card.s+'</i></span><span class="pk-pip">'+card.s+'</span></button>'
-    ).join('')+'</div>';
+  const cur=match.cur;
+  const vSeat=match.viewerSeat>=0?match.viewerSeat:0;
+  const rotIdx=[0,1,2,3].map(off=>(vSeat+off)%4);
+  const nowClient=Date.now()+onlineClockOffset;
 
-  const seatBadge=(s,posCls,callTag,tricksTxt,scoreNum,bubbleSec)=>{
-    const nick=s.kind==='member'?(idMap[s.id]?.alias||seatLabelInRoom(s)):(s.nickname||s.name);
-    const av=s.kind==='member'?avatar(s.id):'<span class="avatar">'+(s.kind==='bot'?'🤖':'ض')+'</span>';
-    return '<div class="pk-seat '+posCls+'">'+
-      '<div class="pk-avatar-box">'+av+(bubbleSec?'<span class="pk-timer-bubble">'+fmt(bubbleSec)+'</span>':'')+'</div>'+
-      '<div class="pk-call-stat"><b>'+tricksTxt+'</b><span class="pk-role-pill role-'+callTag.toLowerCase()+'">'+callTag+'</span></div>'+
-      '<div class="pk-name-line"><bdi dir="ltr">'+esc(nick)+'</bdi> <span>('+fmt(scoreNum)+')</span></div>'+
+  const myIdent=currentOnlineIdentity(match.scope==='friendly');
+  const myClaimableSeat=myIdent?match.seats.findIndex(s=>s.kind!=='bot' && s.id===myIdent.id):-1;
+  const showRejoinBtn=!onlineSpectating && myClaimableSeat>=0 && (match.viewerSeat!==myClaimableSeat || match.seats[myClaimableSeat]?.botReplaced);
+
+  if(match.stage==='done'){
+    const orderIds=match.finalOrder||match.seats.map(s=>s.id);
+    const podiumHtml=orderIds.map((pid,place)=>{
+      const sIdx=match.seats.findIndex(s=>s.id===pid);
+      const st=match.seats[sIdx]||{name:pid,nickname:pid,kind:'guest'};
+      const sc=match.totals[sIdx]??0;
+      const aw=match.exhibition?'':('<span class="chip gold">'+signed([3,1,0,-1][place])+' دوري</span>');
+      return '<div class="pk-done-row"><span class="seat-num">'+(place+1)+'</span><strong>'+esc(st.nickname||st.name)+'</strong><span>'+placementNames[place]+'</span>'+aw+'<b dir="ltr">'+fmt(sc)+'</b></div>';
+    }).join('');
+    return '<div class="pk-live-overlay'+(onlineForceLandscape?' force-landscape':'')+'" id="pk-live-overlay"><div class="pk-rotator"><div class="pk-table-viewport">'+
+      '<div class="pk-center-modal is-wide-modal"><div class="pk-modal-title">🏆 انتهت البولة الأونلاين</div><div class="pk-done-list">'+podiumHtml+'</div>'+
+      '<div class="pk-modal-btns"><a class="pk-btn-yes" href="#detail/'+esc(match.id)+'">ورقة السكور الكاملة</a><button type="button" class="pk-btn-no" data-action="close-online-preview">رجوع للوبي</button></div></div>'+
+    '</div></div></div>';
+  }
+
+  const roundMarker=formatPkRoundMarker(cur?.spec,cur?.roundIndex??match.rounds.length);
+  const tSuitInfo=cur?.trumpSuit?ON_SUIT_INFO[cur.trumpSuit]:null;
+  const hasLockedCalls=cur && cur.calls.every(Boolean);
+  const diffVal=hasLockedCalls?(cur.totalBid-13):null;
+  const diffStr=diffVal!==null?(diffVal>0?'+'+diffVal:String(diffVal)):'';
+
+  const posForSeat=seatIdx=>{
+    const rel=(seatIdx-vSeat+4)%4;
+    return rel===0?'lt-s':rel===1?'lt-w':rel===2?'lt-n':'lt-e';
+  };
+  let lastTrickHtml='';
+  if(cur?.lastTrick?.length===4){
+    lastTrickHtml=cur.lastTrick.map(entry=>{
+      const pc=parseCard(entry.card);
+      return '<span class="lt-card '+posForSeat(entry.seat)+(pc.warm?' warm':'')+'"><b>'+pc.label+'</b><i>'+pc.mark+'</i></span>';
+    }).join('');
+  }else{
+    lastTrickHtml='<span class="lt-card is-back lt-n"></span><span class="lt-card is-back lt-w"></span><span class="lt-card is-back lt-e"></span><span class="lt-card is-back lt-s"></span>';
+  }
+
+  const centerTrickHtml=(cur?.trick||[]).map(entry=>{
+    const pc=parseCard(entry.card);
+    const rel=(entry.seat-vSeat+4)%4;
+    const slotCls=rel===0?'ct-s':rel===1?'ct-w':rel===2?'ct-n':'ct-e';
+    const isWin=cur.trickPauseUntil>0 && cur.trickWinnerSeat===entry.seat;
+    return '<div class="pk-played-card '+slotCls+(pc.warm?' warm':'')+(isWin?' is-trick-winner':'')+'"><span><b>'+pc.label+'</b><i>'+pc.mark+'</i></span><em>'+pc.mark+'</em></div>';
+  }).join('');
+
+  const renderSeatHud=(actualIdx,posCls)=>{
+    const s=match.seats[actualIdx];
+    const call=cur?.calls?.[actualIdx];
+    const isSummary=cur?.phase==='round_summary' && cur.summary;
+    const isTurn=!isSummary && !cur?.restartVote && (
+      (cur?.turnSeat===actualIdx) ||
+      ((cur?.phase==='dash_prompt' || cur?.phase==='change_dash_prompt') && cur.dashAnswers[actualIdx]===null)
+    );
+    const remSec=isTurn && cur?.deadline?Math.max(0,Math.ceil((cur.deadline-nowClient)/1000)):0;
+    const bubble=isTurn?'<span class="pk-timer-bubble" data-pk-deadline="'+(cur?.deadline||0)+'">'+remSec+'</span>':'';
+
+    let statHtml='';
+    if(call){
+      const rLvl=call.riskLevel||(call.role==='risk'?1:0);
+      const roleTag=call.role==='super'?'سوبر':call.role==='main'?'كول':call.role==='with'?'ويز':call.role==='dash'?'DASH':rLvl>0?('R'+(rLvl>1?rLvl:'')):'';
+      const roleCls=call.role==='super'?'call':call.role==='main'?'call':call.role==='with'?'with':call.role==='dash'?'dash':rLvl>0?'r':'norm';
+      const tricksPart=cur.phase==='playing' || isSummary?(cur.tricksWon[actualIdx]+'/'+call.bid):(call.role==='dash'?'0':String(call.bid)+(call.suit?(ON_SUIT_INFO[call.suit]?.mark||''):''));
+      statHtml='<div class="pk-call-stat"><b>'+tricksPart+'</b>'+(roleTag?'<span class="pk-role-pill role-'+roleCls+'">'+roleTag+'</span>':'')+'</div>';
+    }else if(cur?.phase==='auction' || cur?.phase==='confirm_call'){
+      if(cur.dashed[actualIdx])statHtml='<div class="pk-call-stat"><span class="pk-role-pill role-dash">DASH</span></div>';
+      else if(cur.highCall?.seat===actualIdx)statHtml='<div class="pk-call-stat"><b>'+cur.highCall.bid+' '+(ON_SUIT_INFO[cur.highCall.suit]?.mark||'')+'</b></div>';
+      else if(cur.withJoin[actualIdx])statHtml='<div class="pk-call-stat"><span class="pk-role-pill role-with">ويز '+cur.withJoin[actualIdx].minBid+'</span></div>';
+      else if(cur.passed[actualIdx])statHtml='<div class="pk-call-stat"><span class="pk-role-pill role-pass">PASS</span></div>';
+    }else if(cur?.phase==='color_bid' && cur.rawBids[actualIdx]!==null){
+      statHtml='<div class="pk-call-stat"><b>'+cur.rawBids[actualIdx]+'</b></div>';
+    }
+
+    const voids=(cur?.voidSuits?.[actualIdx]||[]).map(vs=>'<span class="pk-void-chip" title="معندوش '+(ON_SUIT_INFO[vs]?.name||'')+'">≠'+(ON_SUIT_INFO[vs]?.mark||'')+'</span>').join('');
+    const avHtml=s.botReplaced && s.kind!=='bot'
+      ?'<span class="avatar">🤖</span>'
+      :(s.kind==='member'?avatar(s.id):'<span class="avatar">'+(s.kind==='bot'?'🤖':'ض')+'</span>');
+
+    let dialOverlay='';
+    if(isSummary){
+      const delta=cur.summary.deltas[actualIdx]??0;
+      const valShown=onlineDialValues?onlineDialValues[actualIdx]:cur.summary.newTotals[actualIdx];
+      dialOverlay='<div class="pk-dial-overlay '+(delta>=0?'is-gain':'is-drop')+'"><b data-pk-dial="'+actualIdx+'">'+fmt(valShown)+'</b><small dir="ltr">'+(delta>=0?'+'+delta:delta)+'</small></div>';
+    }
+
+    const totalShown=match.totals[actualIdx]??0;
+    const isHolder2C=match.colorRiskHolder===actualIdx && cur?.spec?.kind==='color';
+    return '<div class="pk-seat '+posCls+(isTurn?' is-active-turn':'')+'">'+
+      '<div class="pk-avatar-box'+(isSummary?' is-dimmed':'')+'">'+avHtml+dialOverlay+bubble+(isHolder2C?'<span class="pk-2c-chip" title="صاحب الـ ٢ تريفل">2♣</span>':'')+'</div>'+
+      statHtml+(voids?'<div class="pk-voids-row">'+voids+'</div>':'')+
+      '<div class="pk-name-line"><bdi dir="ltr">'+esc(s.nickname||s.name)+'</bdi> <span>('+fmt(totalShown)+')</span></div>'+
     '</div>';
   };
 
-  const sheetHeaders=rot.map(s=>{
-    const nick=s.kind==='member'?(idMap[s.id]?.alias||seatLabelInRoom(s)):(s.nickname||s.name);
-    return '<th colspan="2"><bdi dir="ltr">'+esc(nick)+'</bdi></th>';
+  const sheetHeaders=rotIdx.map(i=>'<th colspan="2"><bdi dir="ltr">'+esc(match.seats[i].nickname||match.seats[i].name)+'</bdi></th>').join('');
+  const running=[0,0,0,0];
+  const totalPlanLen=Math.max(match.plan.length,match.rounds.length);
+  const sheetRows=Array.from({length:totalPlanLen},(_,rIdx)=>{
+    const rec=match.rounds[rIdx]||null;
+    const sp=rec?.spec||match.plan[rIdx]||{kind:'normal'};
+    const rMark=formatPkRoundMarker(sp,rIdx);
+    const starterIdx=sp.kind==='color'?(match.colorRiskHolder>=0?getColorOrder(match,sp)[0]:-1):getAuctionStarter(match,rIdx);
+    const rowCls=(sp.kind==='double'?'pk-sh-x2 ':'')+(rec && Object.values(rec.results||{}).every(x=>x.outcome==='loss')?'pk-sh-saeeda ':'')+(rec?'':'pk-sh-empty');
+    if(rec){
+      const tBid=match.seats.reduce((a,s)=>a+(rec.calls?.[s.id]?.bid??0),0);
+      const pm=tBid-13;
+      const cols=rotIdx.map(sIdx=>{
+        const sid=match.seats[sIdx].id;
+        const res=rec.results?.[sid];
+        running[sIdx]=Math.round((running[sIdx]+(res?.delta||0))*1000)/1000;
+        const tri=res?.outcome==='win'?'<i class="up">▲</i> ':'<i class="dn">▼</i> ';
+        const dot=starterIdx===sIdx?'<span class="pk-sh-dot">•</span>':'';
+        return '<td class="pk-sh-sc">'+tri+running[sIdx]+'</td><td class="pk-sh-cl">'+dot+formatPkSheetCall(sp,rec,sid)+'</td>';
+      }).join('');
+      return '<tr class="'+rowCls.trim()+'"><td>'+rMark+'</td>'+cols+'<td>'+(pm>0?'+'+pm:pm)+'</td></tr>';
+    }
+    const isCur=rIdx===match.rounds.length;
+    const curPm=(isCur && hasLockedCalls)?(diffVal>0?'+'+diffVal:diffVal):(isCur?'—':'');
+    const cols=rotIdx.map(sIdx=>{
+      const dot=starterIdx===sIdx?'<span class="pk-sh-dot">•</span>':'';
+      let cTxt='';
+      if(isCur && cur?.calls?.[sIdx]){
+        const c=cur.calls[sIdx];
+        const sM=c.suit?(ON_SUIT_INFO[c.suit]?.mark||''):'';
+        cTxt=c.role==='dash'?'<span class="pk-tag-dash">DASH</span>':c.role==='with'?'<b class="w">W</b> '+c.bid:(c.riskLevel?'<b class="r">R</b> '+c.bid:(c.bid+(sM?' '+sM:'')));
+      }
+      return '<td class="pk-sh-sc">'+(isCur?'…':'')+'</td><td class="pk-sh-cl">'+dot+cTxt+'</td>';
+    }).join('');
+    return '<tr class="'+rowCls.trim()+'"><td>'+rMark+'</td>'+cols+'<td>'+curPm+'</td></tr>';
   }).join('');
 
-  const sheetOverlay='<div class="pk-scoresheet'+(onlineSheetOpen?' is-open':'')+'" role="region" aria-label="ورقة السكور الشفافة">'+
-    '<div class="pk-sheet-body"><table dir="ltr"><thead><tr><th class="pk-sh-r">R</th>'+sheetHeaders+'<th class="pk-sh-pm">+/-</th></tr></thead>'+
-    '<tbody>'+
-      '<tr><td>1</td><td class="pk-sh-sc"><i class="up">▲</i> 33</td><td class="pk-sh-cl"><span class="pk-tag-dash">DASH</span></td><td class="pk-sh-sc"><i class="up">▲</i> 25</td><td class="pk-sh-cl">5 ♥</td><td class="pk-sh-sc"><i class="dn">▼</i> -22</td><td class="pk-sh-cl"><b class="r">R</b> 2</td><td class="pk-sh-sc"><i class="up">▲</i> 24</td><td class="pk-sh-cl"><b class="w">W</b> 4</td><td>-2</td></tr>'+
-      '<tr><td>2</td><td class="pk-sh-sc">…</td><td class="pk-sh-cl">•</td><td class="pk-sh-sc">…</td><td class="pk-sh-cl"></td><td class="pk-sh-sc">…</td><td class="pk-sh-cl"></td><td class="pk-sh-sc">…</td><td class="pk-sh-cl"></td><td>—</td></tr>'+
-      Array.from({length:5},(_,k)=>'<tr class="pk-sh-empty"><td>'+(k+3)+'</td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td></tr>').join('')+
-      '<tr class="pk-sh-x2"><td>×2</td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td></tr>'+
-      '<tr><td>☀️</td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td><td class="pk-sh-cl"></td><td></td></tr>'+
-    '</tbody></table></div>'+
-    '<button type="button" class="pk-sheet-pull" data-action="toggle-online-sheet" aria-label="سحب ورقة السكور">'+(onlineSheetOpen?'▲ ارفع السكور شيت':'▼ اسحب السكور شيت الشفاف')+'</button>'+
+  const sheetOverlay='<div class="pk-scoresheet'+(onlineSheetOpen?' is-open':'')+'" id="pk-scoresheet" role="region" aria-label="ورقة السكور الشفافة">'+
+    '<div class="pk-sheet-body"><table dir="ltr"><thead><tr><th class="pk-sh-r">R</th>'+sheetHeaders+'<th class="pk-sh-pm">+/-</th></tr></thead><tbody>'+sheetRows+'</tbody></table></div>'+
+    '<button type="button" class="pk-sheet-pull" data-action="toggle-online-sheet" aria-label="سحب ورقة السكور">'+(onlineSheetOpen?'▲':'▼')+'</button>'+
   '</div>';
 
+  let handHtml='';
+  if(onlineSpectating || match.viewerSeat<0){
+    handHtml='<div class="pk-spectate-strip">👁️ وضع المشاهدة اللايف — ورق اللعيبة مخفي'+(showRejoinBtn?' · <button type="button" class="btn primary compact-btn" data-action="online-rejoin">تأكيد رجوعي لكرسيّ</button>':'')+'</div>';
+  }else{
+    const myCards=sortHandCards(cur?.myHand||[],sortAsc);
+    const isMyPlayTurn=cur?.phase==='playing' && cur.turnSeat===match.viewerSeat && !cur.trickPauseUntil && !cur.restartVote && !match.seats[match.viewerSeat]?.botReplaced;
+    const legalSet=new Set(isMyPlayTurn?legalCardsForHand(myCards,cur.trick):myCards);
+    handHtml='<div class="pk-hand'+(fourCol?' is-four-color':'')+'" aria-label="ورقك">'+myCards.map(code=>{
+      const pc=parseCard(code);
+      const legal=legalSet.has(code);
+      const lifted=isMyPlayTurn && onlineSelectedCard===code;
+      return '<button type="button" class="pk-card suit-'+pc.suit+(lifted?' is-lifted':'')+(isMyPlayTurn && !legal?' is-illegal':'')+'" data-action="online-tap-card" data-value="'+code+'"'+(isMyPlayTurn && !legal?' disabled':'')+'>'+
+        (lifted?'<em class="pk-throw-tag">ارمي</em>':'')+
+        '<span class="pk-idx"><b>'+pc.label+'</b><i>'+pc.mark+'</i></span>'+
+        '<span class="pk-pip">'+pc.mark+'</span>'+
+      '</button>';
+    }).join('')+'</div>';
+  }
+
   const gearMenu=onlineSettingsOpen
-    ?'<div class="pk-gear-popup"><button type="button" class="pk-gear-item" data-action="notify-vote-demo">↻ Restart Round (تصويت ١٠٠٪)</button>'+
+    ?'<div class="pk-gear-popup">'+
+      '<button type="button" class="pk-gear-item" data-action="online-request-restart"'+(match.viewerSeat>=0 && !onlineSpectating?'':' disabled')+'>↻ Restart Round</button>'+
+      '<button type="button" class="pk-gear-item" data-action="toggle-force-landscape">📱 '+(onlineForceLandscape?'إلغاء تدوير الشاشة':'تدوير بالعرض تلقائيًا')+'</button>'+
       '<div class="pk-gear-row"><button type="button" class="pk-gear-leave" data-action="close-online-preview">⬅ Leave</button>'+
       '<button type="button" class="pk-gear-sound" data-action="toggle-quick-sound">'+(readPrefs().soundFx?'🔊':'🔇')+'</button></div>'+
       '<button type="button" class="pk-gear-x" data-action="toggle-online-gear">✕</button></div>':'';
 
-  return '<div class="pk-landscape-modal" role="dialog" aria-label="ترابيزة البولة أونلاين">'+
-    '<div class="pk-table-viewport">'+
-      sheetOverlay+
-      '<button type="button" class="pk-round-cal" data-action="toggle-online-sheet" title="اضغط أو اسحب لفتح السكور شيت الشفاف"><small>R</small><b>1</b></button>'+
-      '<div class="pk-top-right">'+
-        '<div class="pk-last-trick" title="آخر لمة اتلعبت">'+
-          '<span class="lt-card lt-n">10♣</span><span class="lt-card lt-w">8♣</span><span class="lt-card lt-e">7♣</span><span class="lt-card lt-s">6♣</span>'+
+  const bannerHtml=cur?.banner?'<div class="pk-live-banner">'+esc(cur.banner)+'</div>':'';
+  const rejoinBar=showRejoinBtn?'<button type="button" class="pk-rejoin-pill" data-action="online-rejoin">🤖 البوت بيلعب مكانك مؤقتًا — اضغط هنا لتأكيد رجوعك</button>':'';
+  const summarySkip=cur?.phase==='round_summary'?'<button type="button" class="pk-skip-summary" data-action="online-skip-summary">'+(cur.summary?.saeeda?'صعايدة! الراوند اتشطب · التالي ⬅':'الراوند الجاي ⬅')+'</button>':'';
+
+  return '<div class="pk-live-overlay'+(onlineForceLandscape?' force-landscape':'')+'" id="pk-live-overlay">'+
+    '<div class="pk-rotator">'+
+      '<div class="pk-table-viewport">'+
+        sheetOverlay+
+        '<button type="button" class="pk-round-cal" data-action="toggle-online-sheet" title="ورقة السكور الشفافة"><small>R</small><b>'+roundMarker+'</b></button>'+
+        bannerHtml+rejoinBar+summarySkip+
+        '<div class="pk-top-right">'+
+          '<div class="pk-last-trick" title="آخر لمة اتلعبت">'+lastTrickHtml+'</div>'+
+          (tSuitInfo?'<div class="pk-trump-box"><span class="pk-trump-suit'+(tSuitInfo.warm?' warm':'')+'">'+tSuitInfo.mark+'</span>'+(diffStr?'<b dir="ltr">'+diffStr+'</b>':'')+'</div>':'')+
         '</div>'+
-        '<div class="pk-trump-box"><span class="pk-trump-suit warm">♥</span><b dir="ltr">-2</b></div>'+
+        renderSeatHud(rotIdx[1],'pk-seat-tl')+
+        renderSeatHud(rotIdx[2],'pk-seat-tc')+
+        renderSeatHud(rotIdx[3],'pk-seat-mr')+
+        renderSeatHud(rotIdx[0],'pk-seat-bl')+
+        '<div class="pk-center-ring" aria-hidden="true"><span>♠</span><span class="warm">♥</span><span class="warm">♦</span><span>♣</span></div>'+
+        centerTrickHtml+
+        renderCenterPromptModal(match)+
+        '<button type="button" class="pk-gear-btn" data-action="toggle-online-gear" aria-label="إعدادات الترابيزة">⚙</button>'+
+        gearMenu+
+        handHtml+
       '</div>'+
-      seatBadge(rot[1],'pk-seat-tl','CALL','1/5',25,room?.timerSec||15)+
-      seatBadge(rot[2],'pk-seat-tc','WITH','1/4',24,0)+
-      seatBadge(rot[3],'pk-seat-mr','R','0/2',-22,0)+
-      seatBadge(rot[0],'pk-seat-bl','DASH','0/0',33,0)+
-      '<div class="pk-center-ring" aria-hidden="true"><span>♠</span><span class="warm">♥</span><span class="warm">♦</span><span>♣</span></div>'+
-      '<button type="button" class="pk-gear-btn" data-action="toggle-online-gear" aria-label="إعدادات الترابيزة">⚙</button>'+
-      gearMenu+
-      '<button type="button" class="pk-exit-preview" data-action="close-online-preview">رجوع للوبي · كود '+(room?.code||'DEMO')+'</button>'+
-      handHtml+
     '</div>'+
   '</div>';
 }
@@ -1293,7 +1909,6 @@ function onlineLobbyHub(scope){
   const sess=readLocalSession();
   const acc=loggedInAccount();
 
-  // Check if selected league is present-only
   if(!isFriendly){
     const open=activeSeasons(state);
     if(!open.length){
@@ -1305,7 +1920,15 @@ function onlineLobbyHub(scope){
     }
   }
 
-  // Identity bar at top of Online Lobby (Account OR Guest in Friendly!)
+  const currentRoom=activeRoomCode==='DEMO'?null:(activeRoomCode?state.onlineRooms?.[activeRoomCode]:null);
+  if(onlinePreviewOpen && liveOnlineMatch && (!activeRoomCode || liveOnlineMatch.code===activeRoomCode)){
+    return renderLiveOnlineTable(liveOnlineMatch);
+  }
+  if(currentRoom?.status==='playing' && onlinePreviewOpen && !liveOnlineMatch){
+    onlineApiPoll(currentRoom.code);
+    return panel('online-loading','<div class="empty-block">'+icon('globe',32)+'<strong>جاري تحميل الترابيزة وتوزيع الورق…</strong></div>');
+  }
+
   let identityBar='';
   if(acc && !acc.mustChange){
     const alias=idMap[acc.id]?.alias||'';
@@ -1316,58 +1939,57 @@ function onlineLobbyHub(scope){
     const guestToggle=isFriendly?'<button type="button" class="btn quiet" data-action="toggle-online-guest">'+(onlineGuestMode?'دخول عضو مسجّل':'دخول سريع كضيف')+'</button>':'';
     const guestForm=isFriendly && onlineGuestMode
       ?'<form id="online-guest-form" class="inline-form"><label class="field">نيك نيم الضيف<input name="guestNick" maxlength="18" required placeholder="مثلاً: MERO"></label><label class="field">الاسم (اختياري)<input name="guestFull" maxlength="26" placeholder="مروان"></label><button type="submit" class="btn primary">دخول كضيف</button></form>'
-      :'<p class="settings-hint">لازم تدخل بأكونتك الأول بالنيك نيم والباسورد عشان كرسيك وورقك يبقوا مقفولين على موبايلك بس.</p><div class="action-bar"><a class="btn primary" href="#profile">'+icon('key',16)+'تسجيل الدخول / لاعب جديد</a>'+guestToggle+'</div>';
+      :'<p class="settings-hint">ادخل بأكونتك بالنيك نيم والباسورد عشان كرسيك والـ ١٣ ورقة بتوعك يبقوا مقفولين على موبايلك بس.</p><div class="action-bar"><a class="btn primary" href="#profile">'+icon('key',16)+'تسجيل الدخول / لاعب جديد</a>'+guestToggle+'</div>';
     identityBar=panel('online-auth-gate',boxHead(acc?.mustChange?'مطلوب تغيير الباسورد الافتراضية أولاً':'هويتك على الترابيزة الأونلاين','key')+(acc?.mustChange?'<div class="action-bar"><a class="btn primary" href="#profile">تغيير باسورد 1234 الآن</a></div>':guestForm));
   }
 
   const rooms=activeOnlineRoomsList(scope);
-  const currentRoom=activeRoomCode?state.onlineRooms?.[activeRoomCode]:null;
 
-  if(onlinePreviewOpen){
-    return renderPocketLandscapePreview(currentRoom);
-  }
-
-  // Active Room Lobby View
   if(currentRoom && currentRoom.status!=='closed'){
     const myId=acc&&!acc.mustChange?acc.id:(isFriendly&&sess?.isGuest?sess.id:'');
     const devId=getDeviceId();
     const mySeatIdx=myId?currentRoom.seats.findIndex(s=>s?.id===myId):-1;
     const filledCount=currentRoom.seats.filter(Boolean).length;
+    const isPlaying=currentRoom.status==='playing';
+
     const seatsGrid='<div class="room-seats-grid">'+currentRoom.seats.map((s,idx)=>{
       const isMine=s && s.id===myId;
       const needsReconfirm=isMine && s.deviceId && s.deviceId!==devId;
       let actionHtml='';
-      if(!s && myId && mySeatIdx<0 && !onlineSpectating){
-        actionHtml='<button type="button" class="btn primary compact-btn" data-action="room-sit" data-value="'+idx+'">اقعد هنا</button>';
-      }else if(isMine){
-        actionHtml=needsReconfirm
-          ?'<button type="button" class="btn primary compact-btn" data-action="room-reconfirm" data-value="'+idx+'">تأكيد رجوعي</button>'
-          :'<button type="button" class="btn quiet compact-btn" data-action="room-leave-seat">قوم</button>';
-      }else if(s?.kind==='bot' && isFriendly){
-        actionHtml='<button type="button" class="btn quiet compact-btn" data-action="room-remove-bot" data-value="'+idx+'">شيل البوت</button>';
+      if(!isPlaying){
+        if(!s && myId && mySeatIdx<0 && !onlineSpectating){
+          actionHtml='<button type="button" class="btn primary compact-btn" data-action="room-sit" data-value="'+idx+'">اقعد هنا</button>';
+        }else if(isMine){
+          actionHtml=needsReconfirm
+            ?'<button type="button" class="btn primary compact-btn" data-action="room-reconfirm" data-value="'+idx+'">تأكيد رجوعي</button>'
+            :'<button type="button" class="btn quiet compact-btn" data-action="room-leave-seat">قوم</button>';
+        }else if(s?.kind==='bot' && isFriendly){
+          actionHtml='<button type="button" class="btn quiet compact-btn" data-action="room-remove-bot" data-value="'+idx+'">شيل البوت</button>';
+        }
       }
       const badge=s?(s.kind==='bot'?'<span class="chip">Bot</span>':s.kind==='guest'?'<span class="chip">ضيف</span>':'<span class="chip gold">جاهز</span>'):'<span class="muted-cell">فاضي</span>';
       const personHtml=s?(s.kind==='member'?person(s.id):'<span class="person"><span class="avatar">'+(s.kind==='bot'?'🤖':'ض')+'</span><span><strong>'+esc(s.name)+'</strong>'+(s.nickname?'<small dir="ltr">'+esc(s.nickname)+'</small>':'')+'</span></span>'):'<span class="person"><span class="avatar">؟</span><span><strong>كرسي '+fmt(idx+1)+'</strong><small>في انتظار لاعب</small></span></span>';
       return '<div class="room-seat-card'+(isMine?' is-mine':'')+(s?' is-taken':'')+'"><div class="room-seat-top"><span class="seat-num">'+fmt(idx+1)+'</span>'+badge+'</div>'+personHtml+'<div class="room-seat-act">'+actionHtml+'</div></div>';
     }).join('')+'</div>';
 
-    const botBtn=isFriendly && filledCount<4
+    const botBtn=(!isPlaying && isFriendly && filledCount<4)
       ?'<button type="button" class="btn quiet" data-action="room-fill-bots">'+icon('bot',16)+'كمّل الكراسي ببوتات ('+fmt(4-filledCount)+')</button>':'';
     const spectateBtn='<button type="button" class="btn quiet'+(onlineSpectating?' is-active':'')+'" data-action="room-toggle-spectate">'+icon('eye',16)+(onlineSpectating?'إنت بتتفرج (الورق مخفي)':'وضع المشاهدة (Spectate)')+'</button>';
+    const launchBtn=isPlaying
+      ?'<button type="button" class="btn primary" data-action="enter-live-match">'+icon('play',16)+(onlineSpectating?'مشاهدة الترابيزة اللايف':'دخول الترابيزة وتكملة اللعب')+'</button>'
+      :'<button type="button" class="btn primary" data-action="start-online-match"'+(filledCount===4?'':' disabled')+'>'+icon('play',16)+(filledCount===4?'ابدأ البولة وتوزيع الورق':'مستني اكتمال ٤ كراسي ('+fmt(filledCount)+'/٤)')+'</button>';
 
-    return identityBar+panel('online-room-panel',
+    return identityBar+errLine()+panel('online-room-panel',
       boxHead((isFriendly?'ترابيزة ودّية أونلاين':'ترابيزة دوري أونلاين')+' · كود '+currentRoom.code,'globe',
         '<div class="row-actions"><button type="button" class="btn quiet compact-btn" data-action="copy-room-code" data-value="'+esc(currentRoom.code)+'">'+icon('copy',14)+'نسخ الكود</button><button type="button" class="btn quiet compact-btn" data-action="exit-room">خروج للوبي</button></div>')+
       '<div class="room-meta-strip"><span>⏱ تايمر الدور: <strong>'+fmt(currentRoom.timerSec)+' ثانية</strong> (٣ مرات تأخير = بوت مؤقت لحد ما ترجع وتدوس تأكيد)</span>'+(currentRoom.seasonNumber?'<span>🏆 '+esc(seasonTitle(currentRoom.seasonNumber,state))+'</span>':'<span>☕ قعدة ودّية</span>')+'</div>'+
       seatsGrid+
       '<div class="action-bar">'+
-        '<button type="button" class="btn primary" data-action="open-online-preview">'+icon('play',16)+'معاينة الترابيزة اللاندسكيب (2.16:1)'+(filledCount===4?' · الترابيزة جاهزة':'')+'</button>'+
-        botBtn+spectateBtn+
+        launchBtn+botBtn+spectateBtn+
         (currentRoom.hostId===myId?'<button type="button" class="btn danger" data-action="close-room" data-id="'+esc(currentRoom.code)+'">'+icon('trash',15)+'قفل الترابيزة</button>':'')+
       '</div>');
   }
 
-  // Open Rooms List + Create Room + Join by Code
   const timerBtns=[10,15,20].map(sec=>
     '<button type="button" class="seg-btn'+(onlineTimerDraft===sec?' is-active':'')+'" data-action="set-online-timer" data-value="'+sec+'">'+fmt(sec)+' ثانية</button>'
   ).join('');
@@ -1377,8 +1999,9 @@ function onlineLobbyHub(scope){
     ?rooms.map(r=>{
       const seated=r.seats.filter(Boolean);
       const names=seated.map(seatLabelInRoom).join('، ')||'لسه فاضية';
-      return '<div class="history-row"><div><strong>كود <bdi dir="ltr">'+esc(r.code)+'</bdi> · '+fmt(seated.length)+'/٤ قاعدين</strong><small>'+esc(names)+' · تايمر '+fmt(r.timerSec)+'ث</small></div>'+
-        '<div class="row-actions"><button type="button" class="btn primary compact-btn" data-action="enter-room" data-id="'+esc(r.code)+'">دخول</button>'+
+      const stateBadge=r.status==='playing'?' · 🔴 شغّالة لايف':' · '+fmt(seated.length)+'/٤ قاعدين';
+      return '<div class="history-row"><div><strong>كود <bdi dir="ltr">'+esc(r.code)+'</bdi>'+stateBadge+'</strong><small>'+esc(names)+' · تايمر '+fmt(r.timerSec)+'ث</small></div>'+
+        '<div class="row-actions"><button type="button" class="btn primary compact-btn" data-action="enter-room" data-id="'+esc(r.code)+'">'+(r.status==='playing'?'انضمام':'دخول')+'</button>'+
         '<button type="button" class="btn quiet compact-btn" data-action="spectate-room" data-id="'+esc(r.code)+'">'+icon('eye',14)+'فرجة</button></div></div>';
     }).join('')
     :'<div class="empty-block">'+icon('globe',30)+'<strong>مفيش ترابيزات مفتوحة دلوقتي في القسم ده</strong><p>افتح ترابيزة جديدة وهتظهر هنا فورًا لباقي الشلة، أو ابعتلهم الكود.</p></div>';
@@ -1388,7 +2011,11 @@ function onlineLobbyHub(scope){
       state.settings.guests.map(g=>'<span class="chip"><bdi dir="ltr">'+esc(g.nickname)+'</bdi> · '+esc(g.name)+'</span>').join('')+'</div></div></details>'
     :'';
 
-  return identityBar+
+  const quickBotBtn=isFriendly
+    ?'<button type="button" class="btn quiet" data-action="start-practice-bots">'+icon('bot',16)+'جرّب بولة فورية مع ٣ بوتات</button>'
+    :'';
+
+  return identityBar+errLine()+
     '<div class="home-grid"><div class="league-main">'+
       panel('open-rooms-panel',boxHead('ترابيزات مفتوحة للشلة دلوقتي','table','<span class="chip gold">'+fmt(rooms.length)+' مفتوحة</span>')+openRoomsHtml)+
       guestsSection+
@@ -1398,7 +2025,7 @@ function onlineLobbyHub(scope){
           '<div class="pref-seg"><div><strong>تايمر الدور (إجباري)</strong><small>لو خلص ٣ مرات بيرمي أوتوماتيك وينزّل بوت مؤقت لحد ما ترجع وتدوس تأكيد.</small></div><div class="seg-group">'+timerBtns+'</div></div>'+
         '</div>'+
         '<div class="action-bar"><button type="button" class="btn primary" data-action="create-online-room" data-value="'+scope+'"'+(canAct?'':' disabled')+'>'+icon('play',16)+'إنشاء ترابيزة وتوليد كود</button>'+
-        '<button type="button" class="btn quiet" data-action="open-online-preview">'+icon('eye',16)+'معاينة الترابيزة بالعرض</button></div>')+
+        quickBotBtn+'</div>')+
       panel('join-code-panel',boxHead('معاك كود روم؟','key')+
         '<form id="join-room-code-form" class="inline-form"><label class="field">كود الترابيزة<input name="roomCode" maxlength="8" dir="ltr" required placeholder="مثلاً: B7K4"></label><button type="submit" class="btn quiet">دخول بالكود</button></form>')+
     '</aside></div>';
@@ -2428,7 +3055,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v70</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr">v71</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -3117,7 +3744,7 @@ function ledgerPage(g,ended){
   const headTools=ended?(canUndoOnDetail(g)?'<div class="round-tools">'+undoTool()+back+'</div>':back):'<div class="round-tools">'+undoTool()+btn('resume','رجوع للترابيزة','primary','table')+'</div>';
   const gSeasons=gameSeasons(g);
   const scopeTag=hasGuest(g)?' · ودّية مع ضيف':g.exhibition?' · بُولة ودّية (خارج الدوري)':gSeasons.length>1?' · '+gSeasons.map(n=>seasonTitle(n,state)).join(' + '):' · '+seasonTitle(gSeasons[0]??1,state);
-  const earlyTag=g.endedEarly?' · انتهت مبكرًا ('+fmt(g.rounds.length)+' راوند)':'';
+  const earlyTag=(g.online?' · 🌐 أونلاين':'')+(g.endedEarly?' · انتهت مبكرًا ('+fmt(g.rounds.length)+' راوند)':'');
   if(ledgerTabGame!==g.id){ledgerTabGame=g.id;ledgerTab='sheet';}
   const canEndEarly=!ended && ['calls','results'].includes(g.stage) && g.rounds.length>0;
   const shareBtn=ended?'<div class="detail-tools">'+btn('share-game','كارت ملخّص القعدة','quiet share-card-btn','share','data-id="'+esc(g.id)+'"')+'</div>':'';
@@ -3418,7 +4045,7 @@ function history(){
     (list.length?list.map(g=>{
       const gSeasons=gameSeasons(g);
       const seasonTag=gSeasons.length>1?' · '+gSeasons.map(n=>seasonTitle(n,state)).join(' + '):gSeasons[0]>1?' · '+seasonTitle(gSeasons[0]):'';
-      const earlyTag=g.endedEarly?' · انتهت مبكرًا':'';
+      const earlyTag=(g.online?' · 🌐 أونلاين':'')+(g.endedEarly?' · انتهت مبكرًا':'');
       const kind=(g.exhibition?' · ودّية':g.titlePlayoff?' · فاصلة الدوري':hasGuest(g)?' · ودّية مع ضيف':seasonTag+(g.seats?.some(id=>isFillerSeat(g,id))?' · كمالة عدد':''))+earlyTag;
       const info=(g.placementsOnly?'المراكز النهائية':fmt(g.rounds.length)+' راوند')+kind;
       const score=g.placementsOnly?'':'<bdi class="num">'+fmt(totals(g)[g.finalOrder[0]])+'</bdi>';
@@ -3505,8 +4132,10 @@ function render(options={}){
   app.innerHTML=navigation(page)+'<main id="main-content" class="wrap'+(isSplash?' is-splash-wrap':'')+'" tabindex="-1">'+view+'</main>'+
     '<footer class="foot'+(isSplash?' is-splash-foot':'')+'"><span>البولة</span><span id="league-save-status" role="status">'+leagueSaveStatus()+'</span></footer>';
   const table=document.getElementById('play-table');
+  const onlineOverlay=document.getElementById('pk-live-overlay');
   document.documentElement.classList.toggle('at-table',!!table);
-  syncWakeLock(['calls','results','ledger','watch'].includes(page));
+  document.documentElement.classList.toggle('at-online-table',!!onlineOverlay);
+  syncWakeLock(['calls','results','ledger','watch'].includes(page) || !!onlineOverlay);
   if(table){
     if(!previousTable)table.classList.add('opening');
     if(typeof table.showModal==='function')table.showModal();else{table.open=true;table.setAttribute('aria-modal','true');}
@@ -3868,11 +4497,7 @@ app.addEventListener('click',event=>{
   if(action==='set-online-timer'){const n=Number(v);if([10,15,20].includes(n)){onlineTimerDraft=n;render();}return;}
   if(action==='create-online-room'){
     const scope=v==='friendly'?'friendly':'league';
-    const acc=loggedInAccount();
-    const sess=readLocalSession();
-    const mySeat=acc&&!acc.mustChange
-      ?{kind:'member',id:acc.id,name:playerName(acc.id),nickname:idMap[acc.id]?.alias||'',deviceId:getDeviceId()}
-      :(scope==='friendly'&&sess?.isGuest?{kind:'guest',id:sess.id,name:sess.name,nickname:sess.nickname,deviceId:getDeviceId()}:null);
+    const mySeat=currentOnlineIdentity(scope==='friendly');
     if(!mySeat){notify('سجّل دخولك الأول عشان تفتح ترابيزة أونلاين.');navPage('profile');return;}
     const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code='';
@@ -3884,12 +4509,23 @@ app.addEventListener('click',event=>{
       const room={code,scope,seasonNumber:sNum,timerSec:onlineTimerDraft,hostId:mySeat.id,status:'open',seats:[mySeat,null,null,null],updatedAt:now};
       s.onlineRooms[code]=room;
       queueRoomSync(s,room,now);
-    },()=>{activeRoomCode=code;onlineSpectating=false;notify('اتفتحت الترابيزة · كود الروم: '+code);},{recordUndo:false});
+    },()=>{activeRoomCode=code;liveOnlineMatch=null;onlinePreviewOpen=false;onlineSpectating=false;notify('اتفتحت الترابيزة · كود الروم: '+code);},{recordUndo:false});
     return;
   }
-  if(action==='enter-room'){activeRoomCode=id;onlineSpectating=false;render();return;}
-  if(action==='spectate-room'){activeRoomCode=id;onlineSpectating=true;render();return;}
-  if(action==='exit-room'){activeRoomCode='';onlineSpectating=false;onlinePreviewOpen=false;render();return;}
+  if(action==='start-practice-bots'){startPracticeDemoMatch();return;}
+  if(action==='enter-room'){
+    activeRoomCode=id;onlineSpectating=false;
+    const r=state.onlineRooms?.[id];
+    if(r?.status==='playing'){onlinePreviewOpen=true;tryLockLandscape();onlineApiPoll(id);}
+    render();return;
+  }
+  if(action==='spectate-room'){
+    activeRoomCode=id;onlineSpectating=true;
+    const r=state.onlineRooms?.[id];
+    if(r?.status==='playing'){onlinePreviewOpen=true;tryLockLandscape();onlineApiPoll(id);}
+    render();return;
+  }
+  if(action==='exit-room'){activeRoomCode='';liveOnlineMatch=null;onlineSpectating=false;onlinePreviewOpen=false;tryUnlockOrientation();render();return;}
   if(action==='copy-room-code'){
     if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>notify('اتنسخ كود الروم: '+v),()=>notify('كود الروم: '+v));
     else notify('كود الروم: '+v);
@@ -3898,10 +4534,7 @@ app.addEventListener('click',event=>{
   if(action==='room-sit' || action==='room-reconfirm'){
     const idx=Number(v);
     const room=state.onlineRooms?.[activeRoomCode];if(!room || idx<0 || idx>3)return;
-    const acc=loggedInAccount(),sess=readLocalSession();
-    const mySeat=acc&&!acc.mustChange
-      ?{kind:'member',id:acc.id,name:playerName(acc.id),nickname:idMap[acc.id]?.alias||'',deviceId:getDeviceId()}
-      :(room.scope==='friendly'&&sess?.isGuest?{kind:'guest',id:sess.id,name:sess.name,nickname:sess.nickname,deviceId:getDeviceId()}:null);
+    const mySeat=currentOnlineIdentity(room.scope==='friendly');
     if(!mySeat){navPage('profile');return;}
     transaction(s=>{
       const r=s.onlineRooms?.[activeRoomCode];if(!r)return;
@@ -3915,8 +4548,8 @@ app.addEventListener('click',event=>{
     return;
   }
   if(action==='room-leave-seat'){
-    const acc=loggedInAccount(),sess=readLocalSession();
-    const myId=acc?.id||sess?.id;if(!myId)return;
+    const myIdent=currentOnlineIdentity(true);
+    const myId=myIdent?.id;if(!myId)return;
     transaction(s=>{
       const r=s.onlineRooms?.[activeRoomCode];if(!r)return;
       r.seats=r.seats.map(st=>st?.id===myId?null:st);
@@ -3929,7 +4562,7 @@ app.addEventListener('click',event=>{
     transaction(s=>{
       const r=s.onlineRooms?.[activeRoomCode];if(!r || r.scope!=='friendly')return;
       let bNum=1;
-      r.seats=r.seats.map(st=>st?st:{kind:'bot',id:'bot_'+bNum,name:'Bot '+(bNum++),nickname:'BOT'});
+      r.seats=r.seats.map(st=>st?st:{kind:'bot',id:'bot_'+bNum,name:'Bot '+bNum,nickname:'BOT '+(bNum++)});
       r.updatedAt=new Date().toISOString();
       queueRoomSync(s,r,r.updatedAt);
     },()=>notify('اتكمّلت الكراسي الفاضية ببوتات.'),{recordUndo:false});
@@ -3951,15 +4584,86 @@ app.addEventListener('click',event=>{
       const closed={...r,status:'closed',updatedAt:new Date().toISOString()};
       delete s.onlineRooms[id];
       queueRoomSync(s,closed,closed.updatedAt);
-    },()=>{activeRoomCode='';notify('اتقفلت الترابيزة.');},{recordUndo:false});
+    },()=>{activeRoomCode='';liveOnlineMatch=null;onlinePreviewOpen=false;tryUnlockOrientation();notify('اتقفلت الترابيزة.');},{recordUndo:false});
     return;
   }
-  if(action==='open-online-preview'){onlinePreviewOpen=true;onlineSheetOpen=false;onlineSettingsOpen=false;render();return;}
-  if(action==='close-online-preview'){onlinePreviewOpen=false;onlineSheetOpen=false;onlineSettingsOpen=false;render();return;}
+  if(action==='start-online-match'){
+    const room=state.onlineRooms?.[activeRoomCode];
+    if(!room || room.seats.some(s=>!s)){problem('لازم الـ ٤ كراسي يكتملوا الأول.');return;}
+    let enriched={...room};
+    if(room.scope==='league'){
+      try{
+        if(room.seats.some(s=>s.kind!=='member'))throw Error('مباراة الدوري لازم تكون بـ ٤ أعضاء مسجّلين.');
+        const seatIds=room.seats.map(s=>s.id);
+        const entry=leagueLineup(state,seatIds,{seasons:[room.seasonNumber||selectedSeason().number]});
+        enriched={...enriched,...entry};
+      }catch(err){problem(err.message);return;}
+    }
+    onlinePreviewOpen=true;onlineSheetOpen=false;onlineSettingsOpen=false;
+    tryLockLandscape();
+    onlineApiStart(enriched).then(started=>{
+      transaction(s=>{
+        const r=s.onlineRooms?.[room.code];
+        if(r){
+          r.status='playing';
+          r.matchId=started.id;
+          r.updatedAt=new Date().toISOString();
+          queueRoomSync(s,r,r.updatedAt);
+        }
+      },()=>applyIncomingOnlineMatch(started,{forceRender:true}),{recordUndo:false});
+    }).catch(err=>{onlinePreviewOpen=false;problem(err.message);render();});
+    return;
+  }
+  if(action==='enter-live-match'){
+    onlinePreviewOpen=true;onlineSheetOpen=false;onlineSettingsOpen=false;
+    tryLockLandscape();
+    if(activeRoomCode)onlineApiPoll(activeRoomCode);
+    render();return;
+  }
+  if(action==='open-online-preview'){startPracticeDemoMatch();return;}
+  if(action==='close-online-preview'){
+    onlinePreviewOpen=false;onlineSheetOpen=false;onlineSettingsOpen=false;
+    if(activeRoomCode==='DEMO'){activeRoomCode='';liveOnlineMatch=null;}
+    tryUnlockOrientation();
+    render();return;
+  }
   if(action==='toggle-online-sheet'){onlineSheetOpen=!onlineSheetOpen;render();return;}
   if(action==='toggle-online-gear'){onlineSettingsOpen=!onlineSettingsOpen;render();return;}
+  if(action==='toggle-force-landscape'){onlineForceLandscape=!onlineForceLandscape;render();return;}
   if(action==='toggle-quick-sound'){const cur=readPrefs().soundFx;savePrefs({soundFx:!cur});render();return;}
-  if(action==='notify-vote-demo'){onlineSettingsOpen=false;notify('في اللعب الفعلي: بيطلع تصويت Yes / No للأربعة ولازم إجماع ١٠٠٪ لإعادة توزيع الراوند.');render();return;}
+  if(action==='online-pick-num'){onlineBidNum=Number(v);render();return;}
+  if(action==='online-pick-suit'){onlineBidSuit=String(v||'sans');render();return;}
+  if(action==='online-dash'){sendOnlineMatchAction({type:'dash',yes:v==='yes'});return;}
+  if(action==='online-auction-pass'){sendOnlineMatchAction({type:'auction_bid',kind:'pass'});return;}
+  if(action==='online-auction-with'){sendOnlineMatchAction({type:'auction_bid',kind:'with'});return;}
+  if(action==='online-auction-hold'){sendOnlineMatchAction({type:'auction_hold'});return;}
+  if(action==='online-auction-call'){playUiSound('lock');sendOnlineMatchAction({type:'auction_bid',kind:'call',bid:onlineBidNum,suit:onlineBidSuit});return;}
+  if(action==='online-confirm-call'){playUiSound('lock');sendOnlineMatchAction({type:'confirm_bid',bid:onlineBidNum,suit:onlineBidSuit});return;}
+  if(action==='online-pick-tricks'){sendOnlineMatchAction({type:'pick_tricks',bid:onlineBidNum});return;}
+  if(action==='online-color-pick'){playUiSound('lock');sendOnlineMatchAction({type:'color_pick',bid:onlineBidNum,suit:onlineBidSuit});return;}
+  if(action==='online-tap-card'){
+    const cardCode=String(v||'');
+    const myHandCount=liveOnlineMatch?.cur?.myHand?.length||0;
+    if(onlineSelectedCard===cardCode || myHandCount===1){
+      onlineSelectedCard='';
+      playUiSound('click');
+      sendOnlineMatchAction({type:'play_card',card:cardCode});
+    }else{
+      onlineSelectedCard=cardCode;
+      haptic(5);
+      render();
+    }
+    return;
+  }
+  if(action==='online-request-restart'){onlineSettingsOpen=false;sendOnlineMatchAction({type:'request_restart'});return;}
+  if(action==='online-vote-restart'){sendOnlineMatchAction({type:'vote_restart',yes:v==='yes'});return;}
+  if(action==='online-vote-decision'){sendOnlineMatchAction({type:'vote_decision',choice:v});return;}
+  if(action==='online-rejoin'){
+    const myIdent=currentOnlineIdentity(true);
+    sendOnlineMatchAction({type:'rejoin',playerId:myIdent?.id||''});
+    return;
+  }
+  if(action==='online-skip-summary'){sendOnlineMatchAction({type:'skip_summary'});return;}
   if(action==='edit-player'){editingPlayerId=id;render();return;}
   if(action==='cancel-edit-player'){editingPlayerId='';render();return;}
   if(action==='remove-player'){
@@ -4387,7 +5091,36 @@ setInterval(()=>{
     const elapsed=elapsedTime(timer.dataset.runningClock,now,Number(timer.dataset.pauseMs));
     if(elapsed!==null)timer.textContent=durationLabel(elapsed);
   }
-},1000);
+  const nowServer=Date.now()+onlineClockOffset;
+  for(const bub of document.querySelectorAll('[data-pk-deadline]')){
+    const dl=Number(bub.dataset.pkDeadline||0);
+    if(dl>0)bub.textContent=String(Math.max(0,Math.ceil((dl-nowServer)/1000)));
+  }
+  if(onlinePreviewOpen && activeRoomCode){
+    onlineApiPoll(activeRoomCode);
+  }else if(activeRoomCode && state?.onlineRooms?.[activeRoomCode]?.status==='playing'){
+    onlinePreviewOpen=true;
+    tryLockLandscape();
+    onlineApiPoll(activeRoomCode);
+  }
+},850);
+
+(()=>{
+  let dragStartY=null;
+  document.addEventListener('pointerdown',ev=>{
+    const pull=ev.target.closest('.pk-sheet-pull,.pk-round-cal');
+    if(!pull)return;
+    dragStartY=ev.clientY;
+  },{passive:true});
+  document.addEventListener('pointermove',ev=>{
+    if(dragStartY===null)return;
+    const dy=ev.clientY-dragStartY;
+    if(!onlineSheetOpen && dy>28){dragStartY=null;onlineSheetOpen=true;render();}
+    else if(onlineSheetOpen && dy<-28){dragStartY=null;onlineSheetOpen=false;render();}
+  },{passive:true});
+  document.addEventListener('pointerup',()=>{dragStartY=null;},{passive:true});
+  document.addEventListener('pointercancel',()=>{dragStartY=null;},{passive:true});
+})();
 window.addEventListener('hashchange',()=>{
   errors='';
   if(pageName()==='trial' && !state?.active){pick=[];seatOrder=[];guestDraft='';}

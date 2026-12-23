@@ -1,7 +1,7 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=70';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=71';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=70';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=70';
+import { syncChampionship } from './championship.mjs?v=71';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=71';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -10,7 +10,7 @@ function safeGuest(id){
 export const validRecordId = id => typeof id==='string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$/.test(id);
 const validSeasonNumber = n => Number.isSafeInteger(n) && n>=1;
 const validDate = s => typeof s==='string' && s.length<=40 && Number.isFinite(Date.parse(s));
-export const validSeatList = ids => Array.isArray(ids) && ids.length===4 && new Set(ids).size===4 && ids.every(validSeatId) && ids.filter(isGuestSeat).length<=1;
+export const validSeatList = ids => Array.isArray(ids) && ids.length===4 && new Set(ids).size===4 && ids.every(validSeatId) && ids.filter(isGuestSeat).length<=4;
 const validPoints = n => Number.isFinite(n) && Number.isSafeInteger(Math.round(n*1000));
 const validListOfMembers = ids => Array.isArray(ids) && ids.every(isValidMemberId);
 const leagueTimeline = state => state.seasons ?? [{number:1}];

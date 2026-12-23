@@ -1,7 +1,7 @@
-import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=70';
-import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=70';
-import {continueSavedGame} from './championship.mjs?v=70';
-import {restoreRestartedGame} from './round-restart.mjs?v=70';
+import {getSuit,roles,placementPoints,validSeatOrder,validAvoidSeats} from './game.mjs?v=71';
+import {validRecordId,validSeatList,validApprovedRound} from './league-sync.mjs?v=71';
+import {continueSavedGame} from './championship.mjs?v=71';
+import {restoreRestartedGame} from './round-restart.mjs?v=71';
 
 export function mobilePlatform(userAgent,touchPoints=0){
   if(/iPhone|iPad|iPod/i.test(userAgent)||(/Macintosh/i.test(userAgent)&&touchPoints>1))return 'ios';
