@@ -256,7 +256,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
       id,
       kind: s.kind || 'member',
       name: s.name || ('لاعب ' + (idx + 1)),
-      nickname: s.nickname || s.name || ('P' + (idx + 1)),
+      nickname: (s.kind === 'bot' && (!s.nickname || s.nickname === 'BOT')) ? ('BOT ' + (idx + 1)) : (s.nickname || s.name || ('P' + (idx + 1))),
       tokenCommit: s.tokenCommit || '',
       seatToken: s.seatToken || '',
       strikes: 0,
