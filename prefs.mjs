@@ -63,7 +63,12 @@ export const defaultPrefs = Object.freeze({
   garland: true,
   soundFx: true,
   haptics: true,
-  wakeLock: false,
+  wakeLock: true,
+  wakeLockExplicit: false,
+  cardPlayMode: 'double',
+  muteBanter: false,
+  fourColor: false,
+  sortAsc: false,
   numerals: 'ar',
   fontSize: 'normal',
   reducedMotion: false,
@@ -80,9 +85,15 @@ export function readPrefs() {
     if (!raw || typeof raw !== 'object') return { ...defaultPrefs };
     const out = { ...defaultPrefs };
     if (appThemes.some(t => t.id === raw.theme)) out.theme = raw.theme;
-    for (const k of ['ambientFx', 'garland', 'soundFx', 'haptics', 'wakeLock', 'reducedMotion', 'showPrediction']) {
+    for (const k of ['ambientFx', 'garland', 'soundFx', 'haptics', 'reducedMotion', 'showPrediction', 'muteBanter', 'fourColor', 'sortAsc', 'wakeLockExplicit']) {
       if (typeof raw[k] === 'boolean') out[k] = raw[k];
     }
+    if (raw.wakeLockExplicit && typeof raw.wakeLock === 'boolean') {
+      out.wakeLock = raw.wakeLock;
+    } else {
+      out.wakeLock = true;
+    }
+    if (['double', 'swipe', 'single'].includes(raw.cardPlayMode)) out.cardPlayMode = raw.cardPlayMode;
     if (['ar', 'en'].includes(raw.numerals)) out.numerals = raw.numerals;
     if (['normal', 'large', 'xlarge'].includes(raw.fontSize)) out.fontSize = raw.fontSize;
     return out;
@@ -92,7 +103,9 @@ export function readPrefs() {
 }
 
 export function savePrefs(patch) {
-  const next = { ...readPrefs(), ...patch };
+  const cur = readPrefs();
+  const extra = Object.hasOwn(patch || {}, 'wakeLock') ? { wakeLockExplicit: true } : {};
+  const next = { ...cur, ...patch, ...extra };
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch {}
   applyPrefs(next);
   return next;
@@ -309,12 +322,46 @@ export async function syncWakeLock(active = false) {
   } catch {}
 }
 
+const warmedThemes = new Set();
+export function themeAssetUrls(themeId) {
+  const id = getTheme(themeId).id;
+  const hero = id === 'standard' ? './table-cards.webp' : ('./table-cards-' + id + '.webp');
+  return ['./menu-sheet-' + id + '.webp', hero];
+}
+
+export function warmThemeAssets(themeId) {
+  if (typeof window === 'undefined') return;
+  const id = getTheme(themeId).id;
+  if (warmedThemes.has(id)) return;
+  warmedThemes.add(id);
+  const urls = themeAssetUrls(id);
+  const run = () => {
+    try {
+      if (navigator.serviceWorker?.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: 'WARM_THEME', urls });
+      } else if (navigator.serviceWorker?.ready) {
+        navigator.serviceWorker.ready.then(reg => {
+          reg?.active?.postMessage({ type: 'WARM_THEME', urls });
+        }).catch(() => {});
+      }
+      for (const u of urls) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = u;
+      }
+    } catch {}
+  };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1200 });
+  else setTimeout(run, 120);
+}
+
 export function applyPrefs(prefs = readPrefs()) {
   const theme = getTheme(prefs.theme);
   const root = document.documentElement;
   root.dataset.theme = theme.id;
   root.dataset.font = prefs.fontSize;
   root.dataset.numerals = prefs.numerals;
+  root.dataset.cardPlay = prefs.cardPlayMode || 'double';
   root.dataset.motion = prefs.reducedMotion ? 'reduced' : 'full';
   root.dataset.garland = prefs.garland && theme.garland ? 'on' : 'off';
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -326,11 +373,12 @@ export function applyPrefs(prefs = readPrefs()) {
     stopAmbient();
   }
   if (!prefs.wakeLock) syncWakeLock(false);
+  warmThemeAssets(theme.id);
   return theme;
 }
 
 let uiAudioCtx = null;
-export function playUiSound(kind = 'click') {
+export function playUiSound(kind = 'click', param = 0) {
   const prefs = readPrefs();
   if (!prefs.soundFx) return;
   try {
@@ -365,45 +413,92 @@ export function playUiSound(kind = 'click') {
       beep(523.25, now, 0.09, 0.11, 'triangle');
       beep(659.25, now + 0.07, 0.09, 0.12, 'triangle');
       beep(1046.5, now + 0.14, 0.24, 0.14, 'sine');
+    } else if (kind === 'tick') {
+      const urgentLast = param === 1;
+      const f1 = urgentLast ? 1480 : 1120;
+      beep(f1, now, 0.026, urgentLast ? 0.12 : 0.085, 'triangle');
+      beep(f1 * 0.62, now + 0.004, 0.018, 0.05, 'sine');
+      if (urgentLast) beep(1620, now + 0.075, 0.028, 0.11, 'triangle');
+    } else if (kind === 'banter') {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(790, now + 0.068);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.13, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.095);
+    } else if (kind === 'cardLift') {
+      const sr = ctx.sampleRate, len = Math.floor(sr * 0.052);
+      const buf = ctx.createBuffer(1, len, sr), ch = buf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; ch[i] = w - 0.65 * prev; prev = w; }
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.setValueAtTime(2.4, now);
+      bp.frequency.setValueAtTime(2200, now); bp.frequency.exponentialRampToValueAtTime(3800, now + 0.04);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.001, now); ng.gain.linearRampToValueAtTime(0.16, now + 0.009);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.046);
+      src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      src.start(now); src.stop(now + 0.052);
+    } else if (kind === 'deal') {
+      const sr = ctx.sampleRate, len = Math.floor(sr * 0.055);
+      const buf = ctx.createBuffer(1, len, sr), ch = buf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; ch[i] = (w - 0.58 * prev); prev = w; }
+      for (let k = 0; k < 5; k++) {
+        const t0 = now + k * 0.052;
+        const src = ctx.createBufferSource(); src.buffer = buf;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.setValueAtTime(2.1, t0);
+        bp.frequency.setValueAtTime(1750 + k * 160, t0);
+        bp.frequency.exponentialRampToValueAtTime(3600, t0 + 0.036);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.001, t0);
+        ng.gain.linearRampToValueAtTime(0.18, t0 + 0.008);
+        ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.046);
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+        src.start(t0); src.stop(t0 + 0.052);
+      }
     } else if (kind === 'card') {
       const sr = ctx.sampleRate;
-      const len = Math.floor(sr * 0.11);
+      const len = Math.floor(sr * 0.125);
       const buf = ctx.createBuffer(1, len, sr);
       const ch = buf.getChannelData(0);
       let prev = 0;
       for (let i = 0; i < len; i++) {
         const w = Math.random() * 2 - 1;
-        ch[i] = (w - 0.55 * prev) * (0.85 + 0.15 * Math.sin(i * 0.17));
+        ch[i] = (w - 0.58 * prev) * (0.88 + 0.12 * Math.sin(i * 0.15));
         prev = w;
       }
       const noise = ctx.createBufferSource();
       noise.buffer = buf;
       const hp = ctx.createBiquadFilter();
       hp.type = 'highpass';
-      hp.frequency.setValueAtTime(950, now);
+      hp.frequency.setValueAtTime(880, now);
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.Q.setValueAtTime(2.2, now);
-      bp.frequency.setValueAtTime(1650, now);
-      bp.frequency.exponentialRampToValueAtTime(4350, now + 0.044);
-      bp.frequency.exponentialRampToValueAtTime(2250, now + 0.088);
+      bp.Q.setValueAtTime(1.9, now);
+      bp.frequency.setValueAtTime(1500, now);
+      bp.frequency.exponentialRampToValueAtTime(4100, now + 0.04);
+      bp.frequency.exponentialRampToValueAtTime(1900, now + 0.095);
       const ng = ctx.createGain();
       ng.gain.setValueAtTime(0.001, now);
-      ng.gain.linearRampToValueAtTime(0.28, now + 0.015);
-      ng.gain.exponentialRampToValueAtTime(0.11, now + 0.056);
-      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+      ng.gain.linearRampToValueAtTime(0.32, now + 0.012);
+      ng.gain.exponentialRampToValueAtTime(0.12, now + 0.054);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.105);
       noise.connect(hp); hp.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
-      noise.start(now); noise.stop(now + 0.105);
+      noise.start(now); noise.stop(now + 0.115);
 
       const thud = ctx.createOscillator(), tg = ctx.createGain();
-      thud.type = 'triangle';
-      thud.frequency.setValueAtTime(295, now + 0.048);
-      thud.frequency.exponentialRampToValueAtTime(92, now + 0.084);
-      tg.gain.setValueAtTime(0.0001, now + 0.048);
-      tg.gain.linearRampToValueAtTime(0.15, now + 0.053);
-      tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.088);
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(175, now + 0.042);
+      thud.frequency.exponentialRampToValueAtTime(64, now + 0.098);
+      tg.gain.setValueAtTime(0.0001, now + 0.042);
+      tg.gain.linearRampToValueAtTime(0.21, now + 0.049);
+      tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.104);
       thud.connect(tg); tg.connect(ctx.destination);
-      thud.start(now + 0.048); thud.stop(now + 0.094);
+      thud.start(now + 0.042); thud.stop(now + 0.11);
     } else if (kind === 'busted') {
       const pop = ctx.createOscillator(), pg = ctx.createGain();
       pop.type = 'triangle';

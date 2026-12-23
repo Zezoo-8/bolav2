@@ -1,22 +1,22 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,hasInitialBots,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,localizeDigits,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=81';
-import { icon,drawIcons } from './icons.mjs?v=81';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=81';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=81';
-import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=81';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=84';
+import { icon,drawIcons } from './icons.mjs?v=84';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=84';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=84';
+import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=84';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=81';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=81';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=81';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=81';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=84';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=84';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=84';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=84';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=81';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=81';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=81';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=81';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=81';
-import { ON_SUITS,ON_SUIT_INFO,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=81';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=84';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=84';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=84';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=84';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=84';
+import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=84';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -30,10 +30,12 @@ let playerSubTab='career', activePlayerId='', playerHubTouched=false;
 let trophyView='progress', trophyPlayerId='', trophyHubTouched=false, trophyGroup='general', trophyDesignGroup='general', trophyZoomId='';
 let leagueCreatorOpen=false, leagueStartPrompt=null, friendlyStartPrompt=false;
 let archiveSeasonNum=null, ledgerTab='sheet', ledgerTabGame='', historyKindFilter='all';
-let authMode='login', authLoginPick='', profileTab='identity';
+let authMode='login', authLoginPick='', profileTab='identity', pinLoginBuf='', pinSetupFirst='', pinSetupConfirm='', authLegacyPassMode=false;
 let onlineTimerDraft=15, onlineLengthDraft='full', activeRoomCode='', onlineSpectating=false, onlinePreviewOpen=false, onlineSheetOpen=false, onlineSettingsOpen=false, onlineGuestMode=false;
 let onlineUserExited=false, onlineLastTrickSig='', onlineLastLocalCardAt=0, onlineBustedPlayed=new Set();
 let onlineThrowCard=null, onlineNopeCard='', onlineNopeTimer=0;
+let onlineArmedCard='', onlineBanterOpen=false, onlineLastDealSig='', onlineLastTickKey='', onlineSeenBanterIds=['','','',''];
+let pendingJoinCode='', pendingJoinScope='';
 let liveOnlineMatch=null, onlineClockOffset=0, onlinePollBusy=false, onlineActionBusy=false;
 let onlineBidNum=4, onlineBidSuit='sans', onlineBidPhaseKey='', onlineForceLandscape=true;
 let onlineDialRound=-1, onlineDialValues=null, onlineDialRaf=0;
@@ -101,7 +103,7 @@ function effectiveRouteFor(rawRoute){
   if(g && (p0==='pick'||p0==='trial') && parkId!==g.id)return resume();
   if(p0==='home')return 'league';
   if(['matchups','stats','league-calls'].includes(p0))return 'analytics';
-  if(p0==='cards')return id0?'players/'+id0:'players';
+  if(p0==='cards')return 'profile';
   if(p0==='trophy-designs')return 'trophies';
   return clean;
 }
@@ -772,7 +774,7 @@ function person(id,alias=true){
 function brand(atMenu){
   const theme=getTheme(readPrefs().theme);
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
-  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=81" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
+  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=84" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function themeGarland(themeId){
   if(themeId==='standard')return '';
@@ -1069,73 +1071,192 @@ function mainMenu(){
   return '<section class="menu-splash frame-'+themeId+(installLink?' has-install-link':'')+'">'+menuSplashFrame()+topRow+menuHeroEmblem()+board+installLink+'</section>';
 }
 
+function normalizePinDigits(raw){
+  return String(raw??'').trim()
+    .replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-0x0660))
+    .replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-0x06f0));
+}
+const isFourDigitPin=s=>/^[0-9]{4}$/.test(s);
+
+function renderPinPadWidget(buf,padKind,hintText=''){
+  const clean=normalizePinDigits(buf).replace(/[^0-9]/g,'').slice(0,4);
+  const dots='<div class="pin-dots" role="status" aria-label="تم إدخال '+fmt(clean.length)+' من '+fmt(4)+' أرقام">'+
+    [0,1,2,3].map(i=>{
+      const filled=i<clean.length;
+      const active=i===clean.length;
+      return '<span class="pin-dot'+(filled?' is-filled':'')+(active?' is-next':'')+'">'+(filled?'●':'')+'</span>';
+    }).join('')+'</div>';
+  const keys=[1,2,3,4,5,6,7,8,9,'clear',0,'back'].map(k=>{
+    if(k==='clear'){
+      return '<button type="button" class="pin-key is-aux" data-action="pin-key" data-id="'+padKind+'" data-value="clear"'+(clean.length?'':' disabled')+'>مسح</button>';
+    }
+    if(k==='back'){
+      return '<button type="button" class="pin-key is-aux" data-action="pin-key" data-id="'+padKind+'" data-value="back" aria-label="حذف رقم"'+(clean.length?'':' disabled')+'>⌫</button>';
+    }
+    return '<button type="button" class="pin-key" data-action="pin-key" data-id="'+padKind+'" data-value="'+k+'">'+fmt(k)+'</button>';
+  }).join('');
+  return '<div class="pin-pad-box" data-pin-pad="'+padKind+'">'+
+    (hintText?'<div class="pin-pad-label">'+hintText+'</div>':'')+
+    dots+
+    '<div class="pin-keypad" dir="ltr">'+keys+'</div>'+
+  '</div>';
+}
+
+function attemptPinLogin(rawUser,rawPass){
+  const userTrim=String(rawUser||'').trim();
+  const userUp=userTrim.toUpperCase();
+  const normPin=normalizePinDigits(rawPass);
+  const roster=allRoster(state).filter(p=>p.active!==false);
+  const matched=roster.find(p=>(p.alias&&p.alias.toUpperCase()===userUp) || p.id.toUpperCase()===userUp || p.name.trim()===userTrim);
+  if(!matched){
+    pinLoginBuf='';
+    problem('اختار اسمك من الشريط فوق أو اكتب النيك نيم صح.');
+    return false;
+  }
+  const acc=getAccount(state,matched.id);
+  const attemptCleanHash=hashPin(normPin,'acct:'+matched.id);
+  const attemptRawHash=hashPin(String(rawPass||''),'acct:'+matched.id);
+  const ok=acc.passwordChanged
+    ?(attemptCleanHash===acc.passHash || attemptRawHash===acc.passHash)
+    :(normPin===DEFAULT_PASS_CODE);
+  if(!ok){
+    pinLoginBuf='';
+    playUiSound('nope');
+    haptic(20);
+    problem(acc.passwordChanged
+      ?'الـ PIN غير صحيح لحساب '+(matched.alias||matched.name)+'.'
+      :'الـ PIN المبدئي لأول دخول هو 1234.');
+    return false;
+  }
+  pinLoginBuf='';
+  pinSetupFirst='';
+  pinSetupConfirm='';
+  authLegacyPassMode=false;
+  writeLocalSession({isGuest:false,id:matched.id,passHash:acc.passHash});
+  activePlayerId=matched.id;trophyPlayerId=matched.id;analyticsPlayer=matched.id;playerHubTouched=false;trophyHubTouched=false;
+  errors='';
+  playUiSound('lock');
+  notify(!acc.passwordChanged?'أول دخول — اختار PIN جديد من ٤ أرقام دلوقتي.':'أهلاً يا '+matched.name+'!');
+  if(acc.passwordChanged && tryAutoCompletePendingJoin())return true;
+  render();
+  return true;
+}
+
+function completeFirstPinSetup(acc,pinCode){
+  const clean=normalizePinDigits(pinCode);
+  if(!isFourDigitPin(clean)){problem('الـ PIN لازم يكون ٤ أرقام بالظبط.');return false;}
+  if(clean===DEFAULT_PASS_CODE){
+    pinSetupFirst='';pinSetupConfirm='';
+    problem('اختار PIN مختلف عن 1234 عشان تأمّن حسابك.');
+    return false;
+  }
+  const nextHash=hashPin(clean,'acct:'+acc.id);
+  pinSetupFirst='';pinSetupConfirm='';
+  transaction(s=>{
+    s.accounts??={};
+    const cur=getAccount(s,acc.id);
+    cur.passHash=nextHash;cur.passwordChanged=true;cur.updatedAt=new Date().toISOString();
+    s.accounts[acc.id]=cur;
+    queueAccountSync(s,cur,cur.updatedAt);
+  },()=>{
+    writeLocalSession({isGuest:false,id:acc.id,passHash:nextHash});
+    playUiSound('lock');
+    notify('اتحفظ الـ PIN الجديد واتأمّن حسابك!');
+    tryAutoCompletePendingJoin();
+  },{recordUndo:false});
+  return true;
+}
+
 function profilePage(){
   const acc=loggedInAccount();
   const rosterAll=allRoster(state).filter(p=>p.active!==false);
 
-  // Case 1: Logged in with default 1234 -> Mandatory First-Time Password Change!
+  // Case 1: Logged in with default 1234 -> Fast 2-Step 4-Digit PIN Setup!
   if(acc && acc.mustChange){
     const p=idMap[acc.id];
-    return title('تأمين حسابك · أول دخول','أهلاً يا '+name(acc.id)+'! غيّر الباسورد الافتراضية (1234) لباسورد خاصة بيك عشان محدش يدخل باسمك غيرك.')+
-      panel('auth-panel',boxHead('تعيين الباسورد الخاصة بـ '+(p?.alias||name(acc.id)),'lock')+
-        '<form id="first-pass-form" class="auth-form">'+
+    const inConfirmStep=isFourDigitPin(pinSetupFirst);
+    const stepLabel=inConfirmStep
+      ?'الخطوة ٢ من ٢ · أكّد الـ PIN الجديد (اكتب الـ ٤ أرقام تاني)'
+      :'الخطوة ١ من ٢ · اختار PIN خاص بيك من ٤ أرقام (غير 1234)';
+    const resetStepBtn=inConfirmStep
+      ?'<button type="button" class="btn quiet" data-action="pin-reset-setup">'+icon('undo',15)+'تغيير الرقم</button>'
+      :'';
+    return title('تأمين حسابك · تعيين الـ PIN','أهلاً يا '+name(acc.id)+'! اختار PIN سريع من ٤ أرقام بدل 1234 عشان تدخل بيه بلمسة واحدة.')+
+      panel('auth-panel',boxHead('تعيين PIN من ٤ أرقام لـ '+(p?.alias||name(acc.id)),'lock')+
+        '<div class="auth-form pin-auth-wrap">'+
           '<div class="auth-welcome-badge">'+avatar(acc.id,'large')+'<div><strong>'+name(acc.id)+'</strong>'+(p?.alias?'<small lang="en" dir="ltr">@'+esc(p.alias)+'</small>':'')+'</div></div>'+
-          '<label class="field">الباسورد الجديدة (٤ حروف أو أرقام على الأقل · غير 1234)<input type="password" name="newPass" minlength="4" maxlength="32" required autocomplete="new-password" placeholder="اكتب الباسورد الجديدة"></label>'+
-          '<label class="field">تأكيد الباسورد الجديدة<input type="password" name="confirmPass" minlength="4" maxlength="32" required autocomplete="new-password" placeholder="اكتبها تاني للتأكيد"></label>'+
+          renderPinPadWidget(inConfirmStep?pinSetupConfirm:pinSetupFirst,inConfirmStep?'setup-confirm':'setup-first',stepLabel)+
           errLine()+
-          '<div class="action-bar"><button type="submit" class="btn primary">'+icon('check',16)+'حفظ الباسورد وتفعيل الحساب</button>'+
-          '<button type="button" class="btn quiet" data-action="auth-logout">'+icon('logout',16)+'خروج</button></div>'+
-        '</form>');
+          '<div class="action-bar">'+resetStepBtn+'<button type="button" class="btn quiet" data-action="auth-logout">'+icon('logout',16)+'خروج</button></div>'+
+        '</div>');
   }
 
-  // Case 2: Not logged in -> Login (for the 6+ registered players) OR Register New 7th+ Player!
+  // Case 2: Not logged in -> Fast 4-Digit PIN Login OR Register New Player!
   if(!acc){
     const modeTabs='<div class="hub-tabs cols-2" role="tablist" aria-label="دخول أو تسجيل لاعب جديد">'+
-      '<button type="button" class="hub-tab'+(authMode==='login'?' is-active':'')+'" data-action="auth-mode" data-value="login" aria-pressed="'+(authMode==='login')+'">'+icon('key',16)+'<span>دخول لحسابك</span></button>'+
+      '<button type="button" class="hub-tab'+(authMode==='login'?' is-active':'')+'" data-action="auth-mode" data-value="login" aria-pressed="'+(authMode==='login')+'">'+icon('key',16)+'<span>دخول اللاعبين</span></button>'+
       '<button type="button" class="hub-tab'+(authMode==='register'?' is-active':'')+'" data-action="auth-mode" data-value="register" aria-pressed="'+(authMode==='register')+'">'+icon('plus',16)+'<span>تسجيل لاعب جديد</span></button>'+
       '</div>';
 
     if(authMode==='register'){
-      return title('تسجيل لاعب جديد','سجّل اسمك والنيك نيم بالباسورد المبدئية (1234)، وهتغيّرها فورًا لباسوردك الخاصة.')+modeTabs+
+      return title('تسجيل لاعب جديد','سجّل اسمك والنيك نيم بالـ PIN المبدئي (1234)، وهتختار الـ PIN الخاص بيك (٤ أرقام) في الخطوة الجاية فورًا.')+modeTabs+
         panel('auth-panel',boxHead('إنشاء أكونت لاعب جديد (لاعب #'+fmt(rosterAll.length+1)+')','player')+
           '<form id="auth-register-form" class="auth-form">'+
             '<p class="settings-hint">اللاعب الجديد بيتضاف لقائمة اللعيبة بأكونت مستقل ومش بيدخل في الدوريات الجارية حاليًا إلا لو عملتوا دوري جديد وهو مختار فيه.</p>'+
             '<label class="field">اسمك الكامل<input name="regName" maxlength="32" required placeholder="مثلاً: كريم سامي"></label>'+
             '<label class="field">النيك نيم / اليوزر نيم (إنجليزي أو مختصر للدخول)<input name="regAlias" maxlength="14" dir="ltr" required placeholder="مثلاً: KARIM"></label>'+
-            '<label class="field">الباسورد المبدئية (الديفولت 1234)<input type="password" name="regPass" maxlength="32" required value="1234" dir="ltr"></label>'+
+            '<label class="field">الـ PIN المبدئي (الديفولت 1234)<input type="password" name="regPass" inputmode="numeric" maxlength="4" required value="1234" dir="ltr"></label>'+
             errLine()+
-            '<div class="action-bar"><button type="submit" class="btn primary">'+icon('plus',16)+'تسجيل ومتابعة لتغيير الباسورد</button></div>'+
+            '<div class="action-bar"><button type="submit" class="btn primary">'+icon('plus',16)+'تسجيل واختيار الـ PIN</button></div>'+
           '</form>');
     }
 
-    const quickChips='<div class="auth-quick-picks" role="group" aria-label="اختيار سريع للنيك نيم">'+rosterAll.map(p=>{
+    if(!authLoginPick && rosterAll.length){
+      authLoginPick=rosterAll[0].alias||rosterAll[0].name.split(' ')[0];
+    }
+    const selectedMember=rosterAll.find(p=>(p.alias||p.name.split(' ')[0]).toUpperCase()===String(authLoginPick||'').trim().toUpperCase());
+    const selAcc=selectedMember?getAccount(state,selectedMember.id):null;
+
+    const quickChips='<div class="auth-quick-picks" role="group" aria-label="اختار اسمك">'+rosterAll.map(p=>{
       const pAcc=getAccount(state,p.id);
       const nick=p.alias||p.name.split(' ')[0];
-      const on=authLoginPick===nick;
+      const on=String(authLoginPick||'').toUpperCase()===nick.toUpperCase();
       return '<button type="button" class="hub-player-chip'+(on?' is-active':'')+'" data-action="pick-login-alias" data-value="'+esc(nick)+'">'+
-        avatar(p.id)+'<span><strong dir="ltr">'+esc(nick)+'</strong><small>'+(pAcc.passwordChanged?'محمي بباسورد':'أول دخول: 1234')+'</small></span></button>';
+        avatar(p.id)+'<span><strong dir="ltr" data-keep-digits>'+esc(nick)+'</strong><small>'+(pAcc.passwordChanged?'PIN خاص':'أول دخول: 1234')+'</small></span></button>';
     }).join('')+'</div>';
 
-    return title('دخول الحساب والبروفايل','ادخل بالنيك نيم بتاعك (أول مرة الباسورد الديفولت 1234 وبعدها بتغيّرها لباسوردك الخاصة).')+modeTabs+
-      panel('auth-panel',boxHead('تسجيل الدخول','key')+
-        '<p class="settings-hint">اختار اسمك أو اكتب النيك نيم بتاعك (<bdi dir="ltr">ZEZO, BODA, DOLA, AFIFY, TOUKA, AWAS...</bdi>):</p>'+
-        quickChips+
-        '<form id="auth-login-form" class="auth-form">'+
+    const firstTimeQuickBtn=(selectedMember && selAcc && !selAcc.passwordChanged)
+      ?'<button type="button" class="btn quiet compact-btn pin-first-shortcut" data-action="pin-fill-default">أول دخول لـ '+esc(selectedMember.alias||selectedMember.name)+'؟ اضغط هنا لدخول 1234</button>'
+      :'';
+
+    const authInputArea=authLegacyPassMode
+      ?'<form id="auth-login-form" class="auth-form">'+
           '<label class="field">النيك نيم / اليوزر نيم<input name="username" maxlength="32" dir="ltr" required placeholder="مثلاً: ZEZO" value="'+esc(authLoginPick)+'"></label>'+
-          '<label class="field">الباسورد (أول مرة: 1234)<input type="password" name="password" maxlength="32" dir="ltr" required autocomplete="current-password" placeholder="••••"></label>'+
+          '<label class="field">الباسورد النصية القديمة<input type="password" name="password" maxlength="32" dir="ltr" required autocomplete="current-password" placeholder="••••"></label>'+
           errLine()+
-          '<div class="action-bar"><button type="submit" class="btn primary">'+icon('check',16)+'دخول</button></div>'+
-        '</form>');
+          '<div class="action-bar"><button type="submit" class="btn primary">'+icon('check',16)+'دخول</button><button type="button" class="btn quiet" data-action="toggle-legacy-pass">رجوع للوحة الـ PIN</button></div>'+
+        '</form>'
+      :'<form id="auth-login-form" class="auth-form pin-auth-wrap">'+
+          '<input type="hidden" name="username" value="'+esc(authLoginPick)+'">'+
+          '<input type="hidden" name="password" value="'+esc(pinLoginBuf)+'">'+
+          firstTimeQuickBtn+
+          renderPinPadWidget(pinLoginBuf,'login',selectedMember?('اكتب الـ PIN (٤ أرقام) لحساب '+(selectedMember.alias||selectedMember.name)):'اختار اسمك فوق ثم اكتب الـ PIN (٤ أرقام)')+
+          errLine()+
+          '<div class="pin-foot-links"><button type="button" class="text-btn" data-action="toggle-legacy-pass">عندك باسورد قديمة بحروف؟</button></div>'+
+        '</form>';
+
+    return title('دخول الحساب والبروفايل','اختار اسمك واكتب الـ PIN من ٤ أرقام (أول مرة 1234 وبعدها بتختار PIN خاص بيك).')+modeTabs+
+      panel('auth-panel',boxHead('تسجيل الدخول السريع','key')+
+        '<p class="settings-hint">اختار حسابك بلمسة واحدة:</p>'+
+        quickChips+
+        authInputArea);
   }
 
-  // Case 3: Logged in & secured -> Full Researched Gamer Profile & Account Hub!
+  // Case 3: Logged in & secured -> Streamlined Non-Redundant Profile (Identity, Table & Card Art, 4-Digit PIN Security)
   const p=idMap[acc.id]||{id:acc.id,name:playerName(acc.id),alias:''};
   const stars=titleCount(state,acc.id);
-  const allGames=completedLeagueGames(state);
-  const anReport=computeAnalytics(allGames,{includeFriendly:false,memberIds:allRoster(state).map(x=>x.id)});
-  const pStat=anReport.players.find(x=>x.id===acc.id);
-  const tRep=reportFor(acc.id);
   const availTitles=stars>0?['★ بطل الدوري',...PLAYER_TITLES]:PLAYER_TITLES;
+  if(!['identity','cosmetics','security'].includes(profileTab))profileTab='identity';
 
   const heroAvatar=acc.photo
     ?'<img class="profile-hero-img" src="'+esc(acc.photo)+'" alt="">'
@@ -1147,9 +1268,10 @@ function profilePage(){
         '<label class="profile-cam-btn" title="تغيير الصورة الشخصية">'+icon('camera',15)+'<input type="file" accept="image/*" data-profile-photo hidden></label>'+
       '</div>'+
       '<div class="profile-hero-info">'+
-        '<div class="profile-name-line"><h2>'+name(acc.id)+'</h2>'+(p.alias?'<span class="chip gold" dir="ltr">@'+esc(p.alias)+'</span>':'')+(stars?'<span class="chip gold">'+fmt(stars)+' ★</span>':'')+'</div>'+
+        '<div class="profile-name-line"><h2>'+name(acc.id)+'</h2>'+(p.alias?'<span class="chip gold" dir="ltr" data-keep-digits>@'+esc(p.alias)+'</span>':'')+(stars?'<span class="chip gold">'+'★'.repeat(stars)+'</span>':'')+'</div>'+
         (acc.title?'<div class="profile-flair">'+esc(acc.title)+'</div>':'')+
-        '<p class="profile-bio">'+(acc.bio?esc(acc.bio):'حساب موثّق · جاهز للعب في الدوري والأونلاين')+'</p>'+
+        '<p class="profile-bio">'+(acc.bio?esc(acc.bio):'حساب موثّق بـ PIN · جاهز للعب في الدوري والأونلاين')+'</p>'+
+        '<div class="profile-quick-jumps"><a class="btn quiet compact-btn" href="#players/'+playerRoute(acc.id)+'">'+icon('chart',14)+'مسيرتي وأرقامي</a><a class="btn quiet compact-btn" href="#trophies/'+playerRoute(acc.id)+'">'+icon('medal',14)+'تروفياتي</a></div>'+
       '</div>'+
       '<button type="button" class="btn quiet compact-btn" data-action="auth-logout">'+icon('logout',15)+'خروج</button>'+
     '</div>');
@@ -1157,8 +1279,7 @@ function profilePage(){
   const pTabs=[
     ['identity','player','الهوية والصورة'],
     ['cosmetics','palette','الترابيزة والكارت'],
-    ['career','trophy','كارت أرقامي'],
-    ['security','lock','الأمان والحساب']
+    ['security','lock','الـ PIN والأمان']
   ].map(([k,ic,lbl])=>'<button type="button" class="hub-tab'+(profileTab===k?' is-active':'')+'" data-action="profile-tab" data-value="'+k+'" aria-pressed="'+(profileTab===k)+'">'+icon(ic,15)+'<span>'+lbl+'</span></button>').join('');
 
   let tabBody='';
@@ -1167,7 +1288,7 @@ function profilePage(){
     tabBody=panel('profile-section',boxHead('الصورة والاسم واللقب','player')+
       '<div class="profile-photo-actions">'+
         '<label class="btn primary file-pick">'+icon('camera',16)+'<span>'+(acc.photo?'تغيير صورتك':'رفع صورة شخصية')+'</span><input type="file" accept="image/*" data-profile-photo hidden></label>'+
-        (acc.photo?'<button type="button" class="btn quiet" data-action="clear-profile-photo">'+icon('trash',15)+'الرجوع لشكل الأنونيمس</button>':'<span class="settings-hint">لو ماحطّتش صورة بيظهر شكل الكاركتر الأنونيمس فوق وعلى الترابيزة.</span>')+
+        (acc.photo?'<button type="button" class="btn quiet" data-action="clear-profile-photo">'+icon('trash',15)+'الرجوع لشكل الأنونيمس</button>':'<span class="photo-anon-note">الوضع الافتراضي: أيقونة أنونيمس أنيقة لحد ما ترفع صورتك.</span>')+
       '</div>'+
       '<form id="profile-identity-form" class="auth-form">'+
         '<div class="league-cfg-grid">'+
@@ -1195,45 +1316,39 @@ function profilePage(){
     tabBody=panel('profile-section',boxHead('مظهري وتفضيلاتي على الترابيزة','palette')+
       '<div class="pref-list">'+
         '<div class="pref-seg"><div><strong>إطار الصورة الشخصية (Avatar Frame)</strong><small>بيظهر حوالين صورتك فوق في الهيدر وعلى كرسي الترابيزة الأونلاين.</small></div><div class="seg-group">'+frameBtns+'</div></div>'+
-        '<label class="pref-toggle"><input type="checkbox" data-account-check="fourColor"'+(acc.fourColor?' checked':'')+'><span><strong>كوتشينة ٤ ألوان في الأونلاين (4-Color Deck)</strong><small>تمييز الكارو بالأزرق والتريفل بالأخضر لمنع اللخبطة وقت التايمر السريع.</small></span></label>'+
-        '<label class="pref-toggle"><input type="checkbox" data-account-check="sortAsc"'+(acc.sortAsc?' checked':'')+'><span><strong>ترتيب الورق تصاعدي (2 → A)</strong><small>الافتراضي تنازلي من الكبير للصغير (A → 2) زي بوكيت استيميشن.</small></span></label>'+
+        '<label class="pref-toggle"><input type="checkbox" data-account-check="fourColor"'+(acc.fourColor?' checked':'')+'><span><strong>كوتشينة ٤ ألوان في الأونلاين (4-Color Deck)</strong><small>سبيد أسود ♠ · هارت أحمر ♥ · كارو أزرق ♦ · تريفل أخضر ♣ لسرعة تمييز الورق.</small></span></label>'+
+        '<label class="pref-toggle"><input type="checkbox" data-account-check="sortAsc"'+(acc.sortAsc?' checked':'')+'><span><strong>ترتيب الورق تصاعدي (2 ← A)</strong><small>الافتراضي تنازلي من الآس للاثنين (A ← 2).</small></span></label>'+
       '</div>'+cardChoices);
-  }else if(profileTab==='career'){
-    const guestsList=state.settings.guests||[];
-    const guestsPanel=guestsList.length?panel('guests-registry-panel',boxHead('سكشن الضيوف المسجّلين','people','<span class="chip">'+fmt(guestsList.length)+' ضيف</span>')+
-      '<div class="guest-pills-wrap">'+guestsList.map(g=>'<span class="chip"><bdi dir="ltr">'+esc(g.nickname)+'</bdi> · '+esc(g.name)+'</span>').join('')+'</div>'):'';
-    tabBody=panel('profile-section',boxHead('بطاقة اللاعب الرقمية (Gamer ID)','trophy')+
-      '<div class="player-deep-grid">'+
-        '<div class="kpi-card"><small>بُولات الدوري</small><strong>'+fmt(pStat?.games??0)+'</strong><span>بطولات (نجوم): '+fmt(stars)+' ★</span></div>'+
-        '<div class="kpi-card"><small>مرات الكينج</small><strong>'+fmt(pStat?.finishes?.[0]??0)+'</strong><span>النسبة: '+fmt(Math.round((pStat?.kingRate??0)*100))+'٪</span></div>'+
-        '<div class="kpi-card"><small>كسب الراوندات</small><strong>'+(pStat?.totalRounds?fmt(Math.round(pStat.roundWinRate*100))+'٪':'—')+'</strong><span>'+fmt(pStat?.roundWins??0)+' راوند مكسب</span></div>'+
-        '<div class="kpi-card"><small>التروفيات المفتوحة</small><strong>'+fmt(tRep.unlocked)+' / '+fmt(tRep.trophies.length)+'</strong><span>أعلى سكور: '+fmt(pStat?.highGame?.score??0)+'</span></div>'+
-      '</div>'+
-      '<div class="action-bar"><a class="btn primary" href="#players/'+playerRoute(acc.id)+'">'+icon('history',16)+'فتح مسيرتي الكاملة</a><a class="btn quiet" href="#trophies/'+playerRoute(acc.id)+'">'+icon('medal',16)+'تروفياتي</a></div>')+guestsPanel;
   }else{
     const otherRows=rosterAll.filter(x=>x.id!==acc.id).map(x=>{
       const xAcc=getAccount(state,x.id);
-      return '<div class="roster-mgr-row">'+person(x.id)+'<div class="row-actions"><span class="chip">'+(xAcc.passwordChanged?'مفعّل':'ديفولت 1234')+'</span>'+
+      return '<div class="roster-mgr-row">'+person(x.id)+'<div class="row-actions"><span class="chip">'+(xAcc.passwordChanged?'PIN مفعّل':'ديفولت 1234')+'</span>'+
         (xAcc.passwordChanged?'<button type="button" class="btn quiet compact-btn" data-action="reset-member-pass" data-id="'+esc(x.id)+'">إعادة لـ 1234</button>':'')+
       '</div></div>';
     }).join('');
-    tabBody=panel('profile-section',boxHead('تغيير الباسورد وأمان الحساب','lock')+
+    const guestsList=state.settings.guests||[];
+    const guestsDrawer=guestsList.length
+      ?'<details class="panel compact-drawer"><summary>'+icon('people',18)+'<span>سكشن الضيوف المسجّلين ('+fmt(guestsList.length)+')</span>'+icon('down',16)+'</summary><div class="drawer-body"><div class="guest-pills-wrap">'+guestsList.map(g=>'<span class="chip"><bdi dir="ltr" data-keep-digits>'+esc(g.nickname)+'</bdi> · '+esc(g.name)+'</span>').join('')+'</div></div></details>'
+      :'';
+    tabBody=panel('profile-section',boxHead('تغيير الـ PIN (٤ أرقام) وأمان الحساب','lock')+
       '<form id="profile-pass-form" class="auth-form">'+
-        '<label class="field">الباسورد الحالية<input type="password" name="oldPass" required maxlength="32" autocomplete="current-password"></label>'+
+        '<label class="field">الـ PIN الحالي (أو الباسورد الحالية)<input type="password" name="oldPass" required maxlength="32" dir="ltr" inputmode="numeric" autocomplete="current-password" placeholder="••••"></label>'+
         '<div class="league-cfg-grid">'+
-          '<label class="field">الباسورد الجديدة<input type="password" name="newPass" required minlength="4" maxlength="32" autocomplete="new-password"></label>'+
-          '<label class="field">تأكيد الباسورد الجديدة<input type="password" name="confirmPass" required minlength="4" maxlength="32" autocomplete="new-password"></label>'+
+          '<label class="field">الـ PIN الجديد (٤ أرقام · غير 1234)<input type="password" name="newPass" required minlength="4" maxlength="4" dir="ltr" inputmode="numeric" pattern="[0-9٠-٩۰-۹]{4}" autocomplete="new-password" placeholder="••••"></label>'+
+          '<label class="field">تأكيد الـ PIN الجديد (٤ أرقام)<input type="password" name="confirmPass" required minlength="4" maxlength="4" dir="ltr" inputmode="numeric" pattern="[0-9٠-٩۰-۹]{4}" autocomplete="new-password" placeholder="••••"></label>'+
         '</div>'+
         errLine()+
-        '<div class="action-bar"><button type="submit" class="btn primary">'+icon('lock',16)+'تحديث الباسورد</button>'+
+        '<div class="action-bar"><button type="submit" class="btn primary">'+icon('lock',16)+'تحديث الـ PIN</button>'+
         '<button type="button" class="btn danger" data-action="auth-logout">'+icon('logout',16)+'تسجيل الخروج من الجهاز</button></div>'+
       '</form>')+
-      '<details class="panel compact-drawer"><summary>'+icon('key',18)+'<span>نسيت باسورد حد من الشلة؟ (إعادة ضبط لـ 1234)</span>'+icon('down',16)+'</summary><div class="drawer-body"><p class="settings-hint">لو حد نسي باسورده، تقدر ترجّعله الباسورد الديفولت (1234) وأول ما يدخل بيها هيطلب منه باسورد جديدة.</p>'+otherRows+'</div></details>';
+      '<details class="panel compact-drawer"><summary>'+icon('key',18)+'<span>نسيت PIN حد من الشلة؟ (إعادة ضبط لـ 1234)</span>'+icon('down',16)+'</summary><div class="drawer-body"><p class="settings-hint">لو حد نسي الـ PIN بتاعه تقدر ترجّعهوله هنا لـ 1234 وهيُطلب منه يختار PIN جديد أول ما يدخل.</p><div class="roster-mgr-list">'+otherRows+'</div></div></details>'+
+      guestsDrawer;
   }
 
-  return title('البروفايل وإعدادات الحساب','صورة البروفايل، النيك نيم، مظهر الترابيزة، وتأمين الحساب.')+
-    profileHero+'<nav class="hub-tabs cols-2" aria-label="أقسام البروفايل">'+pTabs+'</nav>'+tabBody;
+  return title('البروفايل وإعدادات الحساب','صورة البروفايل، النيك نيم، تخصيص الترابيزة والكارت، والـ PIN.')+
+    profileHero+'<nav class="hub-tabs cols-3" aria-label="أقسام البروفايل">'+pTabs+'</nav>'+tabBody;
 }
+
 
 function activeOnlineRoomsList(scope){
   const map=state.onlineRooms||{};
@@ -1432,16 +1547,50 @@ function pkSuitSvg(suit,cls='pk-suit-svg',isAceCenter=false){
 
 function applyIncomingOnlineMatch(match,{forceRender=false}={}){
   if(!match)return;
+  const prevId=liveOnlineMatch?.id;
   const prevRev=liveOnlineMatch?.revision;
   const prevStage=liveOnlineMatch?.stage;
   const prevPhase=liveOnlineMatch?.cur?.phase;
+  if(prevId && match.id!==prevId){
+    onlineArmedCard='';
+    onlineBanterOpen=false;
+    onlineDialRound=-1;
+    onlineDialValues=null;
+    onlineBidPhaseKey='';
+    onlineBustedPlayed.clear();
+    onlineSeenBanterIds=['','','',''];
+  }
   if(match.serverNow)onlineClockOffset=match.serverNow-Date.now();
   liveOnlineMatch=match;
   if(match.stage==='done' && match.completedGame){
     ingestCompletedOnlineGame(match.completedGame,match.code);
   }
   const cur=match.cur;
+  if(onlinePreviewOpen && !onlineUserExited){
+    if(Array.isArray(match.banter)){
+      let playedBanter=false;
+      for(let i=0;i<4;i++){
+        const b=match.banter[i];
+        if(b?.id && onlineSeenBanterIds[i]!==b.id){
+          onlineSeenBanterIds[i]=b.id;
+          if(!playedBanter && !readPrefs().muteBanter){
+            playUiSound('banter');
+            playedBanter=true;
+          }
+        }
+      }
+    }
+  }
   if(onlinePreviewOpen && !onlineUserExited && cur){
+    const dealSig=match.id+':'+cur.roundIndex+':'+(cur.startedAt||'');
+    if(dealSig!==onlineLastDealSig){
+      onlineLastDealSig=dealSig;
+      onlineArmedCard='';
+      playUiSound('deal');
+    }
+    if(cur.turnSeat!==match.viewerSeat || cur.phase!=='playing'){
+      onlineArmedCard='';
+    }
     const tLen=cur.trick?.length||0;
     const tSig=match.id+':'+cur.roundIndex+':'+cur.trickNum+':'+tLen;
     if(tLen>0 && tSig!==onlineLastTrickSig){
@@ -1487,7 +1636,7 @@ function applyIncomingOnlineMatch(match,{forceRender=false}={}){
     if(forceRender)render();
     return;
   }
-  if(forceRender || match.revision!==prevRev || match.stage!==prevStage || match.cur?.phase!==prevPhase){
+  if(forceRender || match.id!==prevId || match.revision!==prevRev || match.stage!==prevStage || match.cur?.phase!==prevPhase){
     render();
   }
 }
@@ -1593,6 +1742,145 @@ function onlineLengthMeta(mode){
     return {id:'mini',short:'ميني ('+fmt(11)+')',title:'بولة ميني',rounds:11,desc:fmt(5)+' عادي + السادس دبل + '+fmt(5)+' كلرات ('+fmt(11)+' راوند)'};
   }
   return {id:'full',short:'فول بولة ('+fmt(19)+')',title:'فول بولة',rounds:19,desc:fmt(13)+' عادي + الـ '+fmt(14)+' دبل + '+fmt(5)+' كلرات (العادية)'};
+}
+
+function buildRoomInviteUrl(code,scope='friendly'){
+  const base=new URL('./',location.href);
+  base.hash='join/'+encodeURIComponent(String(code||'').trim().toUpperCase())+'/'+(scope==='league'?'league':'friendly');
+  return base.href;
+}
+
+function shareRoomWhatsApp(code,scope='friendly'){
+  const clean=String(code||'').trim().toUpperCase();
+  if(!clean)return;
+  const link=buildRoomInviteUrl(clean,scope);
+  const label=scope==='league'?'مباراة دوري':'قعدة ودّية';
+  const msg='تعالى اقعد عالترابيزة في البولة 🃏 ('+label+') · كود الروم: '+clean+'\n'+link;
+  try{navigator.clipboard?.writeText(link);}catch{}
+  const waUrl='https://api.whatsapp.com/send?text='+encodeURIComponent(msg);
+  window.open(waUrl,'_blank','noopener');
+  notify('اتنسخ اللينك وفتحنا واتساب لدعوة الشلة.');
+}
+
+function tryAutoCompletePendingJoin(){
+  if(!pendingJoinCode)return false;
+  const code=pendingJoinCode;
+  const room=state?.onlineRooms?.[code];
+  if(!room || room.status==='closed')return false;
+  const isFriendly=room.scope==='friendly';
+  const mySeat=currentOnlineIdentity(isFriendly);
+  if(!mySeat)return false;
+  pendingJoinCode='';
+  pendingJoinScope='';
+  activeRoomCode=code;
+  onlineUserExited=false;
+  onlineSpectating=false;
+  const destHash=isFriendly?'friendly/online':'league/online';
+  const alreadySeated=room.seats.some(s=>s?.id===mySeat.id);
+  const emptyIdx=alreadySeated?-1:room.seats.findIndex(s=>!s);
+  if(room.status==='open' && !alreadySeated && emptyIdx>=0){
+    transaction(s=>{
+      const r=s.onlineRooms?.[code];
+      if(!r || r.status!=='open')return;
+      const idx=r.seats.findIndex(st=>!st);
+      if(idx>=0 && !r.seats.some(st=>st?.id===mySeat.id)){
+        r.seats[idx]=mySeat;
+        r.updatedAt=new Date().toISOString();
+        queueRoomSync(s,r,r.updatedAt);
+      }
+    },()=>{
+      notify('دخلت الترابيزة واتحجز كرسيك تلقائيًا!');
+      navPage(destHash);
+    },{recordUndo:false});
+    return true;
+  }
+  if(room.status==='playing'){
+    if(!alreadySeated)onlineSpectating=true;
+    onlinePreviewOpen=true;
+    tryLockLandscape();
+    onlineApiPoll(code);
+  }
+  navPage(destHash);
+  return true;
+}
+
+function joinRoomPage(){
+  const rawParts=decodeURI(location.hash.slice(1)).split('/');
+  const code=String(rawParts[1]||pendingJoinCode||'').trim().toUpperCase();
+  const hintScope=rawParts[2]||pendingJoinScope||'friendly';
+  if(!code || !/^[A-Z0-9]{4,8}$/.test(code)){
+    return panel('archive-empty-card','<div class="empty-block">'+icon('warning',32)+'<strong>لينك الترابيزة مش مظبوط</strong><div class="action-bar"><a class="btn primary" href="#menu">القائمة الرئيسية</a></div></div>');
+  }
+  pendingJoinCode=code;
+  pendingJoinScope=hintScope;
+  const room=state?.onlineRooms?.[code];
+  if(room && room.status!=='closed'){
+    const isFriendly=room.scope==='friendly';
+    const mySeat=currentOnlineIdentity(isFriendly);
+    if(mySeat){
+      setTimeout(()=>tryAutoCompletePendingJoin(),0);
+      return panel('online-loading','<div class="empty-block">'+icon('globe',32)+'<strong>جاري حجز كرسيك على ترابيزة '+esc(code)+'…</strong></div>');
+    }
+    const acc=loggedInAccount();
+    const guestBox=isFriendly
+      ?'<form id="online-guest-form" class="inline-form"><label class="field">نيك نيم ضيف سريع<input name="guestNick" maxlength="18" required placeholder="مثلاً: MERO"></label><label class="field">الاسم (اختياري)<input name="guestFull" maxlength="26" placeholder="مروان"></label><button type="submit" class="btn quiet">دخول سريع كضيف</button></form>'
+      :'';
+    return title('دعوة لترابيزة أونلاين · كود '+esc(code),isFriendly?'قعدة ودّية أونلاين — سجّل دخولك وهتقعد على كرسيك تلقائيًا':'مباراة دوري أونلاين — ادخل بحسابك وهتقعد على كرسيك تلقائيًا')+
+      panel('online-auth-gate',boxHead(acc?.mustChange?'مطلوب تعيين الـ PIN الخاص بك أولاً':'اختار هويتك للدخول على الكرسي الفاضي','key')+
+        '<div class="action-bar"><a class="btn primary" href="#profile">'+icon('key',16)+(acc?.mustChange?'تعيين الـ PIN بدل 1234 الآن':'تسجيل الدخول بـ PIN')+'</a></div>'+guestBox);
+  }
+  if(hostedLeague && syncState==='checking'){
+    scheduleLeagueSync();
+    return panel('online-loading','<div class="empty-block">'+icon('globe',32)+'<strong>جاري البحث عن ترابيزة كود <bdi dir="ltr" data-keep-digits>'+esc(code)+'</bdi>…</strong><p>لحظة واحدة بنزامن الأوض المفتوحة مع السيرفر.</p></div>');
+  }
+  pendingJoinCode='';
+  return title('ترابيزة كود '+esc(code),'الترابيزة دي اتقفلت أو لسه ما وصلتش للسيرفر')+
+    panel('archive-empty-card','<div class="empty-block">'+icon('table',32)+'<strong>ملقيناش ترابيزة مفتوحة بالكود ده حاليًا</strong><p>ممكن البولة تكون خلصت واتقفلت، أو اضغط مزامنة وجرّب تاني.</p><div class="action-bar"><button type="button" class="btn primary" data-action="retry-join-sync" data-value="'+esc(code)+'">'+icon('cycle',16)+'مزامنة وإعادة المحاولة</button><a class="btn quiet" href="#'+(hintScope==='league'?'league/online':'friendly/online')+'">فتح اللوبي</a></div></div>');
+}
+
+function currentTableCardPrefs(){
+  const acc=loggedInAccount();
+  const prefs=readPrefs();
+  return {
+    fourColor: acc ? Boolean(acc.fourColor) : Boolean(prefs.fourColor),
+    sortAsc: acc ? Boolean(acc.sortAsc) : Boolean(prefs.sortAsc),
+    cardPlayMode: prefs.cardPlayMode || 'double'
+  };
+}
+
+function executeOnlinePlayCard(cardCode,btnEl){
+  const cur=liveOnlineMatch?.cur;
+  const vSeat=liveOnlineMatch?.viewerSeat??-1;
+  const isMyTurn=cur?.phase==='playing' && cur.turnSeat===vSeat && !cur.trickPauseUntil && !cur.restartVote && !liveOnlineMatch?.seats?.[vSeat]?.botReplaced;
+  if(!isMyTurn)return false;
+  const {sortAsc}=currentTableCardPrefs();
+  const myCurrent=sortHandCards(cur.myHand||[],sortAsc);
+  const legal=legalCardsForHand(myCurrent,cur.trick);
+  if(!legal.includes(cardCode)){
+    onlineArmedCard='';
+    playUiSound('nope');
+    haptic(20);
+    onlineNopeCard=cardCode;
+    clearTimeout(onlineNopeTimer);
+    onlineNopeTimer=setTimeout(()=>{onlineNopeCard='';const el=app.querySelector('.pk-card.is-nope');if(el)el.classList.remove('is-nope');},260);
+    if(btnEl){btnEl.classList.remove('is-armed','is-nope');void btnEl.offsetWidth;btnEl.classList.add('is-nope');}
+    return false;
+  }
+  onlineArmedCard='';
+  const slotIdx=Number(btnEl?.dataset.slotIdx??6);
+  const cardCenterX=5.2+0.896*(slotIdx*(87.2/12)+6.4);
+  const dxCqw=(cardCenterX-50.0).toFixed(1)+'cqw';
+  onlineThrowCard={card:cardCode,dx:dxCqw,dy:'32cqh',rot:(slotIdx<6?'-11deg':'11deg'),startedAt:Date.now(),dur:260};
+  onlineLastLocalCardAt=Date.now();
+  playUiSound('card');
+  haptic(10);
+  cur.myHand=(cur.myHand||[]).filter(c=>c!==cardCode);
+  cur.trick=[...(cur.trick||[]),{seat:vSeat,card:cardCode}];
+  cur.turnSeat=(vSeat+1)%4;
+  onlineLastTrickSig=liveOnlineMatch.id+':'+cur.roundIndex+':'+cur.trickNum+':'+cur.trick.length;
+  render();
+  sendOnlineMatchAction({type:'play_card',card:cardCode});
+  return true;
 }
 
 function startPracticeDemoMatch(){
@@ -1889,9 +2177,9 @@ function renderCenterPromptModal(match){
 }
 
 function renderLiveOnlineTable(match){
-  const acc=loggedInAccount();
-  const fourCol=Boolean(acc?.fourColor);
-  const sortAsc=Boolean(acc?.sortAsc);
+  const prefsNow=readPrefs();
+  const {fourCol_raw,sortAsc_raw}=(()=>{const c=currentTableCardPrefs();return {fourCol_raw:c.fourColor,sortAsc_raw:c.sortAsc};})();
+  const fourCol=fourCol_raw, sortAsc=sortAsc_raw;
   const cur=match.cur;
   const vSeat=match.viewerSeat>=0?match.viewerSeat:0;
   const rotIdx=[0,1,2,3].map(off=>(vSeat+off)%4);
@@ -1910,8 +2198,11 @@ function renderLiveOnlineTable(match){
       const aw=match.exhibition?'':('<span class="chip gold">'+signed([3,1,0,-1][place])+' دوري</span>');
       return '<div class="pk-done-row"><span class="seat-num">'+fmt(place+1)+'</span><strong>'+esc(formatSeatDisplayName(st))+'</strong><span>'+placementNames[place]+'</span>'+aw+'<b dir="ltr">'+fmt(sc)+'</b></div>';
     }).join('');
+    const canRematch=!onlineSpectating && (match.code==='DEMO' || match.viewerSeat>=0 || myClaimableSeat>=0);
+    const rematchBtn=canRematch?'<button type="button" class="pk-btn-rematch" data-action="online-rematch">🔄 بولة كمان بنفس القعدة</button>':'';
     return '<div class="pk-live-overlay'+(onlineForceLandscape?' force-landscape':'')+'" id="pk-live-overlay"><div class="pk-rotator"><div class="pk-table-viewport">'+
       '<div class="pk-center-modal is-wide-modal"><div class="pk-modal-title">🏆 انتهت البولة الأونلاين</div><div class="pk-done-list">'+podiumHtml+'</div>'+
+      rematchBtn+
       '<div class="pk-modal-btns"><a class="pk-btn-yes" href="#detail/'+esc(match.id)+'">ورقة السكور الكاملة</a><button type="button" class="pk-btn-no" data-action="close-online-preview">رجوع للوبي</button></div></div>'+
     '</div></div></div>';
   }
@@ -1983,7 +2274,7 @@ function renderLiveOnlineTable(match){
       ((cur?.phase==='dash_prompt' || cur?.phase==='change_dash_prompt') && cur.dashAnswers[actualIdx]===null)
     );
     const remSec=isTurn && cur?.deadline?Math.max(0,Math.ceil((cur.deadline-nowClient)/1000)):0;
-    const bubble=isTurn?'<span class="pk-timer-bubble" data-pk-deadline="'+(cur?.deadline||0)+'">'+fmt(remSec)+'</span>':'';
+    const bubble=isTurn?'<span class="pk-timer-bubble'+(remSec>0 && remSec<=5?' is-urgent':'')+'" data-pk-deadline="'+(cur?.deadline||0)+'" data-pk-my-turn="'+(isMe?'1':'0')+'">'+fmt(remSec)+'</span>':'';
 
     const hasAvoid=Boolean(cur?.avoidDealt?.[actualIdx]);
     const isColorRiskPre=!call && cur?.spec?.kind==='color' && !cur?.change && cur?.colorOrder?.[3]===actualIdx;
@@ -2058,11 +2349,15 @@ function renderLiveOnlineTable(match){
     const totalShown=match.totals[actualIdx]??0;
     const isHolder2C=match.colorRiskHolder===actualIdx && cur?.spec?.kind==='color';
     const fillerHtml=isFiller?'<span class="filler-flag">كمالة عدد</span>':'';
+    const activeBanter=(!prefsNow.muteBanter && match.banter?.[actualIdx] && match.banter[actualIdx].until>nowClient)?match.banter[actualIdx]:null;
+    const banterBubble=activeBanter
+      ?'<div class="pk-banter-bubble'+(activeBanter.isEmoji?' is-emoji':'')+'" dir="rtl">'+esc(activeBanter.text)+'</div>'
+      :'';
     const dispNick=formatSeatDisplayName(s);
     const keepHandle=s.kind!=='bot' && !/^BOT\s*\d+$/i.test(String(s.nickname||''));
     return '<div class="pk-seat '+posCls+(isMe?' is-me-seat':'')+(isTurn?' is-active-turn':'')+seatStateCls+'">'+
       '<div class="pk-seat-main">'+
-        '<div class="pk-avatar-box'+(isSummary?' is-dimmed':'')+'">'+avHtml+dialOverlay+bubble+(isHolder2C?'<span class="pk-2c-chip" title="صاحب الـ ٢ تريفل">'+fmt(2)+'♣</span>':'')+'</div>'+
+        '<div class="pk-avatar-box'+(isSummary?' is-dimmed':'')+'">'+avHtml+dialOverlay+bubble+banterBubble+(isHolder2C?'<span class="pk-2c-chip" title="صاحب الـ ٢ تريفل">'+fmt(2)+'♣</span>':'')+'</div>'+
         (statHtml||onlyBadge||fillerHtml?'<div class="pk-seat-side">'+statHtml+onlyBadge+fillerHtml+'</div>':'')+
       '</div>'+
       '<div class="pk-name-line"><bdi dir="ltr"'+(keepHandle?' data-keep-digits':'')+'>'+esc(dispNick)+'</bdi> <span>('+fmt(totalShown)+')</span></div>'+
@@ -2132,10 +2427,11 @@ function renderLiveOnlineTable(match){
       const pc=parseCard(code);
       const isAce=pc.rank===14;
       const isNope=onlineNopeCard===code;
+      const isArmed=onlineArmedCard===code;
       const leftPct=(slotIdx*stepPct).toFixed(2);
       const norm=(slotIdx-(slotCount-1)/2)/((slotCount-1)/2||1);
       const arcLift=((1-norm*norm)*1.7).toFixed(2);
-      return '<button type="button" class="pk-card suit-'+pc.suit+(isAce?' is-ace':'')+(isNope?' is-nope':'')+'" data-card-face style="left:'+leftPct+'%;--arc:'+arcLift+'cqh;z-index:'+(10+slotIdx)+'" data-slot-idx="'+slotIdx+'" data-action="online-tap-card" data-value="'+code+'">'+
+      return '<button type="button" class="pk-card suit-'+pc.suit+(isAce?' is-ace':'')+(isArmed?' is-armed':'')+(isNope?' is-nope':'')+'" data-card-face style="left:'+leftPct+'%;--arc:'+arcLift+'cqh;z-index:'+(10+slotIdx)+'" data-slot-idx="'+slotIdx+'" data-action="online-tap-card" data-value="'+code+'">'+
         '<span class="pk-idx"><b>'+pc.label+'</b>'+pkSuitSvg(pc.suit,'pk-corner-suit',false)+'</span>'+
         '<span class="pk-center-art">'+pkSuitSvg(pc.suit,'pk-center-suit',isAce)+'</span>'+
       '</button>';
@@ -2147,17 +2443,46 @@ function renderLiveOnlineTable(match){
     ?'<button type="button" class="pk-room-code-btn" data-action="copy-room-code" data-value="'+esc(match.code)+'" title="اضغط لنسخ كود الأوضة">🔑 <b dir="ltr" data-keep-digits>'+esc(match.code)+'</b></button>'
     :'';
   const gearCodeRow=isRealRoom
-    ?'<div class="pk-gear-code"><span>كود الأوضة: <b dir="ltr" data-keep-digits>'+esc(match.code)+'</b></span><button type="button" class="pk-gear-copy" data-action="copy-room-code" data-value="'+esc(match.code)+'">نسخ</button></div>'
+    ?'<div class="pk-gear-code"><span dir="rtl">كود: <b dir="ltr" data-keep-digits>'+esc(match.code)+'</b></span><div class="pk-gear-code-btns"><button type="button" class="pk-gear-copy" data-action="copy-room-code" data-value="'+esc(match.code)+'">نسخ</button><button type="button" class="pk-gear-wa" data-action="share-room-wa" data-id="'+esc(match.code)+'" data-value="'+esc(match.scope)+'">📲 واتساب</button></div></div>'
     :'';
 
+  const playModeCur=prefsNow.cardPlayMode||'double';
+  const playModeSeg=[['double','ضغطتين'],['swipe','سحب ↑'],['single','ضغطة']].map(([mk,ml])=>
+    '<button type="button" class="pk-g-seg'+(playModeCur===mk?' is-on':'')+'" data-action="set-card-play-mode" data-value="'+mk+'">'+ml+'</button>'
+  ).join('');
+
   const gearMenu=onlineSettingsOpen
-    ?'<div class="pk-gear-popup">'+
+    ?'<div class="pk-gear-popup" dir="rtl">'+
       gearCodeRow+
-      '<button type="button" class="pk-gear-item" data-action="online-request-restart"'+(match.viewerSeat>=0 && !onlineSpectating?'':' disabled')+'>↻ Restart Round</button>'+
-      '<button type="button" class="pk-gear-item" data-action="toggle-force-landscape">📱 '+(onlineForceLandscape?'إلغاء تدوير الشاشة':'تدوير بالعرض تلقائيًا')+'</button>'+
-      '<div class="pk-gear-row"><button type="button" class="pk-gear-leave" data-action="close-online-preview">⬅ خروج للوبي</button>'+
-      '<button type="button" class="pk-gear-sound" data-action="toggle-quick-sound">'+(readPrefs().soundFx?'🔊':'🔇')+'</button></div>'+
+      '<div class="pk-gear-playmode"><span>رمي الورق</span><div class="pk-g-seg-wrap">'+playModeSeg+'</div></div>'+
+      '<div class="pk-gear-grid">'+
+        '<button type="button" class="pk-g-chip'+(sortAsc?' is-on':'')+'" data-action="toggle-quick-sort">'+(sortAsc?'ترتيب: 2←A':'ترتيب: A←2')+'</button>'+
+        '<button type="button" class="pk-g-chip'+(fourCol?' is-on':'')+'" data-action="toggle-quick-fourcol">🎨 ٤ ألوان</button>'+
+        '<button type="button" class="pk-g-chip" data-keep-digits data-action="toggle-quick-numerals">'+(prefsNow.numerals==='en'?'الأرقام: 123':'الأرقام: ١٢٣')+'</button>'+
+        '<button type="button" class="pk-g-chip'+(prefsNow.wakeLock?' is-on':'')+'" data-action="toggle-quick-wakelock">'+(prefsNow.wakeLock?'💡 شاشة صاحية':'💡 قفل تلقائي')+'</button>'+
+        '<button type="button" class="pk-g-chip'+(onlineForceLandscape?' is-on':'')+'" data-action="toggle-force-landscape">📱 تدوير عرضي</button>'+
+        '<button type="button" class="pk-g-chip" data-action="online-request-restart"'+(match.viewerSeat>=0 && !onlineSpectating?'':' disabled')+'>↻ إعادة راوند</button>'+
+      '</div>'+
+      '<div class="pk-gear-row">'+
+        '<button type="button" class="pk-gear-leave" data-action="close-online-preview">⬅ خروج للوبي</button>'+
+        '<button type="button" class="pk-gear-sound" data-action="toggle-quick-sound" title="الصوت">'+(prefsNow.soundFx?'🔊':'🔇')+'</button>'+
+        '<button type="button" class="pk-gear-sound" data-action="toggle-mute-banter" title="كتم الشات السريع">'+(prefsNow.muteBanter?'🔕':'💬')+'</button>'+
+      '</div>'+
       '<button type="button" class="pk-gear-x" data-action="toggle-online-gear">✕</button></div>':'';
+
+  const canSendBanter=match.viewerSeat>=0 && !onlineSpectating;
+  const banterBtn=canSendBanter
+    ?'<button type="button" class="pk-banter-btn'+(isRealRoom?' below-code':'')+(onlineBanterOpen?' is-open':'')+'" data-action="toggle-online-banter" aria-label="شات سريع وإيموجيز" title="شات سريع">💬</button>'
+    :'';
+  const emojiItems=ONLINE_BANTER_ITEMS.filter(x=>x.isEmoji);
+  const phraseItems=ONLINE_BANTER_ITEMS.filter(x=>!x.isEmoji);
+  const banterMenu=(canSendBanter && onlineBanterOpen)
+    ?'<div class="pk-banter-popup" dir="rtl">'+
+      '<div class="pk-banter-head"><strong>شات الترابيزة السريع</strong><div class="pk-banter-tools"><button type="button" class="pk-banter-mute" data-action="toggle-mute-banter">'+(prefsNow.muteBanter?'🔕 مكتوم':'🔔 شغّال')+'</button><button type="button" class="pk-banter-close" data-action="toggle-online-banter">✕</button></div></div>'+
+      '<div class="pk-banter-emojis">'+emojiItems.map(it=>'<button type="button" class="pk-emo-btn" data-action="send-online-banter" data-value="'+it.key+'">'+it.text+'</button>').join('')+'</div>'+
+      '<div class="pk-banter-phrases">'+phraseItems.map(it=>'<button type="button" class="pk-phr-btn" data-action="send-online-banter" data-value="'+it.key+'">'+esc(it.text)+'</button>').join('')+'</div>'+
+    '</div>'
+    :'';
 
   const bannerHtml=cur?.banner?'<div class="pk-live-banner">'+esc(cur.banner)+'</div>':'';
   const rejoinBar=showRejoinBtn?'<button type="button" class="pk-rejoin-pill" data-action="online-rejoin">🤖 البوت بيلعب مكانك مؤقتًا — اضغط هنا لتأكيد رجوعك</button>':'';
@@ -2182,7 +2507,9 @@ function renderLiveOnlineTable(match){
         renderCenterPromptModal(match)+
         '<button type="button" class="pk-gear-btn" data-action="toggle-online-gear" aria-label="إعدادات الترابيزة">⚙</button>'+
         codeBadge+
+        banterBtn+
         gearMenu+
+        banterMenu+
         handHtml+
       '</div>'+
     '</div>'+
@@ -2227,8 +2554,8 @@ function onlineLobbyHub(scope){
     const guestToggle=isFriendly?'<button type="button" class="btn quiet" data-action="toggle-online-guest">'+(onlineGuestMode?'دخول عضو مسجّل':'دخول سريع كضيف')+'</button>':'';
     const guestForm=isFriendly && onlineGuestMode
       ?'<form id="online-guest-form" class="inline-form"><label class="field">نيك نيم الضيف<input name="guestNick" maxlength="18" required placeholder="مثلاً: MERO"></label><label class="field">الاسم (اختياري)<input name="guestFull" maxlength="26" placeholder="مروان"></label><button type="submit" class="btn primary">دخول كضيف</button></form>'
-      :'<p class="settings-hint">ادخل بأكونتك بالنيك نيم والباسورد عشان كرسيك والـ ١٣ ورقة بتوعك يبقوا مقفولين على موبايلك بس.</p><div class="action-bar"><a class="btn primary" href="#profile">'+icon('key',16)+'تسجيل الدخول / لاعب جديد</a>'+guestToggle+'</div>';
-    identityBar=panel('online-auth-gate',boxHead(acc?.mustChange?'مطلوب تغيير الباسورد الافتراضية أولاً':'هويتك على الترابيزة الأونلاين','key')+(acc?.mustChange?'<div class="action-bar"><a class="btn primary" href="#profile">تغيير باسورد 1234 الآن</a></div>':guestForm));
+      :'<p class="settings-hint">ادخل بأكونتك بالنيك نيم والـ PIN (٤ أرقام) عشان كرسيك والـ ١٣ ورقة بتوعك يبقوا مقفولين على موبايلك بس.</p><div class="action-bar"><a class="btn primary" href="#profile">'+icon('key',16)+'تسجيل الدخول / لاعب جديد</a>'+guestToggle+'</div>';
+    identityBar=panel('online-auth-gate',boxHead(acc?.mustChange?'مطلوب تعيين الـ PIN الخاص بك أولاً':'هويتك على الترابيزة الأونلاين','key')+(acc?.mustChange?'<div class="action-bar"><a class="btn primary" href="#profile">تعيين الـ PIN بدل 1234 الآن</a></div>':guestForm));
   }
 
   const rooms=activeOnlineRoomsList(scope);
@@ -2269,7 +2596,7 @@ function onlineLobbyHub(scope){
 
     return leagueBackBar+identityBar+errLine()+panel('online-room-panel',
       boxHead((isFriendly?'ترابيزة ودّية أونلاين':'ترابيزة دوري أونلاين')+' · كود '+currentRoom.code,'globe',
-        '<div class="row-actions"><button type="button" class="btn quiet compact-btn" data-action="copy-room-code" data-value="'+esc(currentRoom.code)+'">'+icon('copy',14)+'نسخ الكود</button><button type="button" class="btn quiet compact-btn" data-action="exit-room">خروج للوبي</button></div>')+
+        '<div class="row-actions"><button type="button" class="btn primary compact-btn" data-action="share-room-wa" data-id="'+esc(currentRoom.code)+'" data-value="'+esc(currentRoom.scope)+'">'+icon('share',14)+'دعوة واتساب</button><button type="button" class="btn quiet compact-btn" data-action="copy-room-link" data-id="'+esc(currentRoom.code)+'" data-value="'+esc(currentRoom.scope)+'">'+icon('copy',14)+'نسخ اللينك</button><button type="button" class="btn quiet compact-btn" data-action="exit-room">خروج للوبي</button></div>')+
       '<div class="room-meta-strip"><span>🃏 الحجم: <strong>'+onlineLengthMeta(currentRoom.lengthMode).title+'</strong> ('+onlineLengthMeta(currentRoom.lengthMode).desc+')</span><span>⏱ تايمر الدور: <strong>'+fmt(currentRoom.timerSec)+' ثانية</strong></span>'+(currentRoom.seasonNumber?'<span>🏆 '+esc(seasonTitle(currentRoom.seasonNumber,state))+'</span>':'<span>☕ قعدة ودّية</span>')+'</div>'+
       seatsGrid+
       '<div class="action-bar">'+
@@ -2516,26 +2843,6 @@ function reportFor(id){
   return playerTrophies(id,completedLeagueGames(records.games),records.ongoing);
 }
 
-function cardGallery(){
-  const requested=routePlayer(pageId());
-  const active=Object.hasOwn(leagueCards,requested)?requested:'zezo';
-  const saved=savedCardEdition(state,active);
-  const playerLinks=Object.keys(leagueCards).map(id=>
-    '<a class="art-player" href="#cards/'+playerRoute(id)+'" '+(id===active?'aria-current="page"':'')+'>'+artPortrait(id)+
-    '<span><strong>'+name(id)+'</strong></span></a>'
-  ).join('');
-  const choices=Object.entries(deckEditions).map(([edition,label],index)=>{
-    const selected=edition===saved;
-    return '<button type="button" class="art-option" id="art-'+active+'-'+edition+'" data-action="card-edition" data-id="'+active+'" data-value="'+edition+'" '+
-      'aria-label="'+label+' · '+name(active)+'" aria-pressed="'+selected+'">'+artPortrait(active,edition)+
-      '<span class="art-caption"><span class="edition-number">'+fmt(index+1)+'</span><strong>'+label+'</strong>'+
-      (selected?'<span class="art-tick" aria-hidden="true">'+icon('check',16)+'</span>':'')+'</span></button>';
-  }).join('');
-  return title('أشكال كروت اللعيبة','اختار لاعب، ودوس على الشكل اللي تحبّه علشان يتحفظ على كارته.','<a class="btn quiet" href="#league">'+icon('trophy',17)+'ترتيب الدوري</a>')+
-    '<div class="art-gallery">'+panel('art-roster',boxHead('اختار اللاعب','people')+'<div class="art-players" role="navigation" aria-label="لاعيبة الدوري">'+playerLinks+'</div>')+
-    panel('art-comparison',boxHead(name(active),'cards')+
-      '<div class="art-choices" role="group" aria-label="اختار شكل كارت '+name(active)+'">'+choices+'</div>'+trophyLine(active,reportFor(active)))+'</div>';
-}
 
 function memberCard(p,stats,note=''){
   const on=pick.includes(p.id);
@@ -2666,32 +2973,18 @@ function playerRecordsPage(){
   ).join('')+'</div>';
 
   const hasCustomArt=Object.hasOwn(leagueCards,id);
+  if(playerSubTab!=='stats')playerSubTab='career';
   const tabDefs=[
     ['career','history','المسيرة والبُولات'],
-    ['stats','chart','أرقامه وكولاته'],
-    ...(hasCustomArt?[['card','cards','شكل الكارت']]:[])
+    ['stats','chart','أرقامه وكولاته']
   ];
-  if(!hasCustomArt && playerSubTab==='card')playerSubTab='career';
-  const subTabs='<div class="hub-tabs cols-'+tabDefs.length+'" role="tablist" aria-label="تفاصيل اللاعب">'+tabDefs.map(([k,ic,lbl])=>
+  const subTabs='<div class="hub-tabs cols-2" role="tablist" aria-label="تفاصيل اللاعب">'+tabDefs.map(([k,ic,lbl])=>
     '<button type="button" class="hub-tab'+(playerSubTab===k?' is-active':'')+'" data-action="player-subtab" data-value="'+k+'" aria-pressed="'+(playerSubTab===k)+'">'+icon(ic,16)+'<span>'+lbl+'</span></button>'
   ).join('')+'</div>';
 
   const records=savedLeagueScores(state), games=completedLeagueGames(records.games);
   const unfinished=records.ongoing.filter(g=>g.seats.includes(id) && !isFillerSeat(g,id));
   const report=playerTrophies(id,games,unfinished,true);
-
-  if(playerSubTab==='card' && hasCustomArt){
-    const saved=savedCardEdition(state,id);
-    const choices=Object.entries(deckEditions).map(([edition,label],index)=>{
-      const selected=edition===saved;
-      return '<button type="button" class="art-option" id="art-'+id+'-'+edition+'" data-action="card-edition" data-id="'+id+'" data-value="'+edition+'" '+
-        'aria-label="'+label+' · '+name(id)+'" aria-pressed="'+selected+'">'+artPortrait(id,edition)+
-        '<span class="art-caption"><span class="edition-number">'+fmt(index+1)+'</span><strong>'+label+'</strong>'+
-        (selected?'<span class="art-tick" aria-hidden="true">'+icon('check',16)+'</span>':'')+'</span></button>';
-    }).join('');
-    return title('سجل اللاعبين','تاريخ كل لاعب وأرقامه وشكل كارته في صفحة واحدة.')+playerStrip+subTabs+
-      panel('art-comparison',boxHead('اختار رسمة كارت '+name(id),'cards')+'<div class="art-choices" role="group" aria-label="اختار شكل كارت '+name(id)+'">'+choices+'</div>'+trophyLine(id,report));
-  }
 
   if(playerSubTab==='stats'){
     const anReport=computeAnalytics(games,{includeFriendly:false,memberIds:allRoster(state).map(p=>p.id)});
@@ -2713,7 +3006,7 @@ function playerRecordsPage(){
       '</div>':'';
     const callBody=callRow?callStatKinds.map(key=>'<tr><th scope="row"><bdi lang="en">'+statCallName(key)+'</bdi></th>'+callStatCells(callRow,key)+'</tr>').join(''):'';
     const callCard=callRow?panel('call-stat-card',boxHead('تفصيل كولات '+name(id),'cards','<span class="call-round-count">'+nTag(callRow.wins+callRow.losses)+' راوند</span>')+callStatTable('كولات '+name(id),'الكول',callBody)):'';
-    return title('سجل اللاعبين','تاريخ كل لاعب وأرقامه وشكل كارته في صفحة واحدة.')+playerStrip+subTabs+
+    return title('سجل اللاعبين','تاريخ كل لاعب ومواسمه وتفصيل أرقامه وكولاته.')+playerStrip+subTabs+
       panel('player-deep',boxHead('ملخّص أداء '+name(id),'chart')+
         '<div class="player-deep-top"><div><small>آخر البُولات (الفورمة)</small><div class="form-strip">'+formBadges+'</div></div>'+
         '<div class="dist-wrap"><small>توزيع المراكز (K / S / U / Z)</small><div class="dist-bar">'+distBar+'</div></div></div>'+detailCards)+callCard;
@@ -2723,10 +3016,12 @@ function playerRecordsPage(){
   const fillerMatches=allMatches.filter(({game})=>isFillerSeat(game,id));
   const matches=allMatches.filter(({game})=>!isFillerSeat(game,id));
   const official=matches.filter(({game})=>!hasGuest(game) && !game.exhibition && (!game.titlePlayoff || game.leaguePlayers?.includes(id)));
-  const cardBtn=hasCustomArt
-    ?'<button type="button" class="profile game-card" data-action="player-subtab" data-value="card" aria-label="تغيير شكل كارت '+name(id)+'">'+playingCardArt(id)+'</button>'
+  const isMineCard=hasCustomArt && isMeId(id);
+  const cardBtn=isMineCard
+    ?'<button type="button" class="profile game-card" data-action="open-profile-cosmetics" aria-label="تخصيص شكل كارتك من البروفايل" title="تخصيص شكل كارتك من البروفايل">'+playingCardArt(id)+'</button>'
     :'<div class="profile game-card">'+playingCardArt(id)+'</div>';
-  const portrait='<div class="player-card-stack career-portrait">'+championshipStars(id)+cardBtn+trophyLine(id,report)+'</div>';
+  const editMyCardNote=isMineCard?'<button type="button" class="text-btn career-card-link" data-action="open-profile-cosmetics">'+icon('palette',14)+'تغيير رسمة الكارت من البروفايل</button>':'';
+  const portrait='<div class="player-card-stack career-portrait">'+championshipStars(id)+cardBtn+editMyCardNote+trophyLine(id,report)+'</div>';
   const counts=placeLabels.map((label,i)=>'<span>'+label+' <strong>'+fmt(official.filter(m=>m.place===i).length)+'</strong></span>').join('');
   const seasons=(state.seasons||[{number:1}]).slice().reverse().map(season=>{
     const rows=seasonTable(state,null,season.number);
@@ -2751,7 +3046,7 @@ function playerRecordsPage(){
   const historyList=matches.slice().reverse().map(m=>renderCareerRow(m,false)).join('');
   const fillerSection=fillerMatches.length?panel('career-games career-fillers',boxHead('كمالة عدد (لا تُحتسب)','people','<span class="chip">'+nTag(fillerMatches.length)+'</span>')+fillerMatches.slice().reverse().map(m=>renderCareerRow(m,true)).join('')):'';
   const live=unfinished.map(g=>'<a class="career-match" href="'+(g===state.active?'#ledger':g.stage==='archive'?'#rounds/'+esc(g.id):'#history')+'"><strong>'+(g.stage==='archive'?'راوندات محفوظة':g===state.active?'بُولة شغّالة':'بُولة موقوفة')+'</strong><small>'+dateText(g.startedAt)+' · '+fmt(g.rounds.length)+' راوند متسجّل</small></a>').join('');
-  return title('سجل اللاعبين','تاريخ كل لاعب وأرقامه وشكل كارته في صفحة واحدة.')+playerStrip+subTabs+
+  return title('سجل اللاعبين','تاريخ كل لاعب ومواسمه وتفصيل أرقامه وكولاته.')+playerStrip+subTabs+
     '<div class="career-layout"><aside>'+portrait+
       panel('career-seasons',boxHead('مواسم الدوري','crown')+seasons)+'</aside><div class="career-content">'+
       panel('career-overview',boxHead('حصيلة '+name(id),'chart')+'<div class="career-summary"><span>كل البُولات <strong>'+fmt(matches.length)+'</strong></span><span>بُولات الدوري المحتسبة <strong>'+fmt(official.length)+'</strong></span><span>بطولات الدوري <strong>'+fmt(titleCount(state,id))+'</strong></span></div><div class="career-summary">'+counts+'</div>')+
@@ -3464,11 +3759,18 @@ function settings(){
           '<div class="pref-seg"><div><strong>شكل الأرقام</strong><small>اختار عرض السكور والنقط بأرقام عربي أو إنجليزي.</small></div><div class="seg-group" role="group">'+numOpts+'</div></div>'+
         '</div>');
   }else if(tab==='gameplay'){
-    body=panel('gameplay-panel',boxHead('الصوت والتفاعل','volume')+
+    const cardPlayOpts=[
+      ['double','ضغطتين (أمان)'],
+      ['swipe','سحب لفوق ↑'],
+      ['single','ضغطة سريعة']
+    ].map(([k,l])=>'<button type="button" class="seg-btn'+((prefs.cardPlayMode||'double')===k?' is-active':'')+'" data-action="set-pref" data-id="cardPlayMode" data-value="'+k+'" aria-pressed="'+((prefs.cardPlayMode||'double')===k)+'">'+l+'</button>').join('');
+    body=panel('gameplay-panel',boxHead('اللعب والصوت والتفاعل','volume')+
       '<div class="pref-list">'+
-        prefToggle('soundFx','المؤثرات الصوتية','أصوات خفيفة عند تثبيت الكولات، اعتماد الراوند، Only Win، الصعايدة، والتتويج.')+
-        prefToggle('haptics','الاهتزاز (Haptic Feedback)','هزّة خفيفة على الموبايل وقت الضغط على أزرار اللعب.')+
-        prefToggle('wakeLock','إبقاء الشاشة مفتوحة وقت اللعب','يمنع شاشة الموبايل تقفل لوحدها وإنت بتسجّل على الترابيزة.')+
+        '<div class="pref-seg is-stacked"><div><strong>طريقة رمي الكارت في الأونلاين</strong><small>ضغطتين (أول لمسة ترفع الكارت والتانية ترميه)، أو سحب الكارت لفوق من غير ضغط، أو ضغطة واحدة فورية.</small></div><div class="seg-group is-full-width" role="group">'+cardPlayOpts+'</div></div>'+
+        prefToggle('soundFx','المؤثرات الصوتية وتكتكة التايمر','أصوات تفنيط الورق، الرمي، وتكتكة آخر ٥ ثواني في دورك على الآيفون والأندرويد.')+
+        prefToggle('muteBanter','كتم الشات السريع والإيموجيز','إخفاء فقاعات الشات السريع وصوتها على الترابيزة الأونلاين.')+
+        prefToggle('haptics','الاهتزاز (Haptic Feedback)','هزّة خفيفة على الأندرويد وقت الضغط على أزرار اللعب.')+
+        prefToggle('wakeLock','إبقاء الشاشة مفتوحة وقت البولة','مُفعّل تلقائيًا لمنع قفل شاشة الموبايل طول ما البولة شغّالة.')+
         prefToggle('showPrediction','توقّع البُولة قبل البداية','يعرض نسب الفوز وتاريخ المواجهات بين الأربعة في شاشة ترتيب القعدة.')+
       '</div>'+
       '<div class="pref-actions">'+btn('test-sound','اختبار الصوت','quiet','volume')+'</div>');
@@ -3508,7 +3810,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v81</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v84</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -3797,14 +4099,21 @@ function suitButtons(id,selected,exclude,actionName,ariaLabel){
   }).join('');
   return '<div class="call-detail call-suits" role="group" aria-label="'+ariaLabel+' للاعب '+name(id)+'"><span>اللون</span><div class="suit-buttons">'+items+'</div></div>';
 }
-function bidPad(g,id){
+function malakshPhrase(n){
+  if(n===0)return 'ملكش صفر ('+fmt(0)+')';
+  if(n===1)return 'ملكش واحدة ('+fmt(1)+')';
+  if(n===2)return 'ملكش اتنين ('+fmt(2)+')';
+  return 'ملكش '+fmt(n);
+}
+function bidPad(g,id,forbiddenBid=null){
   const call=g.draft.calls[id],n=integer(call.bid),[min,max]=bidLimits(g,id);
   const fixed=call.role==='dash';
   const activeVal=fixed?0:n;
   const numBtn=(num,extraClass='')=>{
     const on=activeVal===num;
+    const isForb=forbiddenBid===num;
     const disabled=fixed?num!==0:(num<min||num>max);
-    return '<button type="button" class="bid-num'+(extraClass?' '+extraClass:'')+(on?' is-selected':'')+'" id="bid-'+esc(id)+'-'+num+'" data-action="set-bid" data-id="'+esc(id)+'" data-value="'+num+'" aria-label="'+fmt(num)+' لمّات للاعب '+name(id)+'" aria-pressed="'+on+'"'+(disabled?' disabled':'')+'>'+fmt(num)+'</button>';
+    return '<button type="button" class="bid-num'+(extraClass?' '+extraClass:'')+(on?' is-selected':'')+(isForb?' is-forb-hint':'')+'" id="bid-'+esc(id)+'-'+num+'" data-action="set-bid" data-id="'+esc(id)+'" data-value="'+num+'" aria-label="'+fmt(num)+' لمّات للاعب '+name(id)+'" aria-pressed="'+on+'"'+(isForb?' title="'+malakshPhrase(num)+' (يخلي المجموع ١٣)"':'')+(disabled?' disabled':'')+'>'+fmt(num)+'</button>';
   };
   const topRow=[1,2,3,4,5,6].map(x=>numBtn(x)).join('');
   const botRow=[7,8,9,10,11,12].map(x=>numBtn(x)).join('');
@@ -3813,7 +4122,7 @@ function bidPad(g,id){
     '<div class="bid-mid"><div class="bid-row">'+topRow+'</div><div class="bid-row">'+botRow+'</div></div>'+
     numBtn(13,'bid-thirteen')+'</div>';
 }
-function playerCallRow(g,id,risk,position,previewRole){
+function playerCallRow(g,id,risk,position,previewRole,order=[]){
   const call=g.draft.calls[id],spec=currentSpec(g),isChanger=changeCaller(g)===id;
   const choices=availableRoles(g,id),avoid=g.draft.avoidSeats?.includes(id)===true;
   const dash=choices.includes('dash')?callButton(id,'dash',call.role):'';
@@ -3830,11 +4139,29 @@ function playerCallRow(g,id,risk,position,previewRole){
   const otherCalls=choices.filter(role=>role!=='dash').map(role=>callButton(id,role,selected)).join('')+riskButton(id,isRisk,call.role==='dash');
   const pickedBid=integer(call.bid);
   const bidPill=pickedBid!==null?'<span class="picked-bid-pill">'+fmt(pickedBid)+'</span>':'<span class="picked-bid-pill is-empty">—</span>';
-  return '<div class="call-row compact-call'+(avoid?' has-avoid':'')+'" id="call-entry-'+esc(id)+'" role="group" aria-labelledby="call-player-'+esc(id)+'">'+
+
+  const otherIds=(order.length?order:g.seats).filter(x=>x!==id);
+  const otherBids=otherIds.map(x=>integer(g.draft.calls[x]?.bid));
+  let forbiddenBid=null, malakshBanner='';
+  if(otherBids.length===3 && otherBids.every(v=>v!==null)){
+    const othersSum=otherBids.reduce((a,b)=>a+b,0);
+    const cand=13-othersSum;
+    if(cand>=0 && cand<=13 && (pickedBid===null || position===3 || pickedBid===cand)){
+      forbiddenBid=cand;
+      const hit13=pickedBid===cand;
+      malakshBanner='<div class="malaksh-banner'+(hit13?' is-hit13':'')+'" role="status">'+
+        '<span>🚫 '+malakshPhrase(cand)+'</span>'+
+        '<small>'+(hit13?'المجموع كده ١٣ — غيّر الرقم':'مجموع التلاتة '+fmt(othersSum)+' من '+fmt(13))+'</small>'+
+      '</div>';
+    }
+  }
+
+  return '<div class="call-row compact-call'+(avoid?' has-avoid':'')+(malakshBanner?' has-malaksh':'')+'" id="call-entry-'+esc(id)+'" role="group" aria-labelledby="call-player-'+esc(id)+'">'+
+    malakshBanner+
     '<div class="call-entry-top"><div class="call-identity"><span id="call-player-'+esc(id)+'">'+person(id,false)+'</span><div class="call-turn-row"><small class="call-turn">'+callTurns[position]+'</small>'+fillerBadge(isFillerSeat(g,id))+'</div></div>'+
     '<div class="call-declarations">'+dash+avoidButton+toggle+bidPill+'</div></div>'+
     '<div class="call-roles compact-roles" role="group" aria-label="نوع الكول للاعب '+name(id)+'">'+otherCalls+'</div>'+
-    '<div class="bid-entry-full">'+bidPad(g,id)+hint+'</div>'+
+    '<div class="bid-entry-full">'+bidPad(g,id,forbiddenBid)+hint+'</div>'+
     (color||riskNote?'<div class="call-extra">'+color+riskNote+'</div>':'')+'</div>';
 }
 function colorHolderPicker(g){
@@ -3888,8 +4215,33 @@ function callsPage(){
     :riskUnneeded
     ?'<p class="risk-required-note">'+icon('info',16)+'<span>المجموع '+fmt(risk.total)+' ومفيش ريسك في الراوند ده — شيل <bdi lang="en">Call Risk</bdi> من '+name(risk.player)+'.</span></p>'
     :'';
+  const bidNums=order.map(id=>integer(g.draft.calls[id]?.bid));
+  const enteredCnt=bidNums.filter(v=>v!==null).length;
+  const liveSum=bidNums.reduce((a,v)=>a+(v??0),0);
+  let liveStateCls='is-building', liveStatusTxt='اتحدد '+fmt(enteredCnt)+' من '+fmt(4);
+  if(enteredCnt===3){
+    const remForb=13-liveSum;
+    liveStatusTxt=(remForb>=0 && remForb<=13)?('فاضل الرابع · '+malakshPhrase(remForb)):('مجموع التلاتة '+fmt(liveSum));
+    liveStateCls='is-three';
+  }else if(enteredCnt===4){
+    if(liveSum===13){
+      liveStateCls='is-eq13';
+      liveStatusTxt='ما ينفعش ١٣ — عدّل طلب';
+    }else if(liveSum>13){
+      liveStateCls='is-over';
+      liveStatusTxt='أوفر (+'+fmt(liveSum-13)+')'+(risk.requiredLevel>0?' · ريسك ×'+fmt(risk.requiredLevel):'');
+    }else{
+      liveStateCls='is-under';
+      liveStatusTxt='أندر (-'+fmt(13-liveSum)+')'+(risk.requiredLevel>0?' · ريسك ×'+fmt(risk.requiredLevel):'');
+    }
+  }
+  const liveBidsBar='<div class="live-bids-bar '+liveStateCls+'" role="status" aria-live="polite">'+
+    '<div class="lbb-sum"><span>مجموع الطلبات</span><strong dir="ltr">'+fmt(liveSum)+' <i>/ '+fmt(13)+'</i></strong></div>'+
+    '<span class="lbb-tag">'+liveStatusTxt+'</span>'+
+  '</div>';
+
   const earlyBtn=g.rounds.length?btn('end-game-early','إنهاء البولة الآن على آخر سكور','quiet','flag'):'';
-  const sheet=panel('call-sheet',boxHead('كولات اللاعبين','cards')+review+'<div class="call-players">'+order.map((id,i)=>playerCallRow(g,id,risk,i,preview.calls[id].role)).join('')+'</div>'+
+  const sheet=panel('call-sheet',boxHead('كولات اللاعبين','cards')+liveBidsBar+review+'<div class="call-players">'+order.map((id,i)=>playerCallRow(g,id,risk,i,preview.calls[id].role,order)).join('')+'</div>'+
     pending+leadBanner+riskBanner+errLine()+'<div class="stack-actions">'+btn('lock','تثبيت الكولات','primary','lock',leadMissing||riskMissing||riskUnneeded?'disabled':'')+earlyBtn+'</div>');
   let colorBanner='';
   if(spec.kind==='color'){
@@ -3981,7 +4333,15 @@ function resultsPage(){
   const holderChoice=options.length && !options.includes(chosen);
   const seats=roundSeats(g),round=g.draft;
   const factor=roundWarnings(seats,round,g.rounds.at(-1),g.rounds.at(-2),spec,g.rounds).factor;
-  const tally='<div class="arena-tally" role="status"><b>'+fmt(4-remaining)+' / ٤</b><small>نتايج اتحددت</small></div>';
+  const hasAnyLoss=g.seats.some(id=>g.draft.results[id]?.outcome==='loss');
+  const canRestWin=remaining>0 && remaining<4 && hasAnyLoss;
+  const restQuickBtns=remaining>0
+    ?'<div class="arena-rest-btns" role="group" aria-label="استكمال نتائج الباقيين">'+
+      '<button type="button" class="rest-outcome-btn is-win" data-action="rest-outcome" data-value="win"'+(canRestWin?'':' disabled title="حدّد الخسران الأول عشان الباقي يكسب"')+'>الباقي كسب</button>'+
+      '<button type="button" class="rest-outcome-btn is-loss" data-action="rest-outcome" data-value="loss">'+(remaining===4?'الكل خسر':'الباقي خسر')+'</button>'+
+    '</div>'
+    :'<small>نتايج اتحددت</small>';
+  const tally='<div class="arena-tally" role="status"><b>'+fmt(4-remaining)+' / ٤</b>'+restQuickBtns+'</div>';
   const invalidTally='<div class="arena-tally is-invalid" role="alert"><b>ما ينفعش الكل يكسب</b><small>لازم واحد على الأقل خسران</small></div>';
   const action=remaining?tally:allWon?invalidTally:pendingDouble||holderChoice?btn('arena-options',pendingDouble?'اختار توزيع الدابل':'اختار إعادة اللون','quiet') :
     btn('record','اعتماد نتيجة الراوند','primary arena-approve','check');
@@ -4565,6 +4925,7 @@ function render(options={}){
   else if(page==='resume')view=resumePicker();
   else if(page==='home'||page==='league')view=league();
   else if(page==='friendly')view=friendlyPage();
+  else if(page==='join')view=joinRoomPage();
   else if(page==='online')view=onlinePage();
   else if(page==='archive')view=archivePage();
   else if(page==='analytics')view=analyticsPage();
@@ -4572,7 +4933,7 @@ function render(options={}){
   else if(page==='matchups'){if(pageId())analyticsMatchups=matchupSelection(pageId());analyticsTab='matchups';view=analyticsPage();}
   else if(page==='stats'){if(pageId())analyticsGraphGame=pageId();analyticsTab='graphs';view=analyticsPage();}
   else if(page==='players')view=playerRecordsPage();
-  else if(page==='cards'){if(pageId())activePlayerId=routePlayer(pageId())||activePlayerId;playerSubTab='card';view=playerRecordsPage();}
+  else if(page==='cards'){profileTab='cosmetics';view=profilePage();}
   else if(page==='trophies')view=trophiesPage();
   else if(page==='trophy-designs'){if(pageId()&&Object.hasOwn(artGroups,pageId()))trophyDesignGroup=pageId();trophyView='designs';view=trophiesPage();}
   else if(page==='history')view=history();
@@ -4709,6 +5070,13 @@ function openSavedGame(id){
   transaction(s=>continueSavedGame(s,id,parkGameId),open);
 }
 app.addEventListener('click',event=>{
+  if(onlinePreviewOpen && !event.target.closest('.pk-card,.pk-gear-popup,.pk-gear-btn,.pk-banter-popup,.pk-banter-btn')){
+    let closed=false;
+    if(onlineArmedCard){onlineArmedCard='';closed=true;}
+    if(onlineSettingsOpen){onlineSettingsOpen=false;closed=true;}
+    if(onlineBanterOpen){onlineBanterOpen=false;closed=true;}
+    if(closed && !event.target.closest('[data-action]')){render();return;}
+  }
   if(event.target.closest('[data-stop-modal]') && !event.target.closest('[data-action]'))return;
   const b=event.target.closest('[data-action]');if(!b||b.disabled)return;
   if(b.dataset.action==='close-league-modals' && event.target.closest('[data-stop-modal]') && !event.target.closest('.bola-modal-x'))return;
@@ -5015,10 +5383,69 @@ app.addEventListener('click',event=>{
   if(action==='creator-format'){if(creatorDraft){creatorDraft.format=v;render();}return;}
   if(action==='creator-playmode'){if(creatorDraft){creatorDraft.playMode=v;render();}return;}
   if(action==='creator-mult'){if(creatorDraft){creatorDraft.multiplier=Number(v)||1;render();}return;}
-  if(action==='auth-mode'){authMode=v==='register'?'register':'login';errors='';render();return;}
-  if(action==='pick-login-alias'){authLoginPick=v||'';errors='';render();return;}
-  if(action==='profile-tab'){profileTab=v||'identity';errors='';render();return;}
-  if(action==='auth-logout'){writeLocalSession(null);playerHubTouched=false;trophyHubTouched=false;analyticsPlayer='';onlinePreviewOpen=false;errors='';notify('تم تسجيل الخروج.');render();return;}
+  if(action==='open-profile-cosmetics'){profileTab='cosmetics';navPage('profile');return;}
+  if(action==='auth-mode'){authMode=v==='register'?'register':'login';pinLoginBuf='';errors='';render();return;}
+  if(action==='pick-login-alias'){authLoginPick=v||'';pinLoginBuf='';errors='';render();return;}
+  if(action==='toggle-legacy-pass'){authLegacyPassMode=!authLegacyPassMode;pinLoginBuf='';errors='';render();return;}
+  if(action==='pin-reset-setup'){pinSetupFirst='';pinSetupConfirm='';errors='';render();return;}
+  if(action==='pin-fill-default'){
+    if(!authLoginPick){problem('اختار اسمك الأول من الشريط فوق.');return;}
+    attemptPinLogin(authLoginPick,DEFAULT_PASS_CODE);
+    return;
+  }
+  if(action==='pin-key'){
+    errors='';
+    haptic(6);
+    playUiSound('click');
+    const applyKey=cur=>{
+      if(v==='clear')return '';
+      if(v==='back')return cur.slice(0,-1);
+      if(/^[0-9]$/.test(v) && cur.length<4)return cur+v;
+      return cur;
+    };
+    if(id==='login'){
+      pinLoginBuf=applyKey(pinLoginBuf);
+      if(pinLoginBuf.length===4){
+        if(authLoginPick){attemptPinLogin(authLoginPick,pinLoginBuf);return;}
+      }
+      render();
+      return;
+    }
+    if(id==='setup-first'){
+      pinSetupFirst=applyKey(pinSetupFirst);
+      if(pinSetupFirst.length===4){
+        if(pinSetupFirst===DEFAULT_PASS_CODE){
+          pinSetupFirst='';
+          playUiSound('nope');
+          problem('اختار PIN مختلف عن 1234 عشان تأمّن حسابك.');
+          return;
+        }
+        pinSetupConfirm='';
+      }
+      render();
+      return;
+    }
+    if(id==='setup-confirm'){
+      pinSetupConfirm=applyKey(pinSetupConfirm);
+      if(pinSetupConfirm.length===4){
+        const curAcc=loggedInAccount();
+        if(!curAcc)return;
+        if(pinSetupConfirm!==pinSetupFirst){
+          pinSetupConfirm='';
+          playUiSound('nope');
+          problem('الأربع أرقام مش مطابقين للـ PIN اللي اخترته — اكتبه تاني للتأكيد.');
+          return;
+        }
+        completeFirstPinSetup(curAcc,pinSetupConfirm);
+        return;
+      }
+      render();
+      return;
+    }
+    return;
+  }
+  if(action==='profile-tab'){profileTab=['identity','cosmetics','security'].includes(v)?v:'identity';errors='';render();return;}
+  if(action==='auth-logout'){writeLocalSession(null);pinLoginBuf='';pinSetupFirst='';pinSetupConfirm='';playerHubTouched=false;trophyHubTouched=false;analyticsPlayer='';onlinePreviewOpen=false;errors='';notify('تم تسجيل الخروج.');render();return;}
   if(action==='clear-profile-photo'){
     const acc=loggedInAccount();if(!acc)return;
     transaction(s=>{
@@ -5042,7 +5469,7 @@ app.addEventListener('click',event=>{
     return;
   }
   if(action==='reset-member-pass'){
-    if(!idMap[id] || !window.confirm('إعادة باسورد '+playerName(id)+' للوضع الافتراضي (1234)؟ هيُطلب منه تغييرها أول ما يدخل.'))return;
+    if(!idMap[id] || !window.confirm('إعادة الـ PIN الخاص بـ '+playerName(id)+' للوضع الافتراضي (1234)؟ هيُطلب منه يختار PIN جديد أول ما يدخل.'))return;
     transaction(s=>{
       s.accounts??={};
       const cur=getAccount(s,id);
@@ -5051,7 +5478,7 @@ app.addEventListener('click',event=>{
       cur.updatedAt=new Date().toISOString();
       s.accounts[id]=cur;
       queueAccountSync(s,cur,cur.updatedAt);
-    },()=>notify('رجعت باسورد '+playerName(id)+' إلى 1234.'),{recordUndo:false});
+    },()=>notify('رجع الـ PIN الخاص بـ '+playerName(id)+' إلى 1234.'),{recordUndo:false});
     return;
   }
   if(action==='toggle-online-guest'){onlineGuestMode=!onlineGuestMode;render();return;}
@@ -5239,11 +5666,138 @@ app.addEventListener('click',event=>{
     notify('خرجت للوبي — تقدر تكمّل البولة أو تمسحها في أي وقت.');
     render();return;
   }
+  if(action==='share-room-wa'){shareRoomWhatsApp(id||v,v||'friendly');return;}
+  if(action==='copy-room-link'){
+    const url=buildRoomInviteUrl(id||v,v||'friendly');
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>notify('اتنسخ لينك الدعوة المباشر للترابيزة!'),()=>notify(url));
+    else notify(url);
+    return;
+  }
+  if(action==='retry-join-sync'){
+    pendingJoinCode=String(v||'').trim().toUpperCase();
+    scheduleLeagueSync();
+    render();
+    return;
+  }
   if(action==='toggle-online-sheet'){onlineSheetOpen=!onlineSheetOpen;render();return;}
   if(action==='close-online-sheet'){onlineSheetOpen=false;render();return;}
-  if(action==='toggle-online-gear'){onlineSettingsOpen=!onlineSettingsOpen;render();return;}
+  if(action==='toggle-online-gear'){onlineSettingsOpen=!onlineSettingsOpen;if(onlineSettingsOpen)onlineBanterOpen=false;render();return;}
+  if(action==='toggle-online-banter'){onlineBanterOpen=!onlineBanterOpen;if(onlineBanterOpen)onlineSettingsOpen=false;render();return;}
+  if(action==='send-online-banter'){
+    onlineBanterOpen=false;
+    sendOnlineMatchAction({type:'banter',key:String(v||'')});
+    render();
+    return;
+  }
+  if(action==='toggle-mute-banter'){const curM=readPrefs().muteBanter;savePrefs({muteBanter:!curM});render();return;}
+  if(action==='set-card-play-mode'){
+    if(['double','swipe','single'].includes(v)){
+      onlineArmedCard='';
+      savePrefs({cardPlayMode:v});
+      render();
+    }
+    return;
+  }
+  if(action==='toggle-quick-sort'){
+    const next=!currentTableCardPrefs().sortAsc;
+    savePrefs({sortAsc:next});
+    const acc=loggedInAccount();
+    if(acc){
+      transaction(s=>{
+        s.accounts??={};const curA=getAccount(s,acc.id);curA.sortAsc=next;curA.updatedAt=new Date().toISOString();
+        s.accounts[acc.id]=curA;queueAccountSync(s,curA,curA.updatedAt);
+      },null,{recordUndo:false});
+    }else render();
+    return;
+  }
+  if(action==='toggle-quick-fourcol'){
+    const next=!currentTableCardPrefs().fourColor;
+    savePrefs({fourColor:next});
+    const acc=loggedInAccount();
+    if(acc){
+      transaction(s=>{
+        s.accounts??={};const curA=getAccount(s,acc.id);curA.fourColor=next;curA.updatedAt=new Date().toISOString();
+        s.accounts[acc.id]=curA;queueAccountSync(s,curA,curA.updatedAt);
+      },null,{recordUndo:false});
+    }else render();
+    return;
+  }
+  if(action==='toggle-quick-numerals'){
+    const next=readPrefs().numerals==='en'?'ar':'en';
+    savePrefs({numerals:next});
+    render();
+    return;
+  }
+  if(action==='toggle-quick-wakelock'){
+    const next=!readPrefs().wakeLock;
+    savePrefs({wakeLock:next});
+    syncWakeLock(next);
+    render();
+    return;
+  }
   if(action==='toggle-force-landscape'){onlineForceLandscape=!onlineForceLandscape;render();return;}
   if(action==='toggle-quick-sound'){const cur=readPrefs().soundFx;savePrefs({soundFx:!cur});render();return;}
+  if(action==='online-rematch'){
+    const m=liveOnlineMatch;
+    if(!m)return;
+    if(m.code==='DEMO'){
+      startPracticeDemoMatch();
+      return;
+    }
+    const prevRoom=state.onlineRooms?.[m.code];
+    const baseSeats=(prevRoom?.seats?.every(Boolean)?prevRoom.seats:m.seats).map(s=>({
+      kind:s.kind||'member',
+      id:s.id,
+      name:s.name,
+      nickname:s.nickname,
+      ...(s.tokenCommit?{tokenCommit:s.tokenCommit}:{}),
+      ...(Number.isInteger(s.botTint)?{botTint:s.botTint}:{})
+    }));
+    const myIdent=currentOnlineIdentity(m.scope==='friendly');
+    const refreshedSeats=shuffled(baseSeats).map(s=>{
+      if(myIdent && s.kind!=='bot' && s.id===myIdent.id){
+        return {...s,deviceId:myIdent.deviceId,tokenCommit:myIdent.tokenCommit};
+      }
+      return s;
+    });
+    const newMatchId='online-'+String(m.code).toLowerCase()+'-'+Date.now().toString(36);
+    let enrichedRoom={
+      code:m.code,
+      scope:m.scope||'friendly',
+      seasonNumber:m.seasonNumber??null,
+      lengthMode:normalizeOnlineLength(m.lengthMode),
+      timerSec:m.timerSec||15,
+      hostId:myIdent?.id||refreshedSeats[0]?.id,
+      status:'playing',
+      matchId:newMatchId,
+      seats:refreshedSeats,
+      updatedAt:new Date().toISOString()
+    };
+    if(enrichedRoom.scope==='league'){
+      try{
+        const entry=leagueLineup(state,refreshedSeats.map(s=>s.id),{seasons:[m.seasonNumber||selectedSeason().number]});
+        enrichedRoom={...enrichedRoom,...entry};
+      }catch(err){
+        onlinePreviewOpen=false;
+        tryUnlockOrientation();
+        notify(err.message||'انتهى الدوري الحالي!');
+        navPage('league');
+        return;
+      }
+    }
+    onlineApiStart(enrichedRoom).then(started=>{
+      transaction(s=>{
+        s.onlineRooms??={};
+        const nowIso=new Date().toISOString();
+        s.onlineRooms[m.code]={...enrichedRoom,matchId:started.id,updatedAt:nowIso};
+        queueRoomSync(s,s.onlineRooms[m.code],nowIso);
+      },()=>{
+        notify('بدأت بولة جديدة بنفس القعدة مع تبديل الكراسي!');
+        applyIncomingOnlineMatch(started,{forceRender:true});
+      },{recordUndo:false});
+    }).catch(err=>problem(err.message));
+    return;
+  }
   if(action==='online-pick-num'){onlineBidNum=Number(v);render();return;}
   if(action==='online-pick-suit'){onlineBidSuit=String(v||'sans');render();return;}
   if(action==='online-dash'){sendOnlineMatchAction({type:'dash',yes:v==='yes'});return;}
@@ -5256,35 +5810,40 @@ app.addEventListener('click',event=>{
   if(action==='online-color-pick'){playUiSound('lock');sendOnlineMatchAction({type:'color_pick',bid:onlineBidNum,suit:onlineBidSuit});return;}
   if(action==='online-tap-card'){
     const cardCode=String(v||'');
+    const btnEl=b.closest('.pk-card');
     const cur=liveOnlineMatch?.cur;
     const vSeat=liveOnlineMatch?.viewerSeat??-1;
     const isMyTurn=cur?.phase==='playing' && cur.turnSeat===vSeat && !cur.trickPauseUntil && !cur.restartVote && !liveOnlineMatch?.seats?.[vSeat]?.botReplaced;
-    if(!isMyTurn)return;
-    const acc=loggedInAccount();
-    const myCurrent=sortHandCards(cur.myHand||[],Boolean(acc?.sortAsc));
-    const legal=legalCardsForHand(myCurrent,cur.trick);
-    if(!legal.includes(cardCode)){
-      playUiSound('nope');
-      haptic(20);
-      onlineNopeCard=cardCode;
-      clearTimeout(onlineNopeTimer);
-      onlineNopeTimer=setTimeout(()=>{onlineNopeCard='';const el=app.querySelector('.pk-card.is-nope');if(el)el.classList.remove('is-nope');},260);
-      const btnEl=b.closest('.pk-card');
-      if(btnEl){btnEl.classList.remove('is-nope');void btnEl.offsetWidth;btnEl.classList.add('is-nope');}
+    const playMode=readPrefs().cardPlayMode||'double';
+    if(playMode==='swipe'){
+      if(isMyTurn){
+        notify('اسحب الكارت لفوق ناحية الترابيزة لرميه ↑');
+        haptic(6);
+      }
       return;
     }
-    const slotIdx=Number(b.closest('.pk-card')?.dataset.slotIdx??6);
-    const cardCenterX=5.2+0.896*(slotIdx*(87.2/12)+6.4);
-    const dxCqw=(cardCenterX-50.0).toFixed(1)+'cqw';
-    onlineThrowCard={card:cardCode,dx:dxCqw,dy:'32cqh',rot:(slotIdx<6?'-11deg':'11deg'),startedAt:Date.now(),dur:260};
-    onlineLastLocalCardAt=Date.now();
-    playUiSound('card');
-    cur.myHand=(cur.myHand||[]).filter(c=>c!==cardCode);
-    cur.trick=[...(cur.trick||[]),{seat:vSeat,card:cardCode}];
-    cur.turnSeat=(vSeat+1)%4;
-    onlineLastTrickSig=liveOnlineMatch.id+':'+cur.roundIndex+':'+cur.trickNum+':'+cur.trick.length;
-    render();
-    sendOnlineMatchAction({type:'play_card',card:cardCode});
+    if(!isMyTurn)return;
+    if(playMode==='single'){
+      executeOnlinePlayCard(cardCode,btnEl);
+      return;
+    }
+    // Double-Tap ('double'): 1st tap checks legality & lifts card; 2nd tap on lifted card throws it!
+    if(onlineArmedCard===cardCode){
+      executeOnlinePlayCard(cardCode,btnEl);
+      return;
+    }
+    const {sortAsc}=currentTableCardPrefs();
+    const myCurrent=sortHandCards(cur.myHand||[],sortAsc);
+    const legal=legalCardsForHand(myCurrent,cur.trick);
+    if(!legal.includes(cardCode)){
+      executeOnlinePlayCard(cardCode,btnEl);
+      return;
+    }
+    onlineArmedCard=cardCode;
+    playUiSound('cardLift');
+    haptic(8);
+    for(const el of app.querySelectorAll('.pk-card.is-armed'))el.classList.remove('is-armed');
+    if(btnEl)btnEl.classList.add('is-armed');
     return;
   }
   if(action==='online-request-restart'){onlineSettingsOpen=false;sendOnlineMatchAction({type:'request_restart'});return;}
@@ -5320,6 +5879,18 @@ app.addEventListener('click',event=>{
       if(!canDistributeDouble(g.seats,g.draft,currentSpec(g),g.rounds))delete g.draft.doubleChoice;
       if(!replayChoices(g).length)delete g.draft.replayChoice;
     },null,{label:'تحديد نتيجة اللاعب'});
+  }
+  if(action==='rest-outcome'&&state.active?.stage==='results'){
+    if(!['win','loss'].includes(v))return;
+    gameTx(g=>{
+      const unset=g.seats.filter(sid=>!['win','loss'].includes(g.draft.results[sid]?.outcome));
+      if(!unset.length)return;
+      if(v==='win' && !g.seats.some(sid=>g.draft.results[sid]?.outcome==='loss'))return;
+      for(const sid of unset)g.draft.results[sid]={outcome:v};
+      if(!canDistributeDouble(g.seats,g.draft,currentSpec(g),g.rounds))delete g.draft.doubleChoice;
+      if(!replayChoices(g).length)delete g.draft.replayChoice;
+    },()=>{playUiSound('click');haptic(10);},{label:v==='win'?'الباقي كسب':'الباقي خسر'});
+    return;
   }
   if(action==='record'){
     const gameId=state.active?.id;
@@ -5518,29 +6089,15 @@ app.addEventListener('submit',event=>{
     return;
   }
   if(form.id==='auth-login-form'){
-    const rawUser=String(data.get('username')||'').trim();
-    const rawUserUp=rawUser.toUpperCase();
-    const pass=String(data.get('password')||'');
-    const roster=allRoster(state).filter(p=>p.active!==false);
-    const matched=roster.find(p=>(p.alias&&p.alias.toUpperCase()===rawUserUp) || p.id.toUpperCase()===rawUserUp || p.name.trim()===rawUser);
-    if(!matched){problem('مفيش لاعب متسجّل بالنيك نيم ده. لو لاعب جديد اختار تاب «تسجيل لاعب جديد».');return;}
-    const acc=getAccount(state,matched.id);
-    const attemptHash=acc.passwordChanged?hashPin(pass,'acct:'+matched.id):defaultPassHashFor(matched.id);
-    const ok=acc.passwordChanged?(attemptHash===acc.passHash):(pass===DEFAULT_PASS_CODE);
-    if(!ok){problem(acc.passwordChanged?'الباسورد غير صحيحة لحساب '+(matched.alias||matched.name)+'.':'الباسورد المبدئية لأول دخول هي 1234.');return;}
-    writeLocalSession({isGuest:false,id:matched.id,passHash:acc.passHash});
-    activePlayerId=matched.id;trophyPlayerId=matched.id;analyticsPlayer=matched.id;playerHubTouched=false;trophyHubTouched=false;
-    errors='';
-    notify(!acc.passwordChanged?'أول دخول — اختار باسوردك الجديدة دلوقتي.':'أهلاً يا '+matched.name+'!');
-    render();
+    attemptPinLogin(data.get('username'),data.get('password'));
     return;
   }
   if(form.id==='auth-register-form'){
     const rName=String(data.get('regName')||'').trim();
     const rAlias=String(data.get('regAlias')||'').trim().toUpperCase().replace(/[^A-Z0-9 _-]/g,'').slice(0,14);
-    const rPass=String(data.get('regPass')||'');
+    const rPass=normalizePinDigits(data.get('regPass')||'');
     if(!rName || !rAlias){problem('اكتب اسمك الكامل والنيك نيم.');return;}
-    if(rPass!==DEFAULT_PASS_CODE){problem('اكتب الباسورد المبدئية الديفولت (1234) وهتغيّرها في الخطوة الجاية فورًا.');return;}
+    if(rPass!==DEFAULT_PASS_CODE){problem('اكتب الـ PIN المبدئي الديفولت (1234) وهتختار الـ PIN الخاص بيك في الخطوة الجاية فورًا.');return;}
     let createdPlayer=null;
     transaction(s=>{
       createdPlayer=addRosterPlayer(s,{name:rName,alias:rAlias});
@@ -5551,30 +6108,20 @@ app.addEventListener('submit',event=>{
       queueAccountSync(s,cur,cur.updatedAt);
     },()=>{
       if(createdPlayer){
+        pinSetupFirst='';pinSetupConfirm='';
         writeLocalSession({isGuest:false,id:createdPlayer.id,passHash:defaultPassHashFor(createdPlayer.id)});
         authMode='login';
-        notify('اتسجّل '+rName+' (@'+rAlias+') — غيّر الباسورد الافتراضية دلوقتي.');
+        notify('اتسجّل '+rName+' (@'+rAlias+') — اختار PIN من ٤ أرقام دلوقتي.');
       }
     },{label:'تسجيل لاعب جديد',recordUndo:false});
     return;
   }
   if(form.id==='first-pass-form'){
     const acc=loggedInAccount();if(!acc)return;
-    const np=String(data.get('newPass')||''),cp=String(data.get('confirmPass')||'');
-    if(np.length<4){problem('الباسورد لازم تكون ٤ حروف أو أرقام على الأقل.');return;}
-    if(np===DEFAULT_PASS_CODE){problem('اختار باسورد مختلفة عن 1234 عشان تأمّن حسابك.');return;}
-    if(np!==cp){problem('تأكيد الباسورد مش مطابق للباسورد الجديدة.');return;}
-    const nextHash=hashPin(np,'acct:'+acc.id);
-    transaction(s=>{
-      s.accounts??={};
-      const cur=getAccount(s,acc.id);
-      cur.passHash=nextHash;cur.passwordChanged=true;cur.updatedAt=new Date().toISOString();
-      s.accounts[acc.id]=cur;
-      queueAccountSync(s,cur,cur.updatedAt);
-    },()=>{
-      writeLocalSession({isGuest:false,id:acc.id,passHash:nextHash});
-      notify('اتحفظت الباسورد الجديدة واتقفل حسابك باسمك!');
-    },{recordUndo:false});
+    const np=normalizePinDigits(data.get('newPass')||''),cp=normalizePinDigits(data.get('confirmPass')||'');
+    if(!isFourDigitPin(np)){problem('الـ PIN لازم يكون ٤ أرقام بالظبط.');return;}
+    if(np!==cp){problem('تأكيد الـ PIN مش مطابق.');return;}
+    completeFirstPinSetup(acc,np);
     return;
   }
   if(form.id==='profile-identity-form'){
@@ -5596,10 +6143,17 @@ app.addEventListener('submit',event=>{
   }
   if(form.id==='profile-pass-form'){
     const acc=loggedInAccount();if(!acc)return;
-    const op=String(data.get('oldPass')||''),np=String(data.get('newPass')||''),cp=String(data.get('confirmPass')||'');
-    if(hashPin(op,'acct:'+acc.id)!==acc.passHash){problem('الباسورد الحالية غير صحيحة.');return;}
-    if(np.length<4 || np===DEFAULT_PASS_CODE){problem('الباسورد الجديدة لازم تكون ٤ حروف/أرقام على الأقل ومش 1234.');return;}
-    if(np!==cp){problem('تأكيد الباسورد الجديدة غير مطابق.');return;}
+    const rawOld=String(data.get('oldPass')||'');
+    const normOld=normalizePinDigits(rawOld);
+    const np=normalizePinDigits(data.get('newPass')||'');
+    const cp=normalizePinDigits(data.get('confirmPass')||'');
+    if(hashPin(normOld,'acct:'+acc.id)!==acc.passHash && hashPin(rawOld,'acct:'+acc.id)!==acc.passHash){
+      problem('الـ PIN الحالي غير صحيح.');
+      return;
+    }
+    if(!isFourDigitPin(np)){problem('الـ PIN الجديد لازم يكون ٤ أرقام بالظبط.');return;}
+    if(np===DEFAULT_PASS_CODE){problem('اختار PIN جديد مختلف عن 1234.');return;}
+    if(np!==cp){problem('تأكيد الـ PIN الجديد غير مطابق.');return;}
     const nextHash=hashPin(np,'acct:'+acc.id);
     transaction(s=>{
       s.accounts??={};
@@ -5609,7 +6163,8 @@ app.addEventListener('submit',event=>{
       queueAccountSync(s,cur,cur.updatedAt);
     },()=>{
       writeLocalSession({isGuest:false,id:acc.id,passHash:nextHash});
-      notify('اتحدّثت الباسورد بنجاح.');
+      playUiSound('lock');
+      notify('اتحدّث الـ PIN الجديد (٤ أرقام) بنجاح.');
     },{recordUndo:false});
     return;
   }
@@ -5622,6 +6177,7 @@ app.addEventListener('submit',event=>{
         writeLocalSession({isGuest:true,nickname:entry.nickname,name:entry.name});
         onlineGuestMode=false;
         notify('أهلاً يا '+entry.name+' — اتسجّل اسمك في سكشن الضيوف.');
+        tryAutoCompletePendingJoin();
       }
     },{recordUndo:false});
     return;
@@ -5720,15 +6276,31 @@ async function refreshLeague(){
 }
 setInterval(()=>{
   if(document.hidden)return;
+  const nowServer=Date.now()+onlineClockOffset;
+  for(const bub of document.querySelectorAll('[data-pk-deadline]')){
+    const dl=Number(bub.dataset.pkDeadline||0);
+    if(dl<=0)continue;
+    const rem=Math.max(0,Math.ceil((dl-nowServer)/1000));
+    bub.textContent=fmt(rem);
+    bub.classList.toggle('is-urgent',rem>0 && rem<=5);
+    if(bub.dataset.pkMyTurn==='1' && rem>=1 && rem<=5 && onlinePreviewOpen && !onlineUserExited && liveOnlineMatch?.cur){
+      const c=liveOnlineMatch.cur;
+      const tKey=liveOnlineMatch.id+':'+c.roundIndex+':'+c.phase+':'+c.trickNum+':'+(c.trick?.length||0)+':'+dl+':'+rem;
+      if(tKey!==onlineLastTickKey){
+        onlineLastTickKey=tKey;
+        playUiSound('tick',rem);
+        if(rem<=3)haptic(10);
+      }
+    }
+  }
+},250);
+
+setInterval(()=>{
+  if(document.hidden)return;
   const now=new Date().toISOString();
   for(const timer of document.querySelectorAll('time[data-running-clock]')){
     const elapsed=elapsedTime(timer.dataset.runningClock,now,Number(timer.dataset.pauseMs));
     if(elapsed!==null)timer.textContent=durationLabel(elapsed);
-  }
-  const nowServer=Date.now()+onlineClockOffset;
-  for(const bub of document.querySelectorAll('[data-pk-deadline]')){
-    const dl=Number(bub.dataset.pkDeadline||0);
-    if(dl>0)bub.textContent=fmt(Math.max(0,Math.ceil((dl-nowServer)/1000)));
   }
   if(onlinePreviewOpen && !onlineUserExited && activeRoomCode){
     onlineApiPoll(activeRoomCode);
@@ -5740,11 +6312,13 @@ setInterval(()=>{
 },850);
 
 (()=>{
-  let dragOrigin=null, suppressNextClick=false;
-  function tableDeltaY(ev,start){
+  let dragOrigin=null, cardSwipe=null, suppressNextClick=false;
+  function tableDeltas(ev,start){
     const overlay=document.getElementById('pk-live-overlay');
     const rotated=overlay?.classList.contains('force-landscape') && window.innerWidth<window.innerHeight && window.innerWidth<=920;
-    return rotated?-(ev.clientX-start.x):(ev.clientY-start.y);
+    return rotated
+      ?{dx:ev.clientY-start.y,dy:-(ev.clientX-start.x)}
+      :{dx:ev.clientX-start.x,dy:ev.clientY-start.y};
   }
   document.addEventListener('click',ev=>{
     if(suppressNextClick){
@@ -5754,14 +6328,36 @@ setInterval(()=>{
     }
   },true);
   document.addEventListener('pointerdown',ev=>{
+    const rootCl=document.documentElement.classList;
+    if(rootCl.contains('at-table') || rootCl.contains('at-online-table'))syncWakeLock(true);
+    const cardBtn=ev.target.closest('.pk-card');
+    if(cardBtn && onlinePreviewOpen && !onlineUserExited){
+      const mode=readPrefs().cardPlayMode||'double';
+      const cur=liveOnlineMatch?.cur;
+      const vSeat=liveOnlineMatch?.viewerSeat??-1;
+      const isMyTurn=cur?.phase==='playing' && cur.turnSeat===vSeat && !cur.trickPauseUntil && !cur.restartVote && !liveOnlineMatch?.seats?.[vSeat]?.botReplaced;
+      if(mode==='swipe' && isMyTurn){
+        cardSwipe={x:ev.clientX,y:ev.clientY,el:cardBtn,code:cardBtn.dataset.value||'',moved:false};
+        return;
+      }
+    }
     const handle=ev.target.closest('.pk-round-cal,.pk-sheet-lip,.pk-scoresheet');
     if(!handle)return;
     if(handle.classList.contains('pk-scoresheet') && !onlineSheetOpen)return;
     dragOrigin={x:ev.clientX,y:ev.clientY,fromCal:Boolean(ev.target.closest('.pk-round-cal'))};
   },{passive:true});
   document.addEventListener('pointermove',ev=>{
+    if(cardSwipe){
+      const {dx,dy}=tableDeltas(ev,cardSwipe);
+      if(Math.abs(dy)>5 || Math.abs(dx)>5)cardSwipe.moved=true;
+      if(dy<0){
+        cardSwipe.el.style.transition='none';
+        cardSwipe.el.style.transform='translate('+(dx*0.32).toFixed(1)+'px,'+Math.max(-130,dy).toFixed(1)+'px) scale(1.03)';
+      }
+      return;
+    }
     if(!dragOrigin)return;
-    const dy=tableDeltaY(ev,dragOrigin);
+    const {dy}=tableDeltas(ev,dragOrigin);
     if(!onlineSheetOpen && dy>22){
       if(dragOrigin.fromCal)suppressNextClick=true;
       dragOrigin=null;onlineSheetOpen=true;haptic(6);render();
@@ -5770,8 +6366,29 @@ setInterval(()=>{
       dragOrigin=null;onlineSheetOpen=false;haptic(5);render();
     }
   },{passive:true});
-  document.addEventListener('pointerup',()=>{dragOrigin=null;},{passive:true});
-  document.addEventListener('pointercancel',()=>{dragOrigin=null;},{passive:true});
+  const finishCardSwipe=ev=>{
+    if(!cardSwipe)return;
+    const sw=cardSwipe;
+    cardSwipe=null;
+    const {dy}=ev?tableDeltas(ev,sw):{dy:0};
+    sw.el.style.transition='';
+    sw.el.style.transform='';
+    if(sw.moved)suppressNextClick=true;
+    if(dy<=-28){
+      executeOnlinePlayCard(sw.code,sw.el);
+    }
+  };
+  document.addEventListener('pointerup',ev=>{dragOrigin=null;finishCardSwipe(ev);},{passive:true});
+  document.addEventListener('pointercancel',()=>{
+    dragOrigin=null;
+    if(cardSwipe){cardSwipe.el.style.transition='';cardSwipe.el.style.transform='';cardSwipe=null;}
+  },{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      const rootCl=document.documentElement.classList;
+      if(rootCl.contains('at-table') || rootCl.contains('at-online-table'))syncWakeLock(true);
+    }
+  });
 })();
 window.addEventListener('hashchange',()=>{
   errors='';
@@ -5808,6 +6425,21 @@ window.addEventListener('keydown',ev=>{
   if((ev.ctrlKey||ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase()==='z'){
     if(document.activeElement?.matches('input,textarea'))return;
     if(document.querySelector('[data-action="undo"]:not(:disabled)')){ev.preventDefault();performUndo();}
+    return;
+  }
+  if(!ev.ctrlKey && !ev.metaKey && !ev.altKey && !document.activeElement?.matches('input,textarea,select')){
+    const padEl=document.querySelector('[data-pin-pad]');
+    if(padEl){
+      const normK=normalizePinDigits(ev.key);
+      let btnVal='';
+      if(/^[0-9]$/.test(normK))btnVal=normK;
+      else if(ev.key==='Backspace')btnVal='back';
+      else if(ev.key==='Escape')btnVal='clear';
+      if(btnVal){
+        const btn=padEl.querySelector('[data-action="pin-key"][data-value="'+btnVal+'"]:not(:disabled)');
+        if(btn){ev.preventDefault();btn.click();}
+      }
+    }
   }
 });
 applyPrefs();

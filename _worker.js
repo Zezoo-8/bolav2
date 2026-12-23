@@ -117,6 +117,24 @@ function sortHandCards(cards, sortAsc = false) {
   });
 }
 
+const ONLINE_BANTER_ITEMS = Object.freeze([
+  Object.freeze({ key: 'e_laugh', text: '😂', isEmoji: true }),
+  Object.freeze({ key: 'e_fire', text: '🔥', isEmoji: true }),
+  Object.freeze({ key: 'e_cry', text: '😭', isEmoji: true }),
+  Object.freeze({ key: 'e_skull', text: '💀', isEmoji: true }),
+  Object.freeze({ key: 'e_crown', text: '👑', isEmoji: true }),
+  Object.freeze({ key: 'e_eyes', text: '👀', isEmoji: true }),
+  Object.freeze({ key: 'hurry', text: 'انجز يا عم! ⏱️', isEmoji: false }),
+  Object.freeze({ key: 'dash', text: 'داش مستريح 😎', isEmoji: false }),
+  Object.freeze({ key: 'busted', text: 'بلعت! 💥', isEmoji: false }),
+  Object.freeze({ key: 'saeeda', text: 'صعايدة يا رجالة 🔥', isEmoji: false }),
+  Object.freeze({ key: 'kooz', text: 'منوّر يا كوز 🪣', isEmoji: false }),
+  Object.freeze({ key: 'risk', text: 'ريسك عالي! 🎲', isEmoji: false }),
+  Object.freeze({ key: 'satr', text: 'يا ساتر! 😱', isEmoji: false }),
+  Object.freeze({ key: 'gg', text: 'لعيب والله 👏', isEmoji: false })
+]);
+const ONLINE_BANTER_MAP = Object.freeze(Object.fromEntries(ONLINE_BANTER_ITEMS.map(item => [item.key, item])));
+
 const ONLINE_LENGTH_MODES = ['micro', 'mini', 'full'];
 
 function normalizeOnlineLength(mode) {
@@ -326,6 +344,7 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     plan: buildOnlinePlan(room.lengthMode),
     rounds: [],
     totals: [0, 0, 0, 0],
+    banter: [null, null, null, null],
     colorRiskHolder: -1,
     finalOrder: null,
     completedGame: null,
@@ -897,55 +916,178 @@ function finalizeOnlineMatch(match, nowMs = Date.now()) {
   return match;
 }
 
+function evaluateSuitContractTricks(bySuit, candidateTrump) {
+  const isSans = !candidateTrump || candidateTrump === 'sans';
+  if (isSans) {
+    let tricks = 0;
+    for (const cs of ON_CARD_SUITS) {
+      const ranks = bySuit[cs];
+      const len = ranks.length;
+      if (!len) continue;
+      const hasA = ranks.includes(14);
+      const hasK = ranks.includes(13);
+      const hasQ = ranks.includes(12);
+      const hasJ = ranks.includes(11);
+      const honors = (hasA ? 1 : 0) + (hasK ? 1 : 0) + (hasQ ? 1 : 0) + (hasJ ? 1 : 0);
+      if (hasA) tricks += 0.96;
+      if (hasK) tricks += len >= 2 ? ((hasA || hasQ) ? 0.86 : 0.72) : 0.25;
+      if (hasQ) tricks += len >= 3 ? ((hasA || hasK) ? 0.72 : 0.50) : (len === 2 && hasA ? 0.42 : 0.12);
+      if (hasJ && len >= 4 && honors >= 2) tricks += 0.44;
+      if (len >= 5 && honors >= 2) tricks += (len - 4) * 0.56;
+    }
+    return tricks;
+  }
+
+  const tRanks = bySuit[candidateTrump] || [];
+  const tLen = tRanks.length;
+  let tricks = 0;
+  const tHasA = tRanks.includes(14);
+  const tHasK = tRanks.includes(13);
+  const tHasQ = tRanks.includes(12);
+  const tHasJ = tRanks.includes(11);
+  if (tHasA) tricks += 0.98;
+  if (tHasK) tricks += tLen >= 2 ? 0.86 : 0.42;
+  if (tHasQ) tricks += tLen >= 3 ? 0.74 : (tLen === 2 && (tHasA || tHasK) ? 0.56 : 0.18);
+  if (tHasJ && (tLen >= 4 || (tLen >= 3 && (tHasA || tHasK)))) tricks += 0.56;
+  if (tLen > 3) tricks += (tLen - 3) * (tLen >= 5 ? 0.84 : 0.76);
+
+  let ruffPool = Math.max(0, tLen - 2);
+  for (const cs of ON_CARD_SUITS) {
+    if (cs === candidateTrump) continue;
+    const ranks = bySuit[cs];
+    const len = ranks.length;
+    const hasA = ranks.includes(14);
+    const hasK = ranks.includes(13);
+    const hasQ = ranks.includes(12);
+    if (hasA) tricks += len >= 6 ? 0.76 : 0.88;
+    if (hasK) tricks += len >= 2 ? (hasA ? 0.72 : (len >= 5 ? 0.46 : 0.58)) : 0.18;
+    if (hasQ && len >= 3 && (hasA || hasK)) tricks += 0.38;
+
+    if (tLen >= 2 && ruffPool > 0) {
+      if (len === 0) {
+        const gain = Math.min(ruffPool, 1.35);
+        tricks += gain;
+        ruffPool = Math.max(0, ruffPool - 1.1);
+      } else if (len === 1 && !hasA) {
+        const gain = Math.min(ruffPool, tLen >= 3 ? 0.76 : 0.45);
+        tricks += gain;
+        ruffPool = Math.max(0, ruffPool - 0.8);
+      } else if (len === 2 && tLen >= 4 && !hasA && !hasK) {
+        tricks += 0.26;
+      }
+    }
+  }
+  return tricks;
+}
+
 function estimateHandStrength(hand, trumpSuit) {
   const bySuit = { spades: [], hearts: [], clubs: [], diamonds: [] };
   for (const code of hand) {
     const c = parseCard(code);
     bySuit[c.suit].push(c.rank);
   }
-  let bestSuit = 'clubs', bestTricks = -1;
+  for (const cs of ON_CARD_SUITS) bySuit[cs].sort((a, b) => b - a);
+
+  const bySuitTricks = {};
+  let bestSuit = 'clubs', bestTricksFloat = -1;
   for (const s of ['clubs', 'diamonds', 'hearts', 'spades', 'sans']) {
-    let tricks = 0;
-    for (const cs of ON_CARD_SUITS) {
-      const ranks = bySuit[cs];
-      const len = ranks.length;
-      if (cs === s) {
-        for (const r of ranks) {
-          if (r === 14) tricks += 0.95;
-          else if (r === 13 && len >= 2) tricks += 0.82;
-          else if (r === 12 && len >= 3) tricks += 0.68;
-          else if (r === 11 && len >= 4) tricks += 0.52;
-        }
-        if (len > 4) tricks += (len - 4) * 0.78;
-      } else {
-        if (ranks.includes(14)) tricks += 0.85;
-        if (ranks.includes(13) && len >= 2) tricks += 0.55;
-        if (ranks.includes(12) && len >= 3 && s === 'sans') tricks += 0.35;
-      }
-    }
-    if (tricks > bestTricks) { bestTricks = tricks; bestSuit = s; }
-  }
-  let forTrump = 0;
-  if (trumpSuit) {
-    for (const cs of ON_CARD_SUITS) {
-      const ranks = bySuit[cs];
-      const len = ranks.length;
-      if (cs === trumpSuit) {
-        for (const r of ranks) {
-          if (r === 14) forTrump += 0.95;
-          else if (r === 13 && len >= 2) forTrump += 0.8;
-          else if (r === 12 && len >= 3) forTrump += 0.65;
-        }
-        if (len > 3) forTrump += (len - 3) * 0.65;
-      } else {
-        if (ranks.includes(14)) forTrump += 0.82;
-        if (ranks.includes(13) && len >= 2) forTrump += 0.5;
-      }
+    const val = evaluateSuitContractTricks(bySuit, s);
+    bySuitTricks[s] = val;
+    if (val > bestTricksFloat + 0.08 || (Math.abs(val - bestTricksFloat) <= 0.08 && suitStrength(s) > suitStrength(bestSuit))) {
+      bestTricksFloat = val;
+      bestSuit = s;
     }
   }
-  const highCount = hand.filter(c => parseCard(c).rank >= 12).length;
-  const aceKing = hand.filter(c => parseCard(c).rank >= 13).length;
-  return { bestSuit, bestBid: Math.round(bestTricks), forTrump: Math.round(forTrump), canDash: aceKing === 0 && highCount <= 1 };
+
+  const forTrumpFloat = trumpSuit ? evaluateSuitContractTricks(bySuit, trumpSuit) : bestTricksFloat;
+  const aces = hand.filter(c => parseCard(c).rank === 14).length;
+  const kings = hand.filter(c => parseCard(c).rank === 13).length;
+  const high11 = hand.filter(c => parseCard(c).rank >= 11).length;
+  const low7 = hand.filter(c => parseCard(c).rank <= 7).length;
+  let unsafeHonor = false;
+  for (const cs of ON_CARD_SUITS) {
+    const r = bySuit[cs];
+    if (!r.length) continue;
+    if (r[0] === 14) unsafeHonor = true;
+    if (r[0] === 13 && r.length < 4) unsafeHonor = true;
+    if (r[0] === 12 && r.length < 3) unsafeHonor = true;
+    const lowCover = r.filter(x => x <= 7).length;
+    if (r.length >= 2 && lowCover === 0 && r[0] >= 10) unsafeHonor = true;
+  }
+  const canDash = aces === 0 && kings <= 1 && !unsafeHonor && high11 <= 2 && low7 >= 7 && bestTricksFloat <= 2.35;
+
+  return {
+    bySuit,
+    bySuitTricks,
+    bestSuit,
+    bestTricksFloat,
+    bestBid: Math.round(bestTricksFloat),
+    forTrumpFloat,
+    forTrump: Math.round(forTrumpFloat),
+    canDash
+  };
+}
+
+function analyzeBotPublicMemory(cur, seatIdx) {
+  const unplayedAll = new Set();
+  for (let i = 0; i < 4; i++) {
+    for (const code of (cur.hands?.[i] || [])) unplayedAll.add(code);
+  }
+  const mySet = new Set(cur.hands?.[seatIdx] || []);
+  const otherRanks = { spades: [], hearts: [], clubs: [], diamonds: [] };
+  const myRanks = { spades: [], hearts: [], clubs: [], diamonds: [] };
+
+  for (const code of unplayedAll) {
+    const pc = parseCard(code);
+    if (mySet.has(code)) myRanks[pc.suit].push(pc.rank);
+    else otherRanks[pc.suit].push(pc.rank);
+  }
+  for (const cs of ON_CARD_SUITS) {
+    otherRanks[cs].sort((a, b) => b - a);
+    myRanks[cs].sort((a, b) => b - a);
+  }
+
+  const trump = (cur.trumpSuit && cur.trumpSuit !== 'sans') ? cur.trumpSuit : null;
+  const seatTarget = idx => {
+    const cl = cur.calls?.[idx];
+    return cl ? (cl.role === 'dash' ? 0 : cl.bid) : 0;
+  };
+  const seatNeedsMore = idx => (cur.tricksWon?.[idx] ?? 0) < seatTarget(idx);
+
+  const highestOther = s => otherRanks[s]?.[0] || 0;
+  const isMaster = c => c.rank > highestOther(c.suit);
+  const higherOutCount = c => {
+    const arr = otherRanks[c.suit] || [];
+    let cnt = 0;
+    for (const r of arr) { if (r > c.rank) cnt++; else break; }
+    return cnt;
+  };
+  const hasTouchingHonor = c => {
+    if (c.rank < 11) return false;
+    const mine = myRanks[c.suit] || [];
+    return mine.includes(c.rank - 1) || mine.includes(c.rank + 1);
+  };
+  const canOpponentRuff = (s, onlyHunting = false, afterPlayPos = 0) => {
+    if (!trump || s === trump || !otherRanks[trump].length) return false;
+    if (afterPlayPos > 0 && cur.trick?.length) {
+      const leadSeat = cur.trick[0].seat;
+      for (let pos = cur.trick.length + 1; pos < 4; pos++) {
+        const opp = (leadSeat + pos) % 4;
+        if (opp === seatIdx) continue;
+        if (onlyHunting && !seatNeedsMore(opp)) continue;
+        if (cur.voidSuits?.[opp]?.includes(s) && !cur.voidSuits?.[opp]?.includes(trump)) return true;
+      }
+      return false;
+    }
+    for (let opp = 0; opp < 4; opp++) {
+      if (opp === seatIdx) continue;
+      if (onlyHunting && !seatNeedsMore(opp)) continue;
+      if (cur.voidSuits?.[opp]?.includes(s) && !cur.voidSuits?.[opp]?.includes(trump)) return true;
+    }
+    return false;
+  };
+
+  return { trump, otherRanks, myRanks, seatTarget, seatNeedsMore, highestOther, isMaster, higherOutCount, hasTouchingHonor, canOpponentRuff };
 }
 
 function chooseBotCard(cur, seatIdx) {
@@ -953,44 +1095,188 @@ function chooseBotCard(cur, seatIdx) {
   const legal = legalCardsForHand(hand, cur.trick);
   if (legal.length <= 1) return legal[0];
   const parsed = legal.map(parseCard);
-  const call = cur.calls[seatIdx];
-  const needMore = call && call.role !== 'dash' && cur.tricksWon[seatIdx] < call.bid;
-  const trump = cur.trumpSuit;
+  const mem = analyzeBotPublicMemory(cur, seatIdx);
+  const trump = mem.trump;
 
+  const target = mem.seatTarget(seatIdx);
+  const won = cur.tricksWon?.[seatIdx] ?? 0;
+  const needed = target - won;
+  const tricksLeft = hand.length;
+
+  // 1. LEADING THE TRICK
   if (!cur.trick.length) {
-    if (needMore) {
-      parsed.sort((a, b) => b.rank - a.rank);
-      return parsed[0].code;
+    if (needed === 0) {
+      let bestCard = parsed[0].code, bestScore = -1e9;
+      for (const c of parsed) {
+        const higherOut = mem.higherOutCount(c);
+        const othersHaveSuit = mem.otherRanks[c.suit].length > 0;
+        const myLen = mem.myRanks[c.suit].length;
+        let sc = 0;
+        if (!othersHaveSuit) {
+          sc -= mem.canOpponentRuff(c.suit, true) ? 40 : 950;
+        } else if (mem.isMaster(c)) {
+          sc -= 800;
+        } else {
+          sc += Math.min(higherOut, 6) * 24;
+        }
+        if (c.suit === trump) sc -= 220;
+        if (c.suit !== trump && myLen <= 2 && higherOut >= 2) sc += 26;
+        sc -= c.rank * 5;
+        if (sc > bestScore) { bestScore = sc; bestCard = c.code; }
+      }
+      return bestCard;
     }
-    parsed.sort((a, b) => {
-      const at = (trump && trump !== 'sans' && a.suit === trump) ? 1 : 0;
-      const bt = (trump && trump !== 'sans' && b.suit === trump) ? 1 : 0;
-      return (at - bt) || (a.rank - b.rank);
-    });
+
+    if (needed > 0) {
+      const mustWinAll = needed >= tricksLeft;
+      const myCaller = ['main', 'super', 'with'].includes(cur.calls?.[seatIdx]?.role);
+      const myTrumpLen = trump ? mem.myRanks[trump].length : 0;
+      const oppsHaveTrump = trump ? mem.otherRanks[trump].length > 0 : false;
+      const hasSideMaster = parsed.some(x => x.suit !== trump && mem.isMaster(x));
+
+      let bestCard = parsed[0].code, bestScore = -1e9;
+      for (const c of parsed) {
+        const isTrump = c.suit === trump;
+        const master = mem.isMaster(c);
+        const ruffRisk = !isTrump && mem.canOpponentRuff(c.suit, true);
+        const myLen = mem.myRanks[c.suit].length;
+        const topMine = mem.myRanks[c.suit][0] || c.rank;
+        let sc = 0;
+
+        if (mustWinAll) {
+          sc += (master ? 500 : 0) + (isTrump ? 90 : 0) - (ruffRisk ? 180 : 0) + c.rank * 6;
+        } else if (isTrump && master && oppsHaveTrump && (myCaller || hasSideMaster || myTrumpLen >= 3)) {
+          sc += 340 + c.rank * 3;
+        } else if (!isTrump && master && !ruffRisk && mem.otherRanks[c.suit].length > 0) {
+          sc += 300 + c.rank * 3;
+        } else if (!isTrump && master && !ruffRisk && !oppsHaveTrump) {
+          sc += 285 + c.rank * 2;
+        } else if (mem.hasTouchingHonor(c) && mem.higherOutCount(c) <= 2 && !ruffRisk) {
+          sc += 155 + c.rank * 2;
+        } else if (!master && c.rank >= 12 && !mem.hasTouchingHonor(c)) {
+          sc -= 190 + c.rank * 3;
+        } else if (!isTrump && c.rank <= 8 && topMine >= 12 && myLen >= 2) {
+          sc += 120 - c.rank * 4;
+        } else if (isTrump && !oppsHaveTrump) {
+          sc -= 110;
+        } else {
+          sc += (isTrump ? -35 : 40) - c.rank * 3;
+        }
+
+        if (sc > bestScore) { bestScore = sc; bestCard = c.code; }
+      }
+      return bestCard;
+    }
+
+    parsed.sort((a, b) => ((a.suit === trump ? 1 : 0) - (b.suit === trump ? 1 : 0)) || (a.rank - b.rank));
     return parsed[0].code;
   }
 
+  // 2. FOLLOWING / RUFFING / DISCARDING
+  const leadSuit = parseCard(cur.trick[0].card).suit;
+  const followingSuit = parsed[0].suit === leadSuit;
+  const isLastToAct = cur.trick.length === 3;
   const winningCards = [];
   const losingCards = [];
+
   for (const c of parsed) {
-    const simWinner = evaluateTrickWinner([...cur.trick, { seat: seatIdx, card: c.code }], trump);
+    const simWinner = evaluateTrickWinner([...cur.trick, { seat: seatIdx, card: c.code }], cur.trumpSuit);
     if (simWinner === seatIdx) winningCards.push(c);
     else losingCards.push(c);
   }
-  if (needMore) {
-    if (winningCards.length) {
+
+  if (needed === 0) {
+    if (losingCards.length > 0) {
+      if (followingSuit) {
+        losingCards.sort((a, b) => b.rank - a.rank);
+        return losingCards[0].code;
+      }
+      let bestDump = losingCards[0].code, maxDanger = -1e9;
+      for (const c of losingCards) {
+        const myLen = mem.myRanks[c.suit].length;
+        let danger = c.rank * 6;
+        if (mem.isMaster(c)) danger += 75;
+        if (c.suit === trump) danger += 55;
+        if (myLen <= 2 && c.rank >= 11) danger += 48;
+        if (myLen === 1 && c.rank >= 9) danger += 35;
+        if (danger > maxDanger) { maxDanger = danger; bestDump = c.code; }
+      }
+      return bestDump;
+    }
+    if (!isLastToAct) {
       winningCards.sort((a, b) => a.rank - b.rank);
       return winningCards[0].code;
     }
-    parsed.sort((a, b) => a.rank - b.rank);
-    return parsed[0].code;
+    winningCards.sort((a, b) => b.rank - a.rank);
+    return winningCards[0].code;
   }
-  if (losingCards.length) {
-    losingCards.sort((a, b) => b.rank - a.rank);
-    return losingCards[0].code;
+
+  if (needed > 0) {
+    if (winningCards.length > 0) {
+      if (isLastToAct) {
+        winningCards.sort((a, b) => a.rank - b.rank);
+        return winningCards[0].code;
+      }
+
+      const mustWinAll = needed >= tricksLeft;
+      if (!followingSuit) {
+        const overRuffRisk = mem.canOpponentRuff(leadSuit, true, 1);
+        winningCards.sort((a, b) => a.rank - b.rank);
+        if (overRuffRisk && winningCards.length >= 2 && !mustWinAll) {
+          return winningCards[Math.min(1, winningCards.length - 1)].code;
+        }
+        return winningCards[0].code;
+      }
+
+      const masterWinners = winningCards.filter(c => mem.isMaster(c));
+      if (masterWinners.length > 0) {
+        masterWinners.sort((a, b) => a.rank - b.rank);
+        return masterWinners[0].code;
+      }
+
+      if (cur.trick.length === 2 || mustWinAll) {
+        winningCards.sort((a, b) => b.rank - a.rank);
+        let top = winningCards[0];
+        for (const c of winningCards) {
+          if (c.rank === top.rank - 1) top = c;
+          else if (c.rank < top.rank - 1) break;
+        }
+        return top.code;
+      }
+
+      winningCards.sort((a, b) => b.rank - a.rank);
+      const bestWin = winningCards[0];
+      if (bestWin.rank >= 11 && mem.higherOutCount(bestWin) <= 1) {
+        return bestWin.code;
+      }
+      parsed.sort((a, b) => a.rank - b.rank);
+      return parsed[0].code;
+    }
+
+    if (followingSuit) {
+      parsed.sort((a, b) => a.rank - b.rank);
+      return parsed[0].code;
+    }
+    let bestSlough = parsed[0].code, minKeepValue = 1e9;
+    for (const c of parsed) {
+      const myLen = mem.myRanks[c.suit].length;
+      let keep = c.rank * 5;
+      if (c.suit === trump) keep += 500;
+      if (mem.isMaster(c)) keep += 380;
+      if (c.rank === 13 && myLen >= 2) keep += 170;
+      if (c.rank === 12 && myLen >= 3) keep += 95;
+      if (keep < minKeepValue) { minKeepValue = keep; bestSlough = c.code; }
+    }
+    return bestSlough;
   }
-  winningCards.sort((a, b) => a.rank - b.rank);
-  return winningCards[0].code;
+
+  const curTableWinner = evaluateTrickWinner(cur.trick, cur.trumpSuit);
+  if (winningCards.length > 0 && mem.seatNeedsMore(curTableWinner)) {
+    winningCards.sort((a, b) => a.rank - b.rank);
+    return winningCards[0].code;
+  }
+  parsed.sort((a, b) => ((a.suit === trump ? 1 : 0) - (b.suit === trump ? 1 : 0)) || (a.rank - b.rank));
+  return parsed[0].code;
 }
 
 function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
@@ -1023,19 +1309,55 @@ function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
     const dashCnt = cur.dashed.filter(Boolean).length;
     const maxAllowed = dashCnt === 3 ? 12 : 13;
     const minNeeded = cur.change ? 8 : 4;
-    const targetBid = Math.min(maxAllowed, Math.max(minNeeded, est.bestBid));
-    const suitChoice = (cur.change && est.bestSuit === cur.spec.suit) ? 'sans' : est.bestSuit;
-    if (!isHumanTimeout && est.bestBid >= minNeeded && isHigherAuctionCall(targetBid, suitChoice, cur.highCall)) {
-      applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'call', bid: targetBid, suit: suitChoice }, nowMs, true);
-    } else if (!cur.highCall && dashCnt === 3) {
-      applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'call', bid: minNeeded, suit: suitChoice }, nowMs, true);
+
+    if (!isHumanTimeout) {
+      let bestCall = null;
+      for (const s of ['clubs', 'diamonds', 'hearts', 'spades', 'sans']) {
+        if (cur.change && s === cur.spec.suit) continue;
+        const rawFloat = est.bySuitTricks[s] ?? 0;
+        const bidVal = Math.min(maxAllowed, Math.round(rawFloat));
+        if (bidVal >= minNeeded && rawFloat >= bidVal - 0.32 && isHigherAuctionCall(bidVal, s, cur.highCall)) {
+          if (!bestCall || rawFloat > bestCall.score + 0.15 || (Math.abs(rawFloat - bestCall.score) <= 0.15 && !isHigherAuctionCall(bestCall.bid, bestCall.suit, { bid: bidVal, suit: s }))) {
+            bestCall = { bid: bidVal, suit: s, score: rawFloat };
+          }
+        }
+      }
+
+      if (cur.highCall && cur.highCall.bid <= 7 && cur.highCall.bid <= maxAllowed) {
+        const fitInHigh = est.bySuitTricks[cur.highCall.suit] ?? 0;
+        const wantsWith = fitInHigh >= cur.highCall.bid - 0.18 && (!bestCall || bestCall.score < cur.highCall.bid + 1.15);
+        if (wantsWith) {
+          applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'with' }, nowMs, true);
+          return;
+        }
+      }
+
+      if (bestCall) {
+        applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'call', bid: bestCall.bid, suit: bestCall.suit }, nowMs, true);
+        return;
+      }
+    }
+
+    if (!cur.highCall && dashCnt === 3) {
+      const fallbackSuit = (cur.change && est.bestSuit === cur.spec.suit) ? 'sans' : est.bestSuit;
+      applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'call', bid: minNeeded, suit: fallbackSuit }, nowMs, true);
     } else {
       applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'pass' }, nowMs, true);
     }
     return;
   }
   if (cur.phase === 'confirm_call') {
-    applyOnlineAction(match, seatIdx, { type: 'confirm_bid', bid: cur.highCall.bid, suit: cur.highCall.suit }, nowMs, true);
+    const hc = cur.highCall;
+    const dashCnt = cur.dashed.filter(Boolean).length;
+    const maxAllowed = dashCnt === 3 ? 12 : 13;
+    let finalBid = hc.bid, finalSuit = hc.suit;
+    if (!isHumanTimeout) {
+      const fit = Math.floor(est.bySuitTricks[hc.suit] ?? hc.bid);
+      if (fit >= 8 && hc.bid < 8 && maxAllowed >= 8) {
+        finalBid = Math.min(maxAllowed, fit);
+      }
+    }
+    applyOnlineAction(match, seatIdx, { type: 'confirm_bid', bid: finalBid, suit: finalSuit }, nowMs, true);
     return;
   }
   if (cur.phase === 'tricks_bid') {
@@ -1043,18 +1365,27 @@ function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
     let pick = allowed[0] ?? 0;
     let bestDist = 99;
     for (const b of allowed) {
-      const d = Math.abs(b - est.forTrump);
+      const d = Math.abs(b - est.forTrumpFloat);
       if (d < bestDist) { bestDist = d; pick = b; }
     }
     applyOnlineAction(match, seatIdx, { type: 'pick_tricks', bid: pick }, nowMs, true);
     return;
   }
   if (cur.phase === 'color_bid') {
+    if (!isHumanTimeout && !cur.spec.saeedaReplay && est.bestSuit !== cur.spec.suit && Math.floor(est.bestTricksFloat) >= 8) {
+      const changeBid = Math.min(13, Math.max(8, Math.floor(est.bestTricksFloat)));
+      applyOnlineAction(match, seatIdx, { type: 'color_pick', bid: changeBid, suit: est.bestSuit }, nowMs, true);
+      return;
+    }
     const isLast = cur.colorPos === 3;
     const sumSoFar = cur.rawBids.reduce((acc, v) => acc + (v ?? 0), 0);
     const forbidden = isLast ? (13 - sumSoFar) : -1;
-    let pick = Math.max(0, Math.min(13, est.forTrump));
-    if (pick === forbidden) pick = pick > 0 ? pick - 1 : pick + 1;
+    let pick = 0, bestDist = 99;
+    for (let b = 0; b <= 13; b++) {
+      if (b === forbidden) continue;
+      const d = Math.abs(b - est.forTrumpFloat);
+      if (d < bestDist) { bestDist = d; pick = b; }
+    }
     applyOnlineAction(match, seatIdx, { type: 'color_pick', bid: pick, suit: cur.spec.suit }, nowMs, true);
     return;
   }
@@ -1105,6 +1436,25 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       match.revision += 1;
       match.updatedAt = new Date(nowMs).toISOString();
     }
+    return match;
+  }
+
+  if (action.type === 'banter') {
+    const item = ONLINE_BANTER_MAP[String(action.key || '')];
+    if (seatIdx < 0 || seatIdx > 3 || !item) return match;
+    if (!Array.isArray(match.banter)) match.banter = [null, null, null, null];
+    const prev = match.banter[seatIdx];
+    if (prev && prev.sentAt && nowMs - prev.sentAt < 850) return match;
+    match.banter[seatIdx] = {
+      id: nowMs.toString(36) + '-' + seatIdx,
+      key: item.key,
+      text: item.text,
+      isEmoji: item.isEmoji,
+      sentAt: nowMs,
+      until: nowMs + 3800
+    };
+    match.revision += 1;
+    match.updatedAt = new Date(nowMs).toISOString();
     return match;
   }
 
@@ -1586,6 +1936,10 @@ function redactOnlineMatch(match, seatToken = '') {
     plan: match.plan,
     rounds: match.rounds,
     totals: match.totals,
+    banter: Array.from({ length: 4 }, (_, i) => {
+      const b = match.banter?.[i];
+      return (b && b.until > Date.now()) ? { id: b.id, key: b.key, text: b.text, isEmoji: Boolean(b.isEmoji), until: b.until } : null;
+    }),
     colorRiskHolder: match.colorRiskHolder,
     finalOrder: match.finalOrder,
     completedGame: match.completedGame,
