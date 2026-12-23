@@ -1,7 +1,8 @@
 import {pauseTableClock,resumeTableClock} from './timing.mjs?v=37';
-import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,comb,generateComboSchedule,seasonMembers,gameSeasons,gameSeasonEntry} from './game.mjs?v=69';
+import {players,placementPoints,kingStreakTarget,completedLeagueGames,leagueRows,hasGuest,newGame,fmt,seasonTitle,lineupKey,comb,generateComboSchedule,seasonMembers,gameSeasons,gameSeasonEntry} from './game.mjs?v=70';
 
 export const seasonFormat = season => (season?.format === 'combo' || season?.format === 'round-robin-15') ? 'combo' : 'target';
+export const seasonPlayMode = season => ['mix', 'online', 'present'].includes(season?.playMode) ? season.playMode : 'mix';
 export const currentSeason = state => state.seasons?.at(-1);
 export function getSeason(state, number = null) {
   const list = state.seasons?.length ? state.seasons : [{ number: 1 }];
@@ -562,7 +563,7 @@ export function endCurrentSeason(state, seasonNumber = null, at = new Date().toI
   season.endedAt = at;
   closeSeasonActiveGames(state, season.number);
 }
-export function createCustomSeason(state, { customName = '', format = 'combo', memberIds = null, multiplier = 1, target = null } = {}) {
+export function createCustomSeason(state, { customName = '', format = 'combo', playMode = 'mix', memberIds = null, multiplier = 1, target = null } = {}) {
   state.seasons ??= [{ number: 1 }];
   const chosenMembers = Array.isArray(memberIds) && memberIds.length >= 4
     ? [...new Set(memberIds)]
@@ -572,9 +573,11 @@ export function createCustomSeason(state, { customName = '', format = 'combo', m
   const mult = Math.max(1, Math.min(10, Math.floor(Number(multiplier) || 1)));
   const cleanName = String(customName || '').trim().slice(0, 40);
   const nextNumber = Math.max(...state.seasons.map(s => s.number)) + 1;
+  const mode = ['mix', 'online', 'present'].includes(playMode) ? playMode : 'mix';
   const created = {
     number: nextNumber,
     format: format === 'target' ? 'target' : 'combo',
+    playMode: mode,
     players: chosenMembers,
     ...(cleanName ? { customName: cleanName } : {}),
     ...(format === 'target'

@@ -1,7 +1,7 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=69';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=70';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=69';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=69';
+import { syncChampionship } from './championship.mjs?v=70';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=70';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -24,7 +24,7 @@ const validSeasonEntries = (entries, seats) => {
     (e.titlePlayoff == null || validListOfMembers(e.titlePlayoff))
   );
 };
-const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.format?{format:s.format}:{}),...(s.customName?{customName:s.customName}:{}),...(Array.isArray(s.players)?{players:[...s.players]}:{}),...(s.multiplier?{multiplier:s.multiplier}:{}),...(s.target?{target:s.target}:{}),...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
+const leagueConfig = state => ({settings:state.settings,timeline:leagueTimeline(state).map(s=>({number:s.number,...(s.format?{format:s.format}:{}),...(s.playMode?{playMode:s.playMode}:{}),...(s.customName?{customName:s.customName}:{}),...(Array.isArray(s.players)?{players:[...s.players]}:{}),...(s.multiplier?{multiplier:s.multiplier}:{}),...(s.target?{target:s.target}:{}),...(s.playoffWinner?{playoffWinner:s.playoffWinner}:{}),...(s.ended?{ended:true,...(s.endedAt?{endedAt:s.endedAt}:{})}:{})}))});
 
 export function validLeagueEvent(event){
   if(!event || !validDate(event.at) || !event.payload || typeof event.payload!=='object')return false;
@@ -44,6 +44,24 @@ export function validLeagueEvent(event){
     return validRecordId(p.id) && !Object.hasOwn(Object.prototype,p.id) && !p.id.startsWith('league-opening-') &&
       typeof event.key==='string' && event.key.startsWith(prefix) && validRecordId(event.key.slice(prefix.length)) &&
       (p.ownerDeviceId==null || validRecordId(p.ownerDeviceId));
+  }
+  if(event.kind==='account'){
+    return isValidMemberId(p.id) && typeof event.key==='string' && event.key.startsWith('account:'+p.id+':') &&
+      typeof p.passHash==='string' && /^[a-f0-9]{64}$/.test(p.passHash) &&
+      typeof p.passwordChanged==='boolean' &&
+      (p.photo==null || (typeof p.photo==='string' && p.photo.length<=65000 && (p.photo==='' || p.photo.startsWith('data:image/')))) &&
+      (p.bio==null || (typeof p.bio==='string' && p.bio.length<=60)) &&
+      (p.title==null || (typeof p.title==='string' && p.title.length<=40)) &&
+      (p.frame==null || ['gold','neon','frost','royal'].includes(p.frame)) &&
+      (p.fourColor==null || typeof p.fourColor==='boolean') &&
+      (p.sortAsc==null || typeof p.sortAsc==='boolean') &&
+      validDate(p.updatedAt);
+  }
+  if(event.kind==='room'){
+    return typeof p.code==='string' && /^[A-Z0-9]{4,8}$/.test(p.code) && typeof event.key==='string' && event.key.startsWith('room:'+p.code+':') &&
+      ['league','friendly'].includes(p.scope) && [10,15,20].includes(p.timerSec) &&
+      ['open','playing','closed'].includes(p.status) && Array.isArray(p.seats) && p.seats.length===4 &&
+      validDate(p.updatedAt);
   }
   if(isSupersededEvent(event))return false;
   if(event.kind==='live'){
@@ -73,7 +91,7 @@ export function validLeagueEvent(event){
       [s.streakBonus,s.absence].every(n=>Number.isInteger(n)&&n>=0&&n<=999999) && typeof s.extraRounds==='boolean' &&
       s.opening && Object.entries(s.opening).every(([id,val])=>isValidMemberId(id)&&Number.isInteger(val)&&Math.abs(val)<=999999) &&
       (s.roster==null || (Array.isArray(s.roster) && s.roster.length>=4 && s.roster.every(r=>r && isValidMemberId(r.id) && typeof r.name==='string' && r.name.trim().length>0 && r.name.length<=40))) &&
-      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.format||['target','round-robin-15','combo'].includes(item.format)) && (item.customName==null||(typeof item.customName==='string'&&item.customName.length<=50)) && (item.players==null||validListOfMembers(item.players)) && (item.multiplier==null||(Number.isInteger(item.multiplier)&&item.multiplier>=1&&item.multiplier<=10)) && (item.target==null||(Number.isInteger(item.target)&&item.target>=1&&item.target<=999999)) && (!item.playoffWinner||isValidMemberId(item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
+      Array.isArray(timeline) && timeline.length>0 && timeline.every((item,i)=>item?.number===i+1 && (!item.format||['target','round-robin-15','combo'].includes(item.format)) && (!item.playMode||['mix','online','present'].includes(item.playMode)) && (item.customName==null||(typeof item.customName==='string'&&item.customName.length<=50)) && (item.players==null||validListOfMembers(item.players)) && (item.multiplier==null||(Number.isInteger(item.multiplier)&&item.multiplier>=1&&item.multiplier<=10)) && (item.target==null||(Number.isInteger(item.target)&&item.target>=1&&item.target<=999999)) && (!item.playoffWinner||isValidMemberId(item.playoffWinner)) && (item.ended==null||typeof item.ended==='boolean') && (item.endedAt==null||validDate(item.endedAt)));
   }
   if(event.kind==='adjustment')return validRecordId(p.key) && event.key==='adjustment:'+p.key && isValidMemberId(p.id) &&
     Number.isSafeInteger(p.delta) && validSeasonNumber(p.seasonNumber??1) && event.at===p.at;
@@ -228,12 +246,34 @@ export function pendingLeagueEvents(state){
   if(sync.config)records.push(sync.config);
   for(const u of sync.undos??[])if(!sent.has(u.key))records.push(u);
   for(const d of sync.deletes??[])if(!sent.has(d.key))records.push(d);
+  records.push(...Object.values(sync.accountsOut??{}));
+  records.push(...Object.values(sync.roomsOut??{}));
   records.push(...Object.values(sync.liveOut??{}));
   return records;
 }
 export function queueLeagueSettings(state,key,at){
   state.leagueSync??={};
   state.leagueSync.config={key:'config:'+key,kind:'config',at,payload:leagueConfig(state)};
+}
+export function queueAccountSync(state,account,at=new Date().toISOString()){
+  if(!account?.id)return;
+  state.leagueSync??={};
+  (state.leagueSync.accountsOut??={})[account.id]={
+    key:'account:'+account.id+':'+uniqueId(),
+    kind:'account',
+    at,
+    payload:{...account,updatedAt:at}
+  };
+}
+export function queueRoomSync(state,room,at=new Date().toISOString()){
+  if(!room?.code)return;
+  state.leagueSync??={};
+  (state.leagueSync.roomsOut??={})[room.code]={
+    key:'room:'+room.code+':'+uniqueId(),
+    kind:'room',
+    at,
+    payload:{...room,updatedAt:at}
+  };
 }
 export function applyLiveHead(state,event){
   const sync=state.leagueSync??={},p=event.payload;
@@ -375,6 +415,21 @@ export function applyLeaguePage(state,records){
       if(sync.rounds)delete sync.rounds[p.id];
       if(sync.live)delete sync.live[p.id];
       if(sync.liveOut)delete sync.liveOut[p.id];
+    }else if(event.kind==='account'){
+      if(sync.accountsOut?.[p.id]?.key===event.key)delete sync.accountsOut[p.id];
+      state.accounts??={};
+      const cur=state.accounts[p.id];
+      if(!cur || !cur.updatedAt || Date.parse(p.updatedAt)>=Date.parse(cur.updatedAt)){
+        state.accounts[p.id]={...p};
+      }
+    }else if(event.kind==='room'){
+      if(sync.roomsOut?.[p.code]?.key===event.key)delete sync.roomsOut[p.code];
+      state.onlineRooms??={};
+      const cur=state.onlineRooms[p.code];
+      if(!cur || !cur.updatedAt || Date.parse(p.updatedAt)>=Date.parse(cur.updatedAt)){
+        if(p.status==='closed')delete state.onlineRooms[p.code];
+        else state.onlineRooms[p.code]={...p};
+      }
     }else if(event.kind==='adjustment'){
       if(!state.adjustments.some(a=>a.key===p.key))state.adjustments.push(p);
     }else if(event.kind==='config'){
@@ -395,6 +450,7 @@ export function applyLeaguePage(state,records){
           if(!season)old.push({...item});
           else{
             if(item.format)season.format=item.format;
+            if(item.playMode)season.playMode=item.playMode;
             if(item.customName)season.customName=item.customName;
             if(Array.isArray(item.players))season.players=[...item.players];
             if(item.multiplier)season.multiplier=item.multiplier;

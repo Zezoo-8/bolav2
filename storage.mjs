@@ -1,12 +1,12 @@
-import { fresh, players, syncRosterRegistry, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=69';
-import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=69';
+import { fresh, players, syncRosterRegistry, uniqueId, placementPoints, changeDetails, changeCaller, syncDashCalls, queueColorReplay, queueDeferredColor, currentSpec, pendingSaeedaDouble, needsEstimationRound, prepareNextRound, useOutcomeScoring } from './game.mjs?v=70';
+import { pendingLeagueEvents, queueLeagueSettings, applyLeaguePage, applyLiveHead, localTableHeads, queueLiveChanges, queueUndoChanges, needsTableHead } from './league-sync.mjs?v=70';
 const KEY='beit-ebola.scoreboard.v1';
 const UNDO_KEY='beit-ebola.undo.v1';
 const DEVICE_KEY='beit-ebola.device.v1';
 const MAX_UNDO=60;
-const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles'];
-import {syncChampionship} from './championship.mjs?v=69';
-import {applyRoundRestart} from './round-restart.mjs?v=69';
+const DOMAIN_FIELDS=['settings','seasons','games','paused','adjustments','active','cardEditions','trophyStyles','accounts','onlineRooms'];
+import {syncChampionship} from './championship.mjs?v=70';
+import {applyRoundRestart} from './round-restart.mjs?v=70';
 export const memoryKey=KEY;
 
 function cloneDomain(state){
@@ -124,7 +124,7 @@ export async function writeState(expected,mutate,{remote=false,undo=false,undoMe
     const beforeDomain=(!remote && (undo || undoMeta))?cloneDomain(state):null;
     const settingsBefore=JSON.stringify(state.settings);
     const before=remote?null:localTableHeads(state);
-    const timelineSig=s=>JSON.stringify((s.seasons||[]).map(x=>[x.number,x.format||'',x.customName||'',x.multiplier||1,x.target||'',x.players||[],x.playoffWinner||'',Boolean(x.ended),x.endedAt||'']));
+    const timelineSig=s=>JSON.stringify((s.seasons||[]).map(x=>[x.number,x.format||'',x.playMode||'mix',x.customName||'',x.multiplier||1,x.target||'',x.players||[],x.playoffWinner||'',Boolean(x.ended),x.endedAt||'']));
     const timelineBefore=timelineSig(state);
     mutate(state);
     const at=new Date().toISOString();

@@ -1,5 +1,5 @@
 const KEY = 'league-events-v1';
-const ALLOWED = new Set(['game', 'round', 'adjustment', 'config', 'live', 'placement', 'restart', 'undo', 'delete']);
+const ALLOWED = new Set(['game', 'round', 'adjustment', 'config', 'live', 'placement', 'restart', 'undo', 'delete', 'account', 'room']);
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status,
@@ -43,6 +43,12 @@ async function handleLeaguePost(request, env) {
 
     if (rec.kind === 'live' && rec.payload.id) {
       events = events.filter(e => !(e.kind === 'live' && e.payload?.id === rec.payload.id));
+    }
+    if (rec.kind === 'account' && rec.payload?.id) {
+      events = events.filter(e => !(e.kind === 'account' && e.payload?.id === rec.payload.id));
+    }
+    if (rec.kind === 'room' && rec.payload?.code) {
+      events = events.filter(e => !(e.kind === 'room' && e.payload?.code === rec.payload.code));
     }
 
     if (rec.kind === 'undo') {

@@ -1,9 +1,11 @@
-import { readPrefs, getTheme } from './prefs.mjs?v=69';
+import { readPrefs, getTheme } from './prefs.mjs?v=70';
 
 const SHEET_W = 680;
 const SHEET_H = 856;
 
 const menuSlices = Object.freeze({
+  league:    { x: 0,   y: 0,   w: 680, h: 200 },
+  friendly:  { x: 0,   y: 206, w: 680, h: 200 },
   present:   { x: 0,   y: 0,   w: 680, h: 200 },
   online:    { x: 0,   y: 206, w: 680, h: 200 },
   history:   { x: 0,   y: 412, w: 336, h: 142 },
@@ -30,7 +32,7 @@ export function menuArt(kind, themeOverride = '') {
   const s = menuSlices[kind];
   if (!s) return '';
   const themeId = getTheme(themeOverride || readPrefs().theme).id;
-  const href = './menu-sheet-' + themeId + '.webp?v=69';
+  const href = './menu-sheet-' + themeId + '.webp?v=70';
   const cid = 'mc-' + kind;
   return '<svg class="menu-art-svg" width="' + s.w + '" height="' + s.h + '" viewBox="0 0 ' + s.w + ' ' + s.h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
     '<defs><clipPath id="' + cid + '"><rect x="0" y="0" width="' + s.w + '" height="' + s.h + '"/></clipPath></defs>' +
