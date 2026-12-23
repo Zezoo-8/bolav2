@@ -1878,6 +1878,32 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
   return mutated;
 }
 
+function nextOnlineWakeAt(match, nowMs = Date.now()) {
+  if (!match || match.stage !== 'playing' || !match.cur) return 0;
+  const cur = match.cur;
+  const candidates = [];
+  if (cur.banner && cur.bannerUntil > 0) candidates.push(cur.bannerUntil);
+  if (cur.restartVote) {
+    if (cur.restartVote.deadline > 0) candidates.push(cur.restartVote.deadline);
+  } else if (cur.phase === 'playing' && cur.trickPauseUntil > 0) {
+    candidates.push(cur.trickPauseUntil);
+  } else if (cur.phase === 'round_summary') {
+    if (cur.summaryUntil > 0) candidates.push(cur.summaryUntil);
+  } else if (cur.phase === 'vote_double' || cur.phase === 'vote_replay') {
+    if (cur.deadline > 0) candidates.push(cur.deadline);
+  } else if (cur.phase === 'dash_prompt' || cur.phase === 'change_dash_prompt') {
+    const hasPendingBot = [0, 1, 2, 3].some(i => cur.dashAnswers[i] === null && isSeatBot(match.seats[i]));
+    if (hasPendingBot) candidates.push((cur.turnStartedAt || nowMs) + 860);
+    if (cur.deadline > 0) candidates.push(cur.deadline);
+  } else if (cur.turnSeat >= 0) {
+    if (isSeatBot(match.seats[cur.turnSeat])) candidates.push((cur.turnStartedAt || nowMs) + 910);
+    else if (cur.deadline > 0) candidates.push(cur.deadline);
+  }
+  if (!candidates.length) return 0;
+  const earliest = Math.min(...candidates);
+  return Math.max(nowMs + 40, earliest);
+}
+
 function redactOnlineMatch(match, seatToken = '') {
   if (!match) return null;
   const viewerSeat = matchSeatByToken(match, seatToken);
@@ -1966,5 +1992,6 @@ export {
   dealCurrentRound,
   applyOnlineAction,
   tickOnlineMatch,
+  nextOnlineWakeAt,
   redactOnlineMatch
 };

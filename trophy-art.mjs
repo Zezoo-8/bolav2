@@ -1,4 +1,4 @@
-import {trophyDefinitions,trophyGroups} from './trophies.mjs?v=84';
+import {trophyDefinitions,trophyGroups} from './trophies.mjs?v=85';
 
 export const artGroups={...trophyGroups,league:'ألقاب الدوري'};
 export const trophyStyles=[

@@ -1,22 +1,22 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,hasInitialBots,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,localizeDigits,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=84';
-import { icon,drawIcons } from './icons.mjs?v=84';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=84';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=84';
-import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=84';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=85';
+import { icon,drawIcons } from './icons.mjs?v=85';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=85';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=85';
+import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync } from './league-sync.mjs?v=85';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=84';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=84';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=84';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=84';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=85';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=85';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=85';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=85';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=84';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=84';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=84';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=84';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=84';
-import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=84';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=85';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=85';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=85';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=85';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=85';
+import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=85';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -37,6 +37,7 @@ let onlineThrowCard=null, onlineNopeCard='', onlineNopeTimer=0;
 let onlineArmedCard='', onlineBanterOpen=false, onlineLastDealSig='', onlineLastTickKey='', onlineSeenBanterIds=['','','',''];
 let pendingJoinCode='', pendingJoinScope='';
 let liveOnlineMatch=null, onlineClockOffset=0, onlinePollBusy=false, onlineActionBusy=false;
+let onlineWs=null, onlineWsCode='', onlineWsConnected=false, onlineRealtimeMode='kv', onlineWsRetryAfter=0, onlineWsFailCount=0, onlinePersistedDoneId='';
 let onlineBidNum=4, onlineBidSuit='sans', onlineBidPhaseKey='', onlineForceLandscape=true;
 let onlineDialRound=-1, onlineDialValues=null, onlineDialRaf=0;
 let creatorDraft=null, editingPlayerId='';
@@ -774,7 +775,7 @@ function person(id,alias=true){
 function brand(atMenu){
   const theme=getTheme(readPrefs().theme);
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
-  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=84" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
+  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=85" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function themeGarland(themeId){
   if(themeId==='standard')return '';
@@ -1564,6 +1565,15 @@ function applyIncomingOnlineMatch(match,{forceRender=false}={}){
   liveOnlineMatch=match;
   if(match.stage==='done' && match.completedGame){
     ingestCompletedOnlineGame(match.completedGame,match.code);
+    if(onlineRealtimeMode==='do' && hostedLeague && match.code && match.code!=='DEMO' && onlinePersistedDoneId!==match.id){
+      onlinePersistedDoneId=match.id;
+      fetch('./api/online',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({op:'persist_done',code:match.code})
+      }).catch(()=>{});
+    }
   }
   const cur=match.cur;
   if(onlinePreviewOpen && !onlineUserExited){
@@ -1641,6 +1651,86 @@ function applyIncomingOnlineMatch(match,{forceRender=false}={}){
   }
 }
 
+function closeOnlineRoomSocket(){
+  if(onlineWs){
+    try{onlineWs.onopen=null;onlineWs.onmessage=null;onlineWs.onerror=null;onlineWs.onclose=null;onlineWs.close();}catch{}
+  }
+  onlineWs=null;
+  onlineWsCode='';
+  onlineWsConnected=false;
+}
+
+function ensureOnlineRoomSocket(code){
+  const clean=String(code||'').trim().toUpperCase();
+  if(!clean || clean==='DEMO' || !hostedLeague || navigator.onLine===false || !onlinePreviewOpen || onlineUserExited || readLocalRawMatch(clean) || typeof WebSocket==='undefined'){
+    if(onlineWs)closeOnlineRoomSocket();
+    return;
+  }
+  if(onlineWs && onlineWsCode===clean && (onlineWs.readyState===WebSocket.OPEN || onlineWs.readyState===WebSocket.CONNECTING)){
+    return;
+  }
+  if(Date.now()<onlineWsRetryAfter)return;
+  closeOnlineRoomSocket();
+  const tok=onlineSpectating?'':getOnlineSeatToken();
+  const wsUrl=new URL('./api/online',location.href);
+  wsUrl.protocol=wsUrl.protocol==='https:'?'wss:':'ws:';
+  wsUrl.searchParams.set('ws','1');
+  wsUrl.searchParams.set('code',clean);
+  wsUrl.searchParams.set('token',tok);
+
+  let openedOnce=false;
+  let sock;
+  try{sock=new WebSocket(wsUrl.href);}catch{onlineWsRetryAfter=Date.now()+30000;return;}
+  onlineWs=sock;
+  onlineWsCode=clean;
+
+  sock.onopen=()=>{
+    if(onlineWs!==sock)return;
+    openedOnce=true;
+    onlineWsConnected=true;
+    onlineRealtimeMode='do';
+    onlineWsFailCount=0;
+  };
+  sock.onmessage=ev=>{
+    if(onlineWs!==sock)return;
+    let msg;
+    try{msg=JSON.parse(typeof ev.data==='string'?ev.data:'');}catch{return;}
+    if(!msg || typeof msg!=='object')return;
+    if(msg.mode==='do')onlineRealtimeMode='do';
+    if(msg.type==='pong' && msg.serverNow){
+      onlineClockOffset=msg.serverNow-Date.now();
+      return;
+    }
+    if(msg.type==='match' && msg.match){
+      applyIncomingOnlineMatch(msg.match);
+      return;
+    }
+    if(msg.type==='action_error'){
+      if(msg.match)applyIncomingOnlineMatch(msg.match,{forceRender:true});
+      if(msg.error)problem(msg.error);
+      return;
+    }
+    if(msg.type==='closed'){
+      closeOnlineRoomSocket();
+      return;
+    }
+  };
+  const handleDisconnect=()=>{
+    if(onlineWs!==sock)return;
+    onlineWs=null;
+    onlineWsCode='';
+    onlineWsConnected=false;
+    onlineWsFailCount++;
+    // If handshake never opened (e.g. DO binding not configured yet), back off 45s and use KV polling seamlessly.
+    const delay=!openedOnce && onlineRealtimeMode!=='do'
+      ?45000
+      :Math.min(6000,750*onlineWsFailCount);
+    onlineWsRetryAfter=Date.now()+delay;
+  };
+  sock.onerror=handleDisconnect;
+  sock.onclose=handleDisconnect;
+}
+
 async function onlineApiStart(room){
   const tok=getOnlineSeatToken();
   const cfg={extraRounds:state.settings.extraRounds!==false,streakBonus:state.settings.streakBonus};
@@ -1656,11 +1746,16 @@ async function onlineApiStart(room){
       });
       const data=await res.json();
       if(!res.ok)throw Error(data?.error||'تعذّر بدء الترابيزة على السيرفر.');
-      if(data?.match)return data.match;
+      if(data?.mode==='do'){onlineRealtimeMode='do';onlineWsRetryAfter=0;}
+      if(data?.match){
+        setTimeout(()=>ensureOnlineRoomSocket(room.code),20);
+        return data.match;
+      }
     }catch(err){
       if(room.scope==='league')throw err;
     }
   }
+  onlineRealtimeMode='local';
   let raw=readLocalRawMatch(room.code);
   if(!raw || raw.stage==='done')raw=createOnlineMatch(room,cfg,Date.now());
   writeLocalRawMatch(room.code,raw);
@@ -1669,6 +1764,10 @@ async function onlineApiStart(room){
 
 async function onlineApiPoll(code){
   if(!code || onlinePollBusy || !onlinePreviewOpen || onlineUserExited)return;
+  ensureOnlineRoomSocket(code);
+  if(onlineWsConnected && onlineWs && onlineWs.readyState===WebSocket.OPEN && liveOnlineMatch?.code===code){
+    return;
+  }
   onlinePollBusy=true;
   const tok=onlineSpectating?'':getOnlineSeatToken();
   try{
@@ -1680,12 +1779,19 @@ async function onlineApiPoll(code){
       });
       if(res.ok){
         const data=await res.json();
+        if(data?.mode==='do'){
+          onlineRealtimeMode='do';
+          ensureOnlineRoomSocket(code);
+        }else{
+          onlineRealtimeMode='kv';
+        }
         if(data?.match)applyIncomingOnlineMatch(data.match);
         return;
       }
     }
     const raw=readLocalRawMatch(code);
     if(raw){
+      onlineRealtimeMode='local';
       const changed=tickOnlineMatch(raw,Date.now());
       if(changed)writeLocalRawMatch(code,raw);
       applyIncomingOnlineMatch(redactOnlineMatch(raw,tok));
@@ -1696,9 +1802,22 @@ async function onlineApiPoll(code){
 
 async function sendOnlineMatchAction(action){
   const code=liveOnlineMatch?.code||activeRoomCode;
-  if(!code || onlineActionBusy)return;
-  onlineActionBusy=true;
+  if(!code)return;
   const tok=onlineSpectating?'':getOnlineSeatToken();
+
+  // Fast Path: Send directly over open Durable Object WebSocket (zero HTTP overhead, serialized in RAM!)
+  if(onlineWsConnected && onlineWs && onlineWs.readyState===WebSocket.OPEN && onlineWsCode===code && action?.type!=='rejoin'){
+    try{
+      onlineWs.send(JSON.stringify({op:'action',token:tok,action}));
+      haptic(8);
+      return;
+    }catch{
+      closeOnlineRoomSocket();
+    }
+  }
+
+  if(onlineActionBusy)return;
+  onlineActionBusy=true;
   try{
     if(hostedLeague && navigator.onLine!==false && code!=='DEMO' && !readLocalRawMatch(code)){
       const res=await fetch('./api/online',{
@@ -1710,6 +1829,14 @@ async function sendOnlineMatchAction(action){
         signal:AbortSignal.timeout(9000)
       });
       const data=await res.json();
+      if(data?.mode==='do'){
+        onlineRealtimeMode='do';
+        onlineWsRetryAfter=0;
+        ensureOnlineRoomSocket(code);
+        if(onlineWs?.readyState===WebSocket.OPEN && action?.type==='rejoin'){
+          try{onlineWs.send(JSON.stringify({op:'hello',token:tok}));}catch{}
+        }
+      }
       if(data?.match)applyIncomingOnlineMatch(data.match,{forceRender:true});
       if(!res.ok)throw Error(data?.error||'تعذّر تنفيذ الحركة.');
       haptic(8);
@@ -2451,9 +2578,13 @@ function renderLiveOnlineTable(match){
     '<button type="button" class="pk-g-seg'+(playModeCur===mk?' is-on':'')+'" data-action="set-card-play-mode" data-value="'+mk+'">'+ml+'</button>'
   ).join('');
 
+  const syncModeBadge=isRealRoom
+    ?'<div class="pk-gear-sync'+(onlineWsConnected?' is-ws':'')+'"><span>'+(onlineWsConnected?'⚡ اتصال لحظي (Durable Objects)':'🔄 مزامنة قياسية (KV)')+'</span></div>'
+    :'';
   const gearMenu=onlineSettingsOpen
     ?'<div class="pk-gear-popup" dir="rtl">'+
       gearCodeRow+
+      syncModeBadge+
       '<div class="pk-gear-playmode"><span>رمي الورق</span><div class="pk-g-seg-wrap">'+playModeSeg+'</div></div>'+
       '<div class="pk-gear-grid">'+
         '<button type="button" class="pk-g-chip'+(sortAsc?' is-on':'')+'" data-action="toggle-quick-sort">'+(sortAsc?'ترتيب: 2←A':'ترتيب: A←2')+'</button>'+
@@ -3810,7 +3941,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v84</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v85</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -5538,6 +5669,7 @@ app.addEventListener('click',event=>{
     const code=id||activeRoomCode;
     if(!code)return;
     if(!window.confirm('مسح البولة الأونلاين الجارية نهائيًا؟'))return;
+    closeOnlineRoomSocket();
     writeLocalRawMatch(code,null);
     if(liveOnlineMatch?.code===code)liveOnlineMatch=null;
     if(activeRoomCode===code)activeRoomCode='';
@@ -5560,7 +5692,7 @@ app.addEventListener('click',event=>{
     },()=>notify('اتمسحت الترابيزة الأونلاين.'),{recordUndo:false});
     return;
   }
-  if(action==='exit-room'){activeRoomCode='';liveOnlineMatch=null;onlineUserExited=true;onlineSpectating=false;onlinePreviewOpen=false;tryUnlockOrientation();render();return;}
+  if(action==='exit-room'){closeOnlineRoomSocket();activeRoomCode='';liveOnlineMatch=null;onlineUserExited=true;onlineSpectating=false;onlinePreviewOpen=false;tryUnlockOrientation();render();return;}
   if(action==='copy-room-code'){
     if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>notify('اتنسخ كود الروم: '+v),()=>notify('كود الروم: '+v));
     else notify('كود الروم: '+v);
@@ -5614,7 +5746,7 @@ app.addEventListener('click',event=>{
     },null,{recordUndo:false});
     return;
   }
-  if(action==='room-toggle-spectate'){onlineSpectating=!onlineSpectating;render();return;}
+  if(action==='room-toggle-spectate'){onlineSpectating=!onlineSpectating;closeOnlineRoomSocket();render();return;}
   if(action==='close-room'){
     transaction(s=>{
       const r=s.onlineRooms?.[id];if(!r)return;
@@ -5659,6 +5791,7 @@ app.addEventListener('click',event=>{
   }
   if(action==='open-online-preview'){startPracticeDemoMatch();return;}
   if(action==='close-online-preview'){
+    closeOnlineRoomSocket();
     onlineUserExited=true;
     onlinePreviewOpen=false;onlineSheetOpen=false;onlineSettingsOpen=false;
     if(activeRoomCode==='DEMO'){activeRoomCode='';liveOnlineMatch=null;}
@@ -6308,8 +6441,18 @@ setInterval(()=>{
     onlinePreviewOpen=true;
     tryLockLandscape();
     onlineApiPoll(activeRoomCode);
+  }else if(onlineWs){
+    closeOnlineRoomSocket();
   }
 },850);
+
+setInterval(()=>{
+  if(document.hidden)return;
+  if(onlineWsConnected && onlineWs && onlineWs.readyState===WebSocket.OPEN){
+    const tok=onlineSpectating?'':getOnlineSeatToken();
+    try{onlineWs.send(JSON.stringify({op:'ping',token:tok}));}catch{}
+  }
+},20000);
 
 (()=>{
   let dragOrigin=null, cardSwipe=null, suppressNextClick=false;

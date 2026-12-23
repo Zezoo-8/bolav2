@@ -1887,6 +1887,32 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
   return mutated;
 }
 
+function nextOnlineWakeAt(match, nowMs = Date.now()) {
+  if (!match || match.stage !== 'playing' || !match.cur) return 0;
+  const cur = match.cur;
+  const candidates = [];
+  if (cur.banner && cur.bannerUntil > 0) candidates.push(cur.bannerUntil);
+  if (cur.restartVote) {
+    if (cur.restartVote.deadline > 0) candidates.push(cur.restartVote.deadline);
+  } else if (cur.phase === 'playing' && cur.trickPauseUntil > 0) {
+    candidates.push(cur.trickPauseUntil);
+  } else if (cur.phase === 'round_summary') {
+    if (cur.summaryUntil > 0) candidates.push(cur.summaryUntil);
+  } else if (cur.phase === 'vote_double' || cur.phase === 'vote_replay') {
+    if (cur.deadline > 0) candidates.push(cur.deadline);
+  } else if (cur.phase === 'dash_prompt' || cur.phase === 'change_dash_prompt') {
+    const hasPendingBot = [0, 1, 2, 3].some(i => cur.dashAnswers[i] === null && isSeatBot(match.seats[i]));
+    if (hasPendingBot) candidates.push((cur.turnStartedAt || nowMs) + 860);
+    if (cur.deadline > 0) candidates.push(cur.deadline);
+  } else if (cur.turnSeat >= 0) {
+    if (isSeatBot(match.seats[cur.turnSeat])) candidates.push((cur.turnStartedAt || nowMs) + 910);
+    else if (cur.deadline > 0) candidates.push(cur.deadline);
+  }
+  if (!candidates.length) return 0;
+  const earliest = Math.min(...candidates);
+  return Math.max(nowMs + 40, earliest);
+}
+
 function redactOnlineMatch(match, seatToken = '') {
   if (!match) return null;
   const viewerSeat = matchSeatByToken(match, seatToken);
@@ -1996,7 +2022,342 @@ async function persistCompletedOnlineMatchToLeague(kv, match) {
   match.savedToLeague = true;
 }
 
+class BolaRoomDO {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.sessions = new Map();
+    this.match = null;
+    this.actionChain = Promise.resolve();
+    this.state.blockConcurrencyWhile(async () => {
+      this.match = (await this.state.storage.get('match')) || null;
+    });
+  }
+
+  jsonResp(data, status = 200) {
+    return new Response(JSON.stringify(data), {
+      status,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store'
+      }
+    });
+  }
+
+  async saveAndSchedule(now = Date.now()) {
+    if (!this.match) return;
+    await this.state.storage.put('match', this.match);
+    const wakeAt = nextOnlineWakeAt(this.match, now);
+    if (wakeAt > 0 && this.match.stage === 'playing') {
+      await this.state.storage.setAlarm(wakeAt);
+    }
+  }
+
+  broadcastMatch() {
+    if (!this.match) return;
+    for (const [ws, info] of this.sessions.entries()) {
+      try {
+        ws.send(JSON.stringify({
+          type: 'match',
+          mode: 'do',
+          match: redactOnlineMatch(this.match, info.token || '')
+        }));
+      } catch {
+        this.sessions.delete(ws);
+      }
+    }
+  }
+
+  enqueue(fn) {
+    const run = this.actionChain.then(fn, fn);
+    this.actionChain = run.catch(() => {});
+    return run;
+  }
+
+  executeActionInMemory(token, act, now) {
+    if (!this.match) {
+      const err = Error('not-found');
+      err.status = 404;
+      throw err;
+    }
+    tickOnlineMatch(this.match, now);
+    let seatIdx = matchSeatByToken(this.match, token);
+    if (act.type === 'rejoin' && seatIdx < 0 && act.playerId) {
+      seatIdx = this.match.seats.findIndex(s => s.kind !== 'bot' && s.id === act.playerId);
+      if (seatIdx >= 0 && token) act.tokenCommit = makeSeatCommit(token);
+    }
+    if (seatIdx < 0 && act.type !== 'skip_summary') {
+      const err = Error('أنت في وضع المشاهدة أو على جهاز تاني — اضغط تأكيد الرجوع لاستعادة كرسيك.');
+      err.status = 403;
+      throw err;
+    }
+    applyOnlineAction(this.match, seatIdx, act, now);
+    tickOnlineMatch(this.match, now);
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const upgrade = request.headers.get('Upgrade');
+
+    if (upgrade && upgrade.toLowerCase() === 'websocket') {
+      const token = String(url.searchParams.get('token') || '');
+      const pair = new WebSocketPair();
+      const client = pair[0], server = pair[1];
+      server.accept();
+      const sessInfo = { token };
+      this.sessions.set(server, sessInfo);
+
+      await this.enqueue(async () => {
+        const now = Date.now();
+        if (this.match) {
+          const changed = tickOnlineMatch(this.match, now);
+          if (changed) await this.saveAndSchedule(now);
+          else {
+            const wake = nextOnlineWakeAt(this.match, now);
+            if (wake > 0 && this.match.stage === 'playing') await this.state.storage.setAlarm(wake);
+          }
+          try {
+            server.send(JSON.stringify({
+              type: 'match',
+              mode: 'do',
+              match: redactOnlineMatch(this.match, sessInfo.token)
+            }));
+          } catch {}
+        } else {
+          try { server.send(JSON.stringify({ type: 'waiting', mode: 'do' })); } catch {}
+        }
+      });
+
+      server.addEventListener('message', ev => {
+        let msg;
+        try { msg = JSON.parse(typeof ev.data === 'string' ? ev.data : ''); } catch { return; }
+        if (!msg || typeof msg !== 'object') return;
+        if (typeof msg.token === 'string') sessInfo.token = msg.token;
+
+        if (msg.op === 'ping') {
+          try { server.send(JSON.stringify({ type: 'pong', serverNow: Date.now() })); } catch {}
+          return;
+        }
+        if (msg.op === 'hello') {
+          if (this.match) {
+            try {
+              server.send(JSON.stringify({
+                type: 'match',
+                mode: 'do',
+                match: redactOnlineMatch(this.match, sessInfo.token)
+              }));
+            } catch {}
+          }
+          return;
+        }
+        if (msg.op === 'action') {
+          this.enqueue(async () => {
+            const now = Date.now();
+            try {
+              this.executeActionInMemory(sessInfo.token, msg.action || {}, now);
+              await this.saveAndSchedule(now);
+              this.broadcastMatch();
+            } catch (err) {
+              try {
+                server.send(JSON.stringify({
+                  type: 'action_error',
+                  error: err.message || 'invalid-action',
+                  match: this.match ? redactOnlineMatch(this.match, sessInfo.token) : null
+                }));
+              } catch {}
+            }
+          });
+        }
+      });
+
+      const cleanup = () => { this.sessions.delete(server); };
+      server.addEventListener('close', cleanup);
+      server.addEventListener('error', cleanup);
+
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    if (request.method === 'GET') {
+      return this.enqueue(async () => {
+        const now = Date.now();
+        if (!this.match) return this.jsonResp({ error: 'not-found', mode: 'do' }, 404);
+        if (url.searchParams.get('raw') === '1') {
+          return this.jsonResp({ ok: true, mode: 'do', rawMatch: this.match });
+        }
+        const token = String(url.searchParams.get('token') || '');
+        const changed = tickOnlineMatch(this.match, now);
+        if (changed) {
+          await this.saveAndSchedule(now);
+          this.broadcastMatch();
+        }
+        return this.jsonResp({
+          ok: true,
+          mode: 'do',
+          match: redactOnlineMatch(this.match, token),
+          rawDone: (this.match.stage === 'done' && !this.match.savedToLeague) ? this.match : null
+        });
+      });
+    }
+
+    if (request.method === 'POST') {
+      let body;
+      try { body = await request.json(); } catch { return this.jsonResp({ error: 'bad-json' }, 400); }
+      const op = String(body?.op || '');
+      const token = String(body?.token || '');
+
+      return this.enqueue(async () => {
+        const now = Date.now();
+
+        if (op === 'start') {
+          const room = body?.room;
+          if (this.match && this.match.stage === 'playing' && (!room?.matchId || this.match.id === room.matchId)) {
+            return this.jsonResp({ ok: true, mode: 'do', match: redactOnlineMatch(this.match, token) });
+          }
+          try {
+            this.match = createOnlineMatch(room, body?.cfg || {}, now);
+            await this.saveAndSchedule(now);
+            this.broadcastMatch();
+            return this.jsonResp({ ok: true, mode: 'do', match: redactOnlineMatch(this.match, token) });
+          } catch (err) {
+            return this.jsonResp({ error: err.message || 'start-failed', mode: 'do' }, 400);
+          }
+        }
+
+        if (op === 'action') {
+          try {
+            this.executeActionInMemory(token, body?.action || {}, now);
+            await this.saveAndSchedule(now);
+            this.broadcastMatch();
+            return this.jsonResp({
+              ok: true,
+              mode: 'do',
+              match: redactOnlineMatch(this.match, token),
+              rawDone: (this.match.stage === 'done' && !this.match.savedToLeague) ? this.match : null
+            });
+          } catch (err) {
+            const st = err.status || 400;
+            return this.jsonResp({
+              error: err.message || 'invalid-action',
+              mode: 'do',
+              match: this.match ? redactOnlineMatch(this.match, token) : null
+            }, st);
+          }
+        }
+
+        if (op === 'mark_saved') {
+          if (this.match && (!body?.matchId || this.match.id === body.matchId)) {
+            this.match.savedToLeague = true;
+            await this.state.storage.put('match', this.match);
+          }
+          return this.jsonResp({ ok: true, mode: 'do' });
+        }
+
+        if (op === 'close') {
+          for (const ws of this.sessions.keys()) {
+            try { ws.send(JSON.stringify({ type: 'closed', mode: 'do' })); ws.close(1000, 'room-closed'); } catch {}
+          }
+          this.sessions.clear();
+          this.match = null;
+          await this.state.storage.deleteAll();
+          return this.jsonResp({ ok: true, mode: 'do' });
+        }
+
+        return this.jsonResp({ error: 'unknown-op', mode: 'do' }, 400);
+      });
+    }
+
+    return this.jsonResp({ error: 'method-not-allowed' }, 405);
+  }
+
+  async alarm() {
+    await this.enqueue(async () => {
+      if (!this.match || this.match.stage !== 'playing') return;
+      const now = Date.now();
+      const changed = tickOnlineMatch(this.match, now);
+      if (changed) {
+        await this.state.storage.put('match', this.match);
+        this.broadcastMatch();
+      }
+      if (this.match && this.match.stage === 'playing') {
+        const wakeAt = nextOnlineWakeAt(this.match, Date.now());
+        if (wakeAt > 0) await this.state.storage.setAlarm(wakeAt);
+      }
+    });
+  }
+}
+
+async function forwardDoAndPersistIfDone(stub, req, env) {
+  const res = await stub.fetch(req);
+  if (!res.ok) return res;
+  let data;
+  try { data = await res.json(); } catch { return res; }
+  if (data?.rawDone && env.LEAGUE_DB) {
+    await persistCompletedOnlineMatchToLeague(env.LEAGUE_DB, data.rawDone);
+    await stub.fetch(new Request('https://do.bola/online', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ op: 'mark_saved', matchId: data.rawDone.id })
+    })).catch(() => {});
+  }
+  if (data && Object.hasOwn(data, 'rawDone')) delete data.rawDone;
+  return json(data, res.status);
+}
+
 async function handleOnlineApi(request, env) {
+  const url = new URL(request.url);
+  const hasDO = Boolean(env.ONLINE_ROOMS && typeof env.ONLINE_ROOMS.idFromName === 'function');
+  const upgrade = request.headers.get('Upgrade');
+
+  // 1. WebSocket Real-Time Upgrade -> Durable Object Room Instance
+  if (upgrade && upgrade.toLowerCase() === 'websocket') {
+    const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{4,8}$/.test(code)) return json({ error: 'bad-code' }, 400);
+    if (!hasDO) return json({ error: 'do-not-bound', mode: 'kv' }, 501);
+    const stub = env.ONLINE_ROOMS.get(env.ONLINE_ROOMS.idFromName(code));
+    return stub.fetch(request);
+  }
+
+  // 2. Durable Object HTTP Path (when ONLINE_ROOMS binding is configured)
+  if (hasDO) {
+    if (request.method === 'GET') {
+      const code = String(url.searchParams.get('code') || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,8}$/.test(code)) return json({ error: 'bad-code' }, 400);
+      const stub = env.ONLINE_ROOMS.get(env.ONLINE_ROOMS.idFromName(code));
+      return forwardDoAndPersistIfDone(stub, request, env);
+    }
+    if (request.method === 'POST') {
+      let body;
+      try { body = await request.clone().json(); } catch { return json({ error: 'bad-json' }, 400); }
+      const op = String(body?.op || '');
+      const code = String(op === 'start' ? body?.room?.code : body?.code || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,8}$/.test(code)) return json({ error: 'bad-code' }, 400);
+      const stub = env.ONLINE_ROOMS.get(env.ONLINE_ROOMS.idFromName(code));
+
+      if (op === 'persist_done') {
+        const rawRes = await stub.fetch(new Request('https://do.bola/online?raw=1'));
+        if (rawRes.ok) {
+          const rawData = await rawRes.json().catch(() => null);
+          if (rawData?.rawMatch?.stage === 'done' && env.LEAGUE_DB) {
+            await persistCompletedOnlineMatchToLeague(env.LEAGUE_DB, rawData.rawMatch);
+            await stub.fetch(new Request('https://do.bola/online', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ op: 'mark_saved', matchId: rawData.rawMatch.id })
+            })).catch(() => {});
+          }
+        }
+        return json({ ok: true, mode: 'do' });
+      }
+
+      if (op === 'close' && env.LEAGUE_DB) {
+        await env.LEAGUE_DB.delete(MATCH_PREFIX + code).catch(() => {});
+      }
+      return forwardDoAndPersistIfDone(stub, request, env);
+    }
+    return json({ error: 'method-not-allowed' }, 405);
+  }
+
+  // 3. Automatic KV Fallback Path (before ONLINE_ROOMS is bound in Cloudflare)
   if (!env.LEAGUE_DB) return json({ error: 'kv-not-bound' }, 503);
   const url = new URL(request.url);
   const now = Date.now();
@@ -2153,6 +2514,8 @@ async function handleLeaguePost(request, env) {
   if (changed) await env.LEAGUE_DB.put(KEY, JSON.stringify(events));
   return json({ ok: true, seq });
 }
+
+export { BolaRoomDO };
 
 export default {
   async fetch(request, env) {
