@@ -178,6 +178,7 @@ function dealCurrentRound(match, nowMs = Date.now(), banner = '') {
     roundIndex: idx,
     spec: { ...spec },
     startedAt: new Date(nowMs).toISOString(),
+    initialHands: hands.map(h => [...h]),
     hands,
     voidSuits: [[], [], [], []],
     redealUsedBy: [],
@@ -1374,6 +1375,8 @@ function redactOnlineMatch(match, seatToken = '') {
     publicCur = {
       ...c,
       hands: undefined,
+      initialHands: undefined,
+      myInitialHand: viewerSeat >= 0 ? [...(c.initialHands?.[viewerSeat] || c.hands[viewerSeat] || [])] : [],
       myHand: viewerSeat >= 0 ? [...(c.hands[viewerSeat] || [])] : [],
       handCounts: c.hands.map(h => h.length),
       pendingChange: c.pendingChange

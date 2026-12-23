@@ -317,6 +317,82 @@ export function playUiSound(kind = 'click') {
       beep(523.25, now, 0.09, 0.11, 'triangle');
       beep(659.25, now + 0.07, 0.09, 0.12, 'triangle');
       beep(1046.5, now + 0.14, 0.24, 0.14, 'sine');
+    } else if (kind === 'card') {
+      const sr = ctx.sampleRate;
+      const len = Math.floor(sr * 0.11);
+      const buf = ctx.createBuffer(1, len, sr);
+      const ch = buf.getChannelData(0);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        ch[i] = (w - 0.55 * prev) * (0.85 + 0.15 * Math.sin(i * 0.17));
+        prev = w;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(950, now);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(2.2, now);
+      bp.frequency.setValueAtTime(1650, now);
+      bp.frequency.exponentialRampToValueAtTime(4350, now + 0.044);
+      bp.frequency.exponentialRampToValueAtTime(2250, now + 0.088);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.001, now);
+      ng.gain.linearRampToValueAtTime(0.28, now + 0.015);
+      ng.gain.exponentialRampToValueAtTime(0.11, now + 0.056);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+      noise.connect(hp); hp.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      noise.start(now); noise.stop(now + 0.105);
+
+      const thud = ctx.createOscillator(), tg = ctx.createGain();
+      thud.type = 'triangle';
+      thud.frequency.setValueAtTime(295, now + 0.048);
+      thud.frequency.exponentialRampToValueAtTime(92, now + 0.084);
+      tg.gain.setValueAtTime(0.0001, now + 0.048);
+      tg.gain.linearRampToValueAtTime(0.15, now + 0.053);
+      tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.088);
+      thud.connect(tg); tg.connect(ctx.destination);
+      thud.start(now + 0.048); thud.stop(now + 0.094);
+    } else if (kind === 'busted') {
+      const pop = ctx.createOscillator(), pg = ctx.createGain();
+      pop.type = 'triangle';
+      pop.frequency.setValueAtTime(240, now);
+      pop.frequency.exponentialRampToValueAtTime(940, now + 0.115);
+      pg.gain.setValueAtTime(0.001, now);
+      pg.gain.linearRampToValueAtTime(0.18, now + 0.02);
+      pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+      pop.connect(pg); pg.connect(ctx.destination);
+      pop.start(now); pop.stop(now + 0.14);
+
+      const wahNote = (fStart, fEnd, t0, dur, vol = 0.14, wobble = false) => {
+        const osc = ctx.createOscillator(), lp = ctx.createBiquadFilter(), wg = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(fStart, t0);
+        osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
+        lp.type = 'lowpass';
+        lp.Q.setValueAtTime(3.2, t0);
+        lp.frequency.setValueAtTime(620, t0);
+        lp.frequency.linearRampToValueAtTime(1480, t0 + Math.min(0.07, dur * 0.4));
+        lp.frequency.exponentialRampToValueAtTime(480, t0 + dur);
+        wg.gain.setValueAtTime(0.0001, t0);
+        wg.gain.linearRampToValueAtTime(vol, t0 + 0.022);
+        wg.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        if (wobble) {
+          const lfo = ctx.createOscillator(), lg = ctx.createGain();
+          lfo.frequency.setValueAtTime(7.5, t0);
+          lg.gain.setValueAtTime(13, t0);
+          lfo.connect(lg); lg.connect(osc.frequency);
+          lfo.start(t0); lfo.stop(t0 + dur + 0.02);
+        }
+        osc.connect(lp); lp.connect(wg); wg.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.02);
+      };
+      wahNote(392, 368, now + 0.14, 0.13, 0.13, false);
+      wahNote(349.23, 326, now + 0.29, 0.13, 0.13, false);
+      wahNote(311.13, 185, now + 0.44, 0.34, 0.15, true);
     } else if (kind === 'saeeda') {
       beep(340, now, 0.12, 0.12, 'sawtooth');
       beep(240, now + 0.1, 0.22, 0.12, 'sawtooth');
