@@ -1,4 +1,4 @@
-import { players, idMap, suits, hasGuest, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=78';
+import { players, idMap, suits, hasGuest, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=80';
 import { elapsedTime } from './timing.mjs?v=37';
 
 export const analyticsCallKinds = ['main', 'with', 'super', 'dash', 'risk', 'normal', 'change'];

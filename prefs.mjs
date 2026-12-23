@@ -105,23 +105,54 @@ export function resetPrefs() {
   return next;
 }
 
-let ambientRaf = 0, ambientMode = 'none', ambientResize = null;
+let ambientRaf = 0, ambientMode = 'none', ambientResize = null, ambientPaused = false, ambientResumeFn = null;
 function stopAmbient() {
   if (ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
   if (ambientResize) { window.removeEventListener('resize', ambientResize); ambientResize = null; }
+  ambientResumeFn = null;
   ambientMode = 'none';
   document.getElementById('snow-canvas')?.remove();
 }
 
+export function setAmbientPaused(paused = false) {
+  const next = Boolean(paused);
+  if (ambientPaused === next) {
+    if (next) {
+      if (ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
+      const c = document.getElementById('snow-canvas');
+      if (c) c.hidden = true;
+    }
+    return;
+  }
+  ambientPaused = next;
+  const canvas = document.getElementById('snow-canvas');
+  if (ambientPaused) {
+    if (ambientRaf) { cancelAnimationFrame(ambientRaf); ambientRaf = 0; }
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.hidden = true;
+    }
+  } else if (ambientResumeFn && canvas) {
+    ambientResumeFn();
+  } else {
+    applyPrefs();
+  }
+}
+
 function startAmbient(mode) {
   if (mode === 'none') { stopAmbient(); return; }
-  if (ambientMode === mode && document.getElementById('snow-canvas')) return;
+  if (ambientMode === mode && document.getElementById('snow-canvas')) {
+    if (!ambientPaused && ambientResumeFn) ambientResumeFn();
+    return;
+  }
   stopAmbient();
   ambientMode = mode;
   const canvas = document.createElement('canvas');
   canvas.id = 'snow-canvas';
   canvas.className = 'snow-canvas';
   canvas.setAttribute('aria-hidden', 'true');
+  canvas.hidden = ambientPaused;
   document.body.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -172,6 +203,12 @@ function startAmbient(mode) {
 
   let tick = 0;
   const draw = () => {
+    if (ambientPaused || document.documentElement.classList.contains('at-online-table')) {
+      ambientRaf = 0;
+      ctx.clearRect(0, 0, w, h);
+      canvas.hidden = true;
+      return;
+    }
     if (!document.hidden) {
       tick++;
       ctx.clearRect(0, 0, w, h);
@@ -247,7 +284,15 @@ function startAmbient(mode) {
     }
     ambientRaf = requestAnimationFrame(draw);
   };
-  ambientRaf = requestAnimationFrame(draw);
+  ambientResumeFn = () => {
+    if (ambientPaused) return;
+    canvas.hidden = false;
+    fit();
+    if (!ambientRaf) ambientRaf = requestAnimationFrame(draw);
+  };
+  if (!ambientPaused) {
+    ambientRaf = requestAnimationFrame(draw);
+  }
 }
 
 let wakeSentinel = null;
