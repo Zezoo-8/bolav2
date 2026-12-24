@@ -1480,6 +1480,40 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
   if (!match || match.stage !== 'playing' || !match.cur) return match;
   const cur = match.cur;
 
+  if (action.type === 'takeover_seat') {
+    const tIdx = Number.isInteger(action.seatIndex) ? action.seatIndex : seatIdx;
+    if (tIdx < 0 || tIdx > 3) return match;
+    const target = match.seats[tIdx];
+    if (!target) return match;
+    if (match.scope === 'league' && action.playerKind !== 'member') {
+      throw Error('بولة الدوري الرسمي متاحة للأعضاء المسجّلين بس.');
+    }
+    const alreadySeated = match.seats.findIndex((s, i) => i !== tIdx && s.kind !== 'bot' && !s.botReplaced && ((action.playerId && s.id === action.playerId) || (action.tokenCommit && s.tokenCommit === action.tokenCommit)));
+    if (alreadySeated >= 0) throw Error('أنت قاعد بالفعل على كرسي تاني في الترابيزة دي.');
+    const oldNick = target.nickname || target.name;
+    const newName = String(action.name || oldNick).trim().slice(0, 32) || oldNick;
+    const newNick = String(action.nickname || newName).trim().slice(0, 18) || oldNick;
+    if (target.kind === 'bot') {
+      target.kind = action.playerKind === 'member' ? 'member' : 'guest';
+      target.name = newName;
+      target.nickname = newNick;
+    } else if (action.playerId && action.playerId !== target.id && match.scope === 'friendly') {
+      target.nickname = newNick;
+    }
+    target.claimedBy = String(action.playerId || '');
+    target.botReplaced = false;
+    target.strikes = 0;
+    if (action.tokenCommit) target.tokenCommit = action.tokenCommit;
+    if (action.seatToken) target.seatToken = action.seatToken;
+    if (!Array.isArray(match.seatLastSeen)) match.seatLastSeen = [nowMs, nowMs, nowMs, nowMs];
+    match.seatLastSeen[tIdx] = nowMs;
+    cur.banner = 'دخل ' + newNick + ' يكمّل البولة مكان ' + oldNick;
+    cur.bannerUntil = nowMs + 3600;
+    match.revision += 1;
+    match.updatedAt = new Date(nowMs).toISOString();
+    return match;
+  }
+
   if (action.type === 'rejoin') {
     const seat = match.seats[seatIdx];
     if (seat && seat.kind !== 'bot') {

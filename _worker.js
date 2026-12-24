@@ -1489,6 +1489,40 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
   if (!match || match.stage !== 'playing' || !match.cur) return match;
   const cur = match.cur;
 
+  if (action.type === 'takeover_seat') {
+    const tIdx = Number.isInteger(action.seatIndex) ? action.seatIndex : seatIdx;
+    if (tIdx < 0 || tIdx > 3) return match;
+    const target = match.seats[tIdx];
+    if (!target) return match;
+    if (match.scope === 'league' && action.playerKind !== 'member') {
+      throw Error('بولة الدوري الرسمي متاحة للأعضاء المسجّلين بس.');
+    }
+    const alreadySeated = match.seats.findIndex((s, i) => i !== tIdx && s.kind !== 'bot' && !s.botReplaced && ((action.playerId && s.id === action.playerId) || (action.tokenCommit && s.tokenCommit === action.tokenCommit)));
+    if (alreadySeated >= 0) throw Error('أنت قاعد بالفعل على كرسي تاني في الترابيزة دي.');
+    const oldNick = target.nickname || target.name;
+    const newName = String(action.name || oldNick).trim().slice(0, 32) || oldNick;
+    const newNick = String(action.nickname || newName).trim().slice(0, 18) || oldNick;
+    if (target.kind === 'bot') {
+      target.kind = action.playerKind === 'member' ? 'member' : 'guest';
+      target.name = newName;
+      target.nickname = newNick;
+    } else if (action.playerId && action.playerId !== target.id && match.scope === 'friendly') {
+      target.nickname = newNick;
+    }
+    target.claimedBy = String(action.playerId || '');
+    target.botReplaced = false;
+    target.strikes = 0;
+    if (action.tokenCommit) target.tokenCommit = action.tokenCommit;
+    if (action.seatToken) target.seatToken = action.seatToken;
+    if (!Array.isArray(match.seatLastSeen)) match.seatLastSeen = [nowMs, nowMs, nowMs, nowMs];
+    match.seatLastSeen[tIdx] = nowMs;
+    cur.banner = 'دخل ' + newNick + ' يكمّل البولة مكان ' + oldNick;
+    cur.bannerUntil = nowMs + 3600;
+    match.revision += 1;
+    match.updatedAt = new Date(nowMs).toISOString();
+    return match;
+  }
+
   if (action.type === 'rejoin') {
     const seat = match.seats[seatIdx];
     if (seat && seat.kind !== 'bot') {
@@ -2210,6 +2244,36 @@ async function handleOnlineApi(request, env) {
       if (op === 'close' && env.LEAGUE_DB) {
         await env.LEAGUE_DB.delete(MATCH_PREFIX + code).catch(() => {});
       }
+      if (op === 'action' && body?.action?.type === 'takeover_seat') {
+        const tok = String(body?.token || '');
+        const enrichedBody = {
+          ...body,
+          action: { ...body.action, ...(tok ? { tokenCommit: makeSeatCommit(tok) } : {}) }
+        };
+        const tryRes = await stub.fetch(new Request(request.url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(enrichedBody)
+        }));
+        if (tryRes.status === 403 && body.action.targetSeatId && !String(body.action.targetSeatId).startsWith('guest:BOT-')) {
+          const fallbackReq = new Request(request.url, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({
+              ...body,
+              action: { type: 'rejoin', playerId: String(body.action.targetSeatId) }
+            })
+          });
+          return forwardDoAndPersistIfDone(stub, fallbackReq, env);
+        }
+        let data;
+        try { data = await tryRes.json(); } catch { return tryRes; }
+        if (data?.rawDone && env.LEAGUE_DB) {
+          await persistCompletedOnlineMatchToLeague(env.LEAGUE_DB, data.rawDone);
+        }
+        if (data && Object.hasOwn(data, 'rawDone')) delete data.rawDone;
+        return json(data, tryRes.status);
+      }
       return forwardDoAndPersistIfDone(stub, request, env);
     }
     return json({ error: 'method-not-allowed' }, 405);
@@ -2279,7 +2343,14 @@ async function handleOnlineApi(request, env) {
         seatIdx = match.seats.findIndex(s => s.kind !== 'bot' && s.id === act.playerId);
         if (seatIdx >= 0 && token) act.tokenCommit = makeSeatCommit(token);
       }
-      if (seatIdx < 0 && act.type !== 'skip_summary' && act.type !== 'spectator_react') {
+      if (act.type === 'takeover_seat' && seatIdx < 0) {
+        const tIdx = Number(act.seatIndex);
+        if (Number.isInteger(tIdx) && tIdx >= 0 && tIdx <= 3) {
+          seatIdx = tIdx;
+          if (token) act.tokenCommit = makeSeatCommit(token);
+        }
+      }
+      if (seatIdx < 0 && act.type !== 'skip_summary' && act.type !== 'spectator_react' && act.type !== 'takeover_seat') {
         return json({ error: 'أنت في وضع المشاهدة أو على جهاز تاني — اضغط تأكيد الرجوع لاستعادة كرسيك.' }, 403);
       }
       try {

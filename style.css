@@ -2500,3 +2500,8 @@ html.at-online-table .wrap{padding:0!important;margin:0!important;max-width:none
   .online-room-panel>.action-bar .btn{flex:1 1 calc(50% - 6px);justify-content:center}
   .hub-tab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+
+/* --- v91: Mid-Game Any-Device & Any-Player Takeover Polish --- */
+.pk-takeover-seats{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.pk-takeover-seats .btn{min-height:30px;padding:4px 10px;font-size:.76rem}
+.arena-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}

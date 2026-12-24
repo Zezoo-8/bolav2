@@ -1,7 +1,8 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=90';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores, standardRounds, placementPoints, queueDeferredColor, queueColorReplay, syncPlannedSaeedaDoubles, prepareNextRound, useOutcomeScoring } from './game.mjs?v=91';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=90';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=90';
+import { syncChampionship, parkActiveTable, resumeLeagueGame } from './championship.mjs?v=91';
+import { resumeTableClock } from './timing.mjs?v=37';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=91';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -82,6 +83,7 @@ export function validLeagueEvent(event){
       (p.roundClock==null || (validDate(p.roundClock.startedAt) && Number.isSafeInteger(p.roundClock.pausedMs) && p.roundClock.pausedMs>=0 && (!p.roundClock.pausedAt || validDate(p.roundClock.pausedAt)))) &&
       validAvoidSeats(p.seats,p.avoidSeats) &&
       (p.auctionFirst==null || p.seats.includes(p.auctionFirst)) &&
+      (p.colorRiskHolder==null || p.seats.includes(p.colorRiskHolder)) &&
       (p.leaguePlayers==null || (validListOfMembers(p.leaguePlayers) && p.leaguePlayers.every(id=>p.seats.includes(id)))) &&
       (p.titlePlayoff==null || validListOfMembers(p.titlePlayoff)) &&
       (p.seasons==null || validSeasonsList(p.seasons)) &&
@@ -159,6 +161,7 @@ export function localTableHeads(state){
     if(g.draft?.startedAt)head.roundClock={startedAt:g.draft.startedAt,pausedMs:g.draft.pausedMs??0,...(g.draft.pausedAt?{pausedAt:g.draft.pausedAt}:{})};
     if(g.tableRevision)head.tableRevision=g.tableRevision;
     if(g.ownerDeviceId)head.ownerDeviceId=g.ownerDeviceId;
+    if(g.colorRiskHolder && g.seats?.includes(g.colorRiskHolder))head.colorRiskHolder=g.colorRiskHolder;
     if(g.exhibition)head.exhibition=true;
     if(Array.isArray(g.seasons))head.seasons=[...g.seasons];
     if(g.seasonEntries)head.seasonEntries=JSON.parse(JSON.stringify(g.seasonEntries));
@@ -209,7 +212,7 @@ export function watchTables(state){
   const closed=new Set(saved.games.flatMap(g=>[g.id,g.sourceGameId]));
   const heads=new Map(Object.entries(state.leagueSync?.live??{}));
   for(const [id,head] of localTableHeads(state)){
-    if(!heads.has(id) || state.leagueSync?.liveOut?.[id] || state.active?.id===id && head.completed>heads.get(id).completed)heads.set(id,head);
+    if(!heads.has(id) || state.leagueSync?.liveOut?.[id] || (state.active?.id===id && head.completed>heads.get(id).completed && (head.tableRevision||0)>=(heads.get(id).tableRevision||0)))heads.set(id,head);
   }
   const tables=[];
   for(const id of new Set([...heads.keys(),...archived.keys()])){
@@ -221,9 +224,228 @@ export function watchTables(state){
     const seasons=head?.seasons??g?.seasons;
     const seasonEntries=head?.seasonEntries??g?.seasonEntries;
     const exhibition=Boolean(head?.exhibition??g?.exhibition);
-    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live,...(exhibition?{exhibition:true}:{}),...(seasons?{seasons}:{}),...(seasonEntries?{seasonEntries}:{}),...(leaguePlayers?{leaguePlayers}:{}),...(titlePlayoff?{titlePlayoff}:{})});
+    const colorRiskHolder=head?.colorRiskHolder??g?.colorRiskHolder;
+    tables.push({id,seats:g?.seats??head.seats,startedAt:g?.startedAt??head.startedAt,rounds,live,...(colorRiskHolder?{colorRiskHolder}:{}),...(exhibition?{exhibition:true}:{}),...(seasons?{seasons}:{}),...(seasonEntries?{seasonEntries}:{}),...(leaguePlayers?{leaguePlayers}:{}),...(titlePlayoff?{titlePlayoff}:{})});
   }
   return tables.sort((a,b)=>Date.parse(b.startedAt)-Date.parse(a.startedAt)||a.id.localeCompare(b.id));
+}
+
+
+export function sharedOngoingGames(state, scope = 'all') {
+  const localIds = new Set([state.active?.id, ...(state.paused || []).map(g => g?.id)].filter(Boolean));
+  const finishedIds = new Set((state.games || []).filter(g => !g.placementsOnly).flatMap(g => [g.id, g.sourceGameId]).filter(Boolean));
+  const map = new Map();
+  for (const g of [...savedLeagueScores(state).ongoing, ...watchTables(state)]) {
+    if (!g?.id || localIds.has(g.id) || finishedIds.has(g.id) || g.finalOrder) continue;
+    const isFriendly = Boolean(g.exhibition || hasGuest(g));
+    if (scope === 'league' && isFriendly) continue;
+    if (scope === 'friendly' && !isFriendly) continue;
+    const prev = map.get(g.id);
+    if (!prev || (g.rounds?.length ?? 0) > (prev.rounds?.length ?? 0) || (g.live && !prev.live)) {
+      map.set(g.id, g);
+    }
+  }
+  return [...map.values()].sort((a, b) => Date.parse(b.startedAt || 0) - Date.parse(a.startedAt || 0));
+}
+
+export function claimOngoingGame(state, id, deviceId = '', parkGameId = null, at = new Date().toISOString()) {
+  if (!validRecordId(id)) throw Error('معرّف البولة غير صالح.');
+  if ((state.games || []).some(g => (g.id === id || g.sourceGameId === id) && !g.placementsOnly)) {
+    throw Error('البولة دي خلصت واتحفظت في السجل بالفعل.');
+  }
+  if ((state.active?.id ?? null) !== parkGameId && state.active?.id !== id) {
+    parkGameId = state.active?.id ?? null;
+  }
+
+  const sync = state.leagueSync ??= {};
+  const snapshot = sync.rounds?.[id] || null;
+  const head = sync.live?.[id] || null;
+  const pausedIdx = (state.paused || []).findIndex(g => g?.id === id);
+  const localGame = state.active?.id === id ? state.active : (pausedIdx >= 0 ? state.paused[pausedIdx] : null);
+
+  const remoteRounds = [];
+  if (snapshot?.entries) {
+    while (Object.hasOwn(snapshot.entries, remoteRounds.length + 1)) {
+      remoteRounds.push(snapshot.entries[remoteRounds.length + 1]);
+    }
+  }
+
+  if (!localGame && !snapshot && !head) {
+    throw Error('البولة دي مش موجودة في السجل الجاري حاليًا.');
+  }
+
+  const knownRoundsCount = Math.max(remoteRounds.length, localGame?.rounds?.length ?? 0);
+  if (head && Number.isInteger(head.completed) && head.completed > knownRoundsCount) {
+    throw Error('بيتم تحميل باقي الراوندات المعتمدة من السيرفر… دوس مزامنة وجرّب تاني بعد ثانية.');
+  }
+
+  const remoteAhead = !localGame
+    || remoteRounds.length > (localGame.rounds?.length ?? 0)
+    || (head && (head.tableRevision || 0) > (localGame.tableRevision || 0) && head.ownerDeviceId !== deviceId);
+
+  let game;
+  if (!remoteAhead && localGame) {
+    game = localGame;
+  } else {
+    const baseSeats = [...(snapshot?.seats ?? localGame?.seats ?? head?.seats ?? [])];
+    if (!validSeatList(baseSeats)) throw Error('بيانات كراسي البولة غير مكتملة.');
+    const startedAt = snapshot?.startedAt ?? localGame?.startedAt ?? head?.startedAt ?? at;
+    const exhibition = Boolean(head?.exhibition ?? snapshot?.exhibition ?? localGame?.exhibition);
+    const trial = Boolean(snapshot?.trial ?? localGame?.trial);
+    const seasonNumber = snapshot?.seasonNumber ?? localGame?.seasonNumber ?? head?.seasons?.[0] ?? 1;
+    const seasons = Array.isArray(head?.seasons) ? [...head.seasons]
+      : Array.isArray(snapshot?.seasons) ? [...snapshot.seasons]
+      : Array.isArray(localGame?.seasons) ? [...localGame.seasons]
+      : (exhibition ? [] : [seasonNumber]);
+    const seasonEntries = head?.seasonEntries ?? snapshot?.seasonEntries ?? localGame?.seasonEntries;
+    const leaguePlayers = head?.leaguePlayers ?? snapshot?.leaguePlayers ?? localGame?.leaguePlayers;
+    const titlePlayoff = head?.titlePlayoff ?? snapshot?.titlePlayoff ?? localGame?.titlePlayoff;
+
+    let colorRiskHolder = head?.colorRiskHolder || snapshot?.colorRiskHolder || localGame?.colorRiskHolder || '';
+    if (!colorRiskHolder && head?.spec?.kind === 'color' && !head.spec.deferred && !head.spec.saeedaReplay && !head?.locked?.change && head?.auctionFirst && head.seats?.includes(head.auctionFirst)) {
+      const step = suits.findIndex(s => s.id === (head.spec.rotationSuit || head.spec.suit));
+      if (step >= 0) {
+        const stIdx = head.seats.indexOf(head.auctionFirst);
+        const riskIdx = (stIdx + 3) % 4;
+        colorRiskHolder = head.seats[(riskIdx - step + 40) % 4] || '';
+      }
+    }
+
+    game = {
+      id,
+      seats: [...baseSeats],
+      startedAt,
+      stage: 'calls',
+      plan: standardRounds(),
+      rounds: [],
+      draft: null,
+      scoring: 'outcomes',
+      extraRounds: state.settings.extraRounds !== false,
+      leagueRules: { awards: [...placementPoints], streakBonus: state.settings.streakBonus },
+      finalOrder: null,
+      seasonNumber,
+      ...(exhibition ? { exhibition: true, seasons: [], leaguePlayers: [] } : {
+        seasons: [...seasons],
+        ...(seasonEntries ? { seasonEntries: JSON.parse(JSON.stringify(seasonEntries)) } : {}),
+        ...(Array.isArray(leaguePlayers) ? { leaguePlayers: [...leaguePlayers] } : {}),
+        ...(Array.isArray(titlePlayoff) ? { titlePlayoff: [...titlePlayoff] } : {})
+      }),
+      ...(trial ? { trial: true } : {}),
+      ...(colorRiskHolder && baseSeats.includes(colorRiskHolder) ? { colorRiskHolder } : {})
+    };
+
+    const sourceRounds = remoteRounds.length >= (localGame?.rounds?.length ?? 0) ? remoteRounds : (localGame?.rounds ?? []);
+    for (const savedR of sourceRounds) {
+      const cloned = JSON.parse(JSON.stringify(savedR));
+      const idx = game.rounds.length;
+      if (!game.plan[idx] || game.plan[idx].kind !== cloned.spec?.kind || (cloned.spec?.suit && game.plan[idx].suit !== cloned.spec.suit)) {
+        game.plan.splice(idx, 0, { ...cloned.spec });
+      } else {
+        game.plan[idx] = { ...game.plan[idx], ...cloned.spec };
+      }
+      game.rounds.push(cloned);
+      if (cloned.seatOrder && validSeatOrder(game.seats, cloned.seatOrder)) {
+        if (cloned.seatOrder.every((sid, k) => sid === game.seats[k])) delete game.seatOrder;
+        else game.seatOrder = [...cloned.seatOrder];
+      }
+      queueDeferredColor(game, cloned);
+      queueColorReplay(game);
+      syncPlannedSaeedaDoubles(game);
+    }
+    prepareNextRound(game);
+
+    if (head && head.completed === game.rounds.length) {
+      if (Array.isArray(head.seats) && validSeatOrder(game.seats, head.seats)) {
+        if (head.seats.every((sid, k) => sid === game.seats[k])) delete game.seatOrder;
+        else game.seatOrder = [...head.seats];
+      }
+      if (head.stage === 'placement') {
+        if (game.rounds.length > 0 && game.rounds.length < game.plan.length) {
+          game.plan = game.rounds.map(r => ({ ...r.spec }));
+          game.endedEarly = true;
+          game.partialRounds = true;
+        }
+        game.stage = 'placement';
+        game.draft = null;
+      } else if (game.draft) {
+        if (head.roundClock?.startedAt) {
+          game.draft.startedAt = head.roundClock.startedAt;
+          let pMs = Number.isSafeInteger(head.roundClock.pausedMs) ? head.roundClock.pausedMs : 0;
+          if (head.roundClock.pausedAt && Number.isFinite(Date.parse(head.roundClock.pausedAt))) {
+            pMs += Math.max(0, Date.parse(at) - Date.parse(head.roundClock.pausedAt));
+          }
+          game.draft.pausedMs = pMs;
+        }
+        if (Array.isArray(head.avoidSeats) && head.avoidSeats.length) {
+          game.draft.avoidSeats = head.avoidSeats.filter(sid => game.seats.includes(sid));
+        }
+        if (head.stage === 'results' && head.locked?.calls && game.seats.every(sid => validCall(head.locked.calls?.[sid]))) {
+          game.stage = 'results';
+          game.draft.scoring = 'outcomes';
+          game.draft.change = Boolean(head.locked.change);
+          game.draft.changeBy = head.locked.change ? (head.locked.changeBy || '') : '';
+          game.draft.changeSuit = head.locked.change ? (head.locked.changeSuit || '') : '';
+          game.draft.riskSeat = game.seats.find(sid => (head.locked.calls?.[sid]?.riskLevel || 0) > 0 || head.locked.calls?.[sid]?.role === 'risk') || '';
+          if (game.seatOrder) game.draft.seatOrder = [...game.seatOrder];
+          game.draft.calls = Object.fromEntries(game.seats.map(sid => {
+            const c = head.locked.calls[sid];
+            return [sid, { role: c.role, bid: c.bid, suit: c.suit || '', ...(c.riskLevel ? { riskLevel: c.riskLevel } : {}) }];
+          }));
+          game.draft.results = {};
+          for (const sid of game.seats) {
+            const out = head.locked.results?.[sid]?.outcome;
+            if (out === 'win' || out === 'loss') game.draft.results[sid] = { outcome: out };
+          }
+          useOutcomeScoring(game);
+        }
+      }
+    }
+  }
+
+  resumeLeagueGame(state, game);
+
+  const prevTableRev = Math.max(localGame?.tableRevision || 0, head?.tableRevision || 0, snapshot?.tableRevision || 0);
+  if (deviceId) game.ownerDeviceId = deviceId;
+  game.tableRevision = prevTableRev + 1;
+
+  const sentSet = new Set(sync.sent ?? []);
+  for (let i = 1; i <= game.rounds.length; i++) sentSet.add('round:' + id + ':' + i);
+  sync.sent = [...sentSet];
+
+  if (state.active?.id === id) {
+    resumeTableClock(game, at);
+    state.active = game;
+    return game;
+  }
+
+  state.paused = (state.paused || []).filter(g => g?.id !== id);
+  if (state.active) parkActiveTable(state, at);
+  resumeTableClock(game, at);
+  state.active = game;
+  return game;
+}
+
+function yieldSupersededLocalTable(state, gameId, incomingOwner, incomingTableRev, incomingCompleted) {
+  if (!gameId) return;
+  const sync = state.leagueSync ??= {};
+  const checkYield = localG => {
+    if (!localG || localG.id !== gameId) return false;
+    const localRev = localG.tableRevision || 0;
+    const localOwner = localG.ownerDeviceId || '';
+    const diffOwner = Boolean(incomingOwner && (!localOwner || incomingOwner !== localOwner));
+    if (diffOwner && incomingTableRev > localRev) return true;
+    if (diffOwner && incomingCompleted > (localG.rounds?.length ?? 0)) return true;
+    if (incomingTableRev > localRev && incomingCompleted > (localG.rounds?.length ?? 0)) return true;
+    return false;
+  };
+  if (checkYield(state.active)) {
+    state.active = null;
+    if (sync.liveOut) delete sync.liveOut[gameId];
+  }
+  if (Array.isArray(state.paused) && state.paused.some(checkYield)) {
+    state.paused = state.paused.filter(g => !checkYield(g));
+    if (sync.liveOut && state.active?.id !== gameId) delete sync.liveOut[gameId];
+  }
 }
 
 export function runningWatchTables(tables,{includeShared=true,localId=null}={}){
@@ -304,6 +526,7 @@ export function applyLiveHead(state,event){
   if(state.games.some(g=>g.id===p.id))return;
   if(prior && (p.completed<prior.completed || p.completed===prior.completed && p.revision<prior.revision))return;
   (sync.live??={})[p.id]=p;
+  yieldSupersededLocalTable(state,p.id,p.ownerDeviceId||'',p.tableRevision||0,p.completed||0);
 }
 export function applyUndoPayload(state,p,{local=false}={}){
   const sync=state.leagueSync??={};
@@ -423,6 +646,7 @@ export function applyLeaguePage(state,records){
         snapshot.entries[number]=round;
         if(p.colorRiskHolder)snapshot.colorRiskHolder=p.colorRiskHolder;
         if(p.tableRevision)snapshot.tableRevision=p.tableRevision;
+        yieldSupersededLocalTable(state,p.id,p.ownerDeviceId||'',p.tableRevision||0,number||0);
       }
       sent.add(event.key);
     }else if(event.kind==='placement'){
