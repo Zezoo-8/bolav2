@@ -1,5 +1,5 @@
-import { ON_SUIT_INFO, sortHandCards } from './online-engine.mjs?v=92';
-import { fmt } from './game.mjs?v=92';
+import { ON_SUIT_INFO, sortHandCards } from './online-engine.mjs?v=93';
+import { fmt } from './game.mjs?v=93';
 
 export function currentCairoDateKey(now = new Date()) {
   try {
@@ -87,4 +87,66 @@ export function formatDailyCallBrief(entry) {
   const rLbl = roleMap[entry.role] || 'Call';
   const sMark = entry.suit && ON_SUIT_INFO[entry.suit] ? (' ' + ON_SUIT_INFO[entry.suit].mark) : '';
   return rLbl + ' ' + fmt(entry.bid ?? 0) + sMark + ' · لمّ ' + fmt(entry.tricks ?? 0);
+}
+
+export function computeDailyClockStatus(myEntry = null, now = new Date()) {
+  const DAY_MS = 86400000;
+  let elapsedDayMs = 0;
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Cairo',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    }).formatToParts(now);
+    const get = t => Number(parts.find(p => p.type === t)?.value || 0);
+    const h = get('hour') % 24;
+    const m = get('minute');
+    const s = get('second');
+    elapsedDayMs = ((h * 3600) + (m * 60) + s) * 1000 + (now.getMilliseconds() || 0);
+  } catch {
+    elapsedDayMs = ((now.getUTCHours() + 2) % 24) * 3600000 + now.getUTCMinutes() * 60000 + now.getUTCSeconds() * 1000;
+  }
+  const remMs = Math.max(1000, DAY_MS - elapsedDayMs);
+  const startOfCairoDayMs = now.getTime() - elapsedDayMs;
+  const nextMidnightMs = now.getTime() + remMs;
+  const remTotalMins = Math.max(1, Math.ceil(remMs / 60000));
+  const remHours = Math.floor(remTotalMins / 60);
+  const remMins = remTotalMins % 60;
+  const remShort = remHours > 0 ? (fmt(remHours) + 'س ' + fmt(remMins) + 'د') : (fmt(remMins) + ' دقيقة');
+
+  if (!myEntry?.locked) {
+    return {
+      ready: true,
+      progress: 1,
+      pct: 100,
+      dashoffset: '0',
+      remMs,
+      remHours,
+      remMins,
+      remShort
+    };
+  }
+
+  const rawPlayedMs = myEntry.at ? Date.parse(myEntry.at) : NaN;
+  const anchorMs = (Number.isFinite(rawPlayedMs) && rawPlayedMs >= startOfCairoDayMs && rawPlayedMs < nextMidnightMs)
+    ? rawPlayedMs
+    : startOfCairoDayMs;
+  const spanMs = Math.max(60000, nextMidnightMs - anchorMs);
+  const elapsedSincePlay = Math.max(0, now.getTime() - anchorMs);
+  const progress = Math.min(0.992, Math.max(0.03, elapsedSincePlay / spanMs));
+  const pct = Math.round(progress * 1000) / 10;
+  const dashoffset = (100 - pct).toFixed(2);
+
+  return {
+    ready: false,
+    progress,
+    pct,
+    dashoffset,
+    remMs,
+    remHours,
+    remMins,
+    remShort
+  };
 }

@@ -1034,14 +1034,16 @@ export function replayChoices(g) {
 export function queueColorReplay(g) {
   const last = g.rounds.at(-1);
   if (last?.spec?.kind !== 'color' || !isSaeeda(g.seats, last) || currentSpec(g)?.saeedaReplay) return false;
-  const suit = playedColor(last.spec, last);
+  // When a forced Color round is Changed and all 4 lose (Saeeda), replay the ORIGINAL base suit (last.spec.suit) ×2!
+  const suit = last.spec.suit;
   const replay = { ...last.spec, suit, saeedaReplay: true };
+  delete replay.rotationSuit;
   if (last.scoring === 'outcomes') {
     delete replay.carriedDouble;
     const bank = doubleBankState(g.seats, g.rounds);
     const nextD = (bank.lockedQueue[0] || 0) + bank.unaskedCarry;
     replay.replayFactor = nextD > 0 ? (2 ** nextD) : (last.replayChoice === 'immediate' ? 4 : 2);
-    const risk = declaredColorOrder(g, last.spec, last, last.seatOrder ?? g.seats).at(-1);
+    const risk = colorCallOrder(g, last.spec, last.seatOrder ?? g.seats).at(-1);
     if (risk) replay.riskSeat = risk;
     if (last.replayChoice === 'next-color' && currentSpec(g)?.kind === 'color') currentSpec(g).carriedDouble = true;
     if (last.replayChoice === 'extra') {
@@ -1049,13 +1051,12 @@ export function queueColorReplay(g) {
       g.plan.splice(i < 0 ? g.plan.length : i, 0, { kind: 'saeedaDouble', afterColors: true });
     }
   }
-  if (suit !== last.spec.suit) replay.rotationSuit = last.spec.rotationSuit || last.spec.suit;
   g.plan.splice(g.rounds.length, 0, replay);
   return true;
 }
 
 export function queueDeferredColor(g,round) {
-  if(!round.change || !canChange(round.spec))return false;
+  if(!round.change || !canChange(round.spec) || isSaeeda(g.seats,round))return false;
   const suit=round.spec.suit;
   const source=g.rounds.indexOf(round);
   if(g.plan.some((spec,i)=>spec.deferred && (spec.deferredFrom===source ||
@@ -1278,14 +1279,18 @@ export function deleteRecordedRound(state, gameId, roundIndex) {
       const isReplayOfPrev = Boolean(
         prev?.spec?.kind === 'color' &&
         isSaeeda(g.seats, prev) &&
-        playedColor(prev.spec, prev) === origSpec.suit
+        (prev.spec.suit === origSpec.suit || playedColor(prev.spec, prev) === origSpec.suit)
       );
       if (isReplayOfPrev) {
         cleanSpec = { ...prev.spec, suit: origSpec.suit, saeedaReplay: true };
         delete cleanSpec.carriedDouble;
+        delete cleanSpec.rotationSuit;
         const nextD = (priorBank.lockedQueue[0] || 0) + priorBank.unaskedCarry;
         cleanSpec.replayFactor = nextD > 0 ? (2 ** nextD) : (prev.replayChoice === 'immediate' ? 4 : 2);
-        const riskP = declaredColorOrder(g, prev.spec, prev, prev.seatOrder ?? g.seats).at(-1);
+        const riskP = (origSpec.suit === prev.spec.suit
+          ? colorCallOrder(g, prev.spec, prev.seatOrder ?? g.seats)
+          : declaredColorOrder(g, prev.spec, prev, prev.seatOrder ?? g.seats)
+        ).at(-1);
         if (riskP) cleanSpec.riskSeat = riskP;
         if (origSpec.suit !== prev.spec.suit) cleanSpec.rotationSuit = prev.spec.rotationSuit || prev.spec.suit;
       } else if (origSpec.deferred && deferredQueue.some(d => d.suit === origSpec.suit)) {
@@ -1366,7 +1371,7 @@ export function deleteRecordedRound(state, gameId, roundIndex) {
 
     g.rounds.push(r);
 
-    if (r.change && canChange(cleanSpec)) {
+    if (r.change && canChange(cleanSpec) && !isSaeeda(g.seats, r)) {
       const sourceIdx = g.rounds.length - 1;
       const defSpec = { kind: 'color', suit: cleanSpec.suit, deferred: true, deferredFrom: sourceIdx };
       if (r.scoring === 'outcomes') {

@@ -1,27 +1,27 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,hasInitialBots,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,localizeDigits,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,deleteRecordedRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=92';
-import { icon,svgIcon,bespokeGearSvg,bespokeChatSvg,banterStickerSvg,drawIcons } from './icons.mjs?v=92';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=92';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=92';
-import { watchTables,runningWatchTables,sharedOngoingGames,claimOngoingGame,deleteOngoingGame,queueAccountSync,queueRoomSync,queueDailySync } from './league-sync.mjs?v=92';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,deleteRecordedRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=93';
+import { icon,svgIcon,bespokeGearSvg,bespokeChatSvg,banterStickerSvg,drawIcons } from './icons.mjs?v=93';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=93';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=93';
+import { watchTables,runningWatchTables,sharedOngoingGames,claimOngoingGame,deleteOngoingGame,queueAccountSync,queueRoomSync,queueDailySync } from './league-sync.mjs?v=93';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=92';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=92';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=92';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend,buildAnalyticsProgression,plotPointsProgression,plotPlacementBars,plotCallSuccessChart,plotSuitChart} from './round-stats.mjs?v=92';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=93';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=93';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=93';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend,buildAnalyticsProgression,plotPointsProgression,plotPlacementBars,plotCallSuccessChart,plotSuitChart} from './round-stats.mjs?v=93';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=92';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=92';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=92';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=92';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=92';
-import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,SAIDI_BOT_NAMES,pickRandomSaidiNames,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,nextOnlineWakeAt,redactOnlineMatch } from './online-engine.mjs?v=92';
-import { CARD_BACK_REWARDS,TROPHY_TITLE_REWARDS,unlockedCardBacksForReport,unlockedTrophyTitlesForReport,activeCardBackIdForAccount,renderBolaCardBackSvg } from './card-backs.mjs?v=92';
-import { currentCairoDateKey,buildDailySeededDeal,dailyBoardForDate,computeDailyWinCounts,formatDailyCallBrief } from './daily-challenge.mjs?v=92';
-import { extractKeyRounds,renderKeyRoundsScrubber,computeMatchHighlightsSummary } from './key-rounds.mjs?v=92';
-import { readNotifSettings,saveNotifSettings,notificationPermissionState,requestBolaNotificationPermission,notifyMyTurnBackground,notifyRoomFullBackground,sendTestBolaNotification,checkAndRecordAppVisit } from './notifications.mjs?v=92';
-import { TUTORIAL_STEPS,renderInteractiveTutorialModal,renderNewcomerRulesPage } from './rules-tutorial.mjs?v=92';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=93';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=93';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=93';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=93';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=93';
+import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,SAIDI_BOT_NAMES,pickRandomSaidiNames,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,nextOnlineWakeAt,redactOnlineMatch } from './online-engine.mjs?v=93';
+import { CARD_BACK_REWARDS,TROPHY_TITLE_REWARDS,unlockedCardBacksForReport,unlockedTrophyTitlesForReport,activeCardBackIdForAccount,renderBolaCardBackSvg } from './card-backs.mjs?v=93';
+import { currentCairoDateKey,buildDailySeededDeal,dailyBoardForDate,computeDailyWinCounts,formatDailyCallBrief,computeDailyClockStatus } from './daily-challenge.mjs?v=93';
+import { extractKeyRounds,renderKeyRoundsScrubber,computeMatchHighlightsSummary } from './key-rounds.mjs?v=93';
+import { readNotifSettings,saveNotifSettings,notificationPermissionState,requestBolaNotificationPermission,notifyMyTurnBackground,notifyRoomFullBackground,sendTestBolaNotification,checkAndRecordAppVisit } from './notifications.mjs?v=93';
+import { TUTORIAL_STEPS,renderInteractiveTutorialModal,renderNewcomerRulesPage } from './rules-tutorial.mjs?v=93';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -53,6 +53,7 @@ let onlinePlayback={matchId:'',lastSeq:0,queue:[],timer:0,active:false,trickOver
 let onlineLocalWakeTimer=0, onlineRemotePauseTimer=0, onlineSweepTimer=0, onlineSweepKey='';
 let keyRoundStep=0, keyRoundGameId='';
 let tutorialState={open:false,stepIdx:0,picked:''};
+let topQuickModal='';
 let lastNotifiedTurnSig='', notifiedFullRooms=new Set();
 const callTurns=['أول كول','تاني كول','تالت كول','رابع كول'];
 let queue=Promise.resolve();
@@ -788,7 +789,7 @@ function person(id,alias=true){
 function brand(atMenu){
   const theme=getTheme(readPrefs().theme);
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
-  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=92" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
+  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=93" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function themeGarland(themeId){
   if(themeId==='standard')return '';
@@ -847,6 +848,75 @@ function themeGarland(themeId){
   }
   return '';
 }
+function bespokeTrainingTopSvg(){
+  return '<svg class="top-bespoke-svg" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="3.2" y="4.8" width="11" height="15" rx="2.3" transform="rotate(-11 8.7 12.3)" fill="rgba(16,185,129,.22)" stroke="currentColor" stroke-width="1.5"/>' +
+    '<rect x="8.8" y="3.8" width="11.6" height="15.6" rx="2.4" transform="rotate(7 14.6 11.6)" fill="rgba(6,32,26,.92)" stroke="currentColor" stroke-width="1.65"/>' +
+    '<path d="M14.6 7.8C13.3 9.4 11.9 10.6 11.9 12.1a1.65 1.65 0 0 0 2.1 1.55l-.55 1.75h2.3l-.55-1.75a1.65 1.65 0 0 0 2.1-1.55c0-1.5-1.4-2.7-2.7-4.3Z" fill="currentColor"/>' +
+  '</svg>';
+}
+
+function bespokeDailyTopSvg(){
+  return '<svg class="top-bespoke-svg" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M4.5 17.2h15l1.1-7.4-4.3 2.9L12 6.8 7.7 12.7 3.4 9.8l1.1 7.4Z" fill="rgba(250,204,21,.24)" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>' +
+    '<path d="M5.2 19.6h13.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="4.4" r="1.35" fill="currentColor"/>' +
+  '</svg>';
+}
+
+function currentDailyClockStatus(now=new Date()){
+  const todayKey=currentCairoDateKey(now);
+  const myIdent=currentOnlineIdentity(true);
+  const myEntry=myIdent?state?.dailyChallenges?.[todayKey]?.[myIdent.id]:null;
+  return {todayKey,myIdent,myEntry,...computeDailyClockStatus(myEntry,now)};
+}
+
+function trainingTopBtn(variant='nav'){
+  const baseCls=variant==='splash'?'splash-corner-btn':'icon-nav-btn';
+  const hasSavedDemo=Boolean(readLocalRawMatch('DEMO') && readLocalRawMatch('DEMO')?.stage==='playing');
+  const activeCls=topQuickModal==='training'?' is-active':'';
+  return '<button type="button" class="'+baseCls+' training-top-btn'+activeCls+'" data-action="open-training-modal" aria-label="التدريب مع البوتات" title="التدريب مع البوتات'+(hasSavedDemo?' · فيه تدريب جاري محفوظ':'')+'">'+
+    bespokeTrainingTopSvg()+
+    (hasSavedDemo?'<span class="tr-saved-pip" aria-hidden="true"></span>':'')+
+  '</button>';
+}
+
+function dailyTopBtn(variant='nav'){
+  const baseCls=variant==='splash'?'splash-corner-btn':'icon-nav-btn';
+  const st=currentDailyClockStatus();
+  const readyCls=st.ready?' is-daily-ready':' is-daily-cooling';
+  const activeCls=topQuickModal==='daily'?' is-active':'';
+  const tip=st.ready?'تحدي اليوم جاهز للعب دلوقتي!':'تحدي اليوم · مكتمل '+Math.round(st.pct)+'% (فاضل '+st.remShort+' للتحدي الجاي)';
+  const perimPath='M 20 1.5 H 29.5 A 9 9 0 0 1 38.5 10.5 V 29.5 A 9 9 0 0 1 29.5 38.5 H 10.5 A 9 9 0 0 1 1.5 29.5 V 10.5 A 9 9 0 0 1 10.5 1.5 Z';
+  return '<button type="button" class="'+baseCls+' daily-top-btn'+readyCls+activeCls+'" data-action="open-daily-modal" data-daily-clock-btn aria-label="تحدي اليوم" title="'+esc(tip)+'">'+
+    '<svg class="daily-clock-svg" viewBox="0 0 40 40" aria-hidden="true">'+
+      '<path class="dc-track" d="'+perimPath+'"/>'+
+      '<path class="dc-progress" data-daily-clock-arc d="'+perimPath+'" pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+st.dashoffset+'"/>'+
+      '<line class="dc-noon-tick" x1="20" y1="0.3" x2="20" y2="3.1"/>'+
+    '</svg>'+
+    bespokeDailyTopSvg()+
+    (st.ready?'<span class="daily-ready-pip" aria-hidden="true"></span>':'')+
+  '</button>';
+}
+
+function syncDailyClockFramesInDom(){
+  const btns=document.querySelectorAll('[data-daily-clock-btn]');
+  if(!btns.length)return;
+  const st=currentDailyClockStatus();
+  const tip=st.ready?'تحدي اليوم جاهز للعب دلوقتي!':'تحدي اليوم · مكتمل '+Math.round(st.pct)+'% (فاضل '+st.remShort+' للتحدي الجاي)';
+  btns.forEach(btn=>{
+    btn.classList.toggle('is-daily-ready',st.ready);
+    btn.classList.toggle('is-daily-cooling',!st.ready);
+    btn.setAttribute('title',tip);
+    const arc=btn.querySelector('[data-daily-clock-arc]');
+    if(arc)arc.setAttribute('stroke-dashoffset',st.dashoffset);
+  });
+  const modalFill=document.querySelector('[data-daily-modal-fill]');
+  if(modalFill)modalFill.style.width=st.pct+'%';
+  const modalRem=document.querySelector('[data-daily-modal-rem]');
+  if(modalRem && !st.ready)modalRem.textContent=st.remShort;
+}
+
 function navigation(page){
   const atMenu=page==='menu';
   const garland=themeGarland(readPrefs().theme);
@@ -854,6 +924,8 @@ function navigation(page){
     return garland?'<div class="splash-top-garland" aria-hidden="true">'+garland+'</div>':'';
   }
   const topEnd='<div class="top-end">'+
+    trainingTopBtn('nav')+
+    dailyTopBtn('nav')+
     '<a class="icon-nav-btn rules-icon-btn" href="#rules" aria-label="قواعد اللعب" title="قواعد اللعب"'+(page==='rules'?' aria-current="page"':'')+'>'+icon('book',19)+'</a>'+
     profileCornerBtn('icon-nav-btn profile-nav-btn',page==='profile')+
     '</div>';
@@ -1066,6 +1138,8 @@ function mainMenu(){
   const topRow='<div class="splash-top-row">'+
     backNavBtn('splash-corner-btn splash-back-btn',false)+
     '<div class="splash-left-tools">'+
+      trainingTopBtn('splash')+
+      dailyTopBtn('splash')+
       '<a class="splash-corner-btn" href="#rules" aria-label="قواعد اللعب" title="قواعد اللعب">'+icon('book',19)+'</a>'+
       profileCornerBtn('splash-corner-btn splash-profile-btn',false)+
     '</div>'+
@@ -2332,6 +2406,7 @@ function startPracticeDemoMatch(customLen=''){
     botDifficulty:prefs.botDifficulty||'balanced'
   },Date.now());
   writeLocalRawMatch('DEMO',raw);
+  topQuickModal='';
   activeRoomCode='DEMO';
   onlineUserExited=false;
   onlineSpectating=false;
@@ -2345,10 +2420,12 @@ function startPracticeDemoMatch(customLen=''){
 function startDailyChallengeMatch(){
   const myIdent=currentOnlineIdentity(true);
   if(!myIdent){
+    topQuickModal='';
     notify('سجّل دخولك الأول عشان نتيجتك في التحدي اليومي تتحفظ باسمك!');
     navPage('profile');
     return;
   }
+  topQuickModal='';
   const todayKey=currentCairoDateKey();
   const existing=state.dailyChallenges?.[todayKey]?.[myIdent.id];
   if(existing?.locked){
@@ -2686,7 +2763,7 @@ function renderLiveOnlineTable(match){
         '<div class="pk-center-modal is-wide-modal pk-podium-modal"><div class="pk-modal-title">'+svgIcon('crown',22)+' <span>نتيجة التحدي اليومي ('+esc(match.dailyDateKey)+')</span></div>'+
         '<p class="pk-studio-headline">سكورك النهاردة: <strong dir="ltr">'+signed(mySc)+'</strong> · أعلى سكور بين اللي لعبوا النهاردة بيكسب اليوم!</p>'+
         '<div class="pk-done-list">'+rowsHtml+'</div>'+
-        '<div class="pk-modal-btns"><button type="button" class="pk-btn-yes" data-action="close-online-preview">رجوع لقسم التدريب</button></div></div>'+
+        '<div class="pk-modal-btns"><button type="button" class="pk-btn-yes" data-action="close-online-preview">قفل والرجوع</button></div></div>'+
       '</div></div></div>';
     }
     const orderIds=match.finalOrder||match.seats.map(s=>s.id);
@@ -3201,19 +3278,7 @@ function onlineLobbyHub(scope){
       state.settings.guests.map(g=>'<span class="chip"><bdi dir="ltr">'+esc(g.nickname)+'</bdi> · '+esc(g.name)+'</span>').join('')+'</div></div></details>'
     :'';
 
-  const quickBotBtn=isFriendly
-    ?'<button type="button" class="btn quiet" data-action="start-practice-bots">'+icon('bot',16)+'جرّب '+curLenMeta.title+' مع ٣ بوتات</button>'
-    :'';
-
-  const savedDemo=isFriendly?readLocalRawMatch('DEMO'):null;
-  const hasSavedDemo=Boolean(savedDemo && savedDemo.stage==='playing');
-  const savedDemoLen=hasSavedDemo?onlineLengthMeta(savedDemo.lengthMode):null;
-  const ongoingBanner=hasSavedDemo
-    ?panel('held online-held-banner',boxHead('بولة تدريب مع البوتات محفوظة · '+savedDemoLen.short,'bot','<span class="chip gold">راوند '+fmt((savedDemo.rounds?.length??0)+1)+' من '+fmt(savedDemo.plan?.length??savedDemoLen.rounds)+'</span>')+
-      '<div class="history-row"><div><strong>'+esc(savedDemo.seats?.map(s=>s.nickname||s.name).join('، ')||'ترابيزة البوتات')+'</strong><small>واقف عند راوند '+fmt((savedDemo.rounds?.length??0)+1)+' ('+savedDemoLen.title+') — تقدر ترجع تكمّل من مكان ما وقفت أو تمسحها.</small></div>'+
-      '<div class="row-actions"><button type="button" class="btn primary compact-btn" data-action="resume-online-match" data-id="DEMO">'+icon('play',14)+'كمّل البولة</button>'+
-      '<button type="button" class="btn danger compact-danger" data-action="delete-online-match" data-id="DEMO">'+icon('trash',14)+'مسح البولة</button></div></div>')
-    :'';
+  const quickBotBtn='', ongoingBanner='';
 
   return leagueBackBar+identityBar+errLine()+ongoingBanner+
     '<div class="home-grid"><div class="league-main">'+
@@ -3235,72 +3300,91 @@ function onlineLobbyHub(scope){
 function onlinePage(){
   return onlineLobbyHub(pageId()==='friendly'?'friendly':'league');
 }
-function renderFriendlyTrainingHub(){
-  const prefs=readPrefs();
-  const curSpeed=prefs.botSpeed||'1x';
-  const curDiff=prefs.botDifficulty||'balanced';
-  const curLen=normalizeOnlineLength(onlineLengthDraft==='daily'?'full':onlineLengthDraft);
-  const speedBtns=[['1x','1x عادي'],['2x','2x سريع'],['instant','فوري']].map(([k,l])=>
-    '<button type="button" class="seg-btn'+(curSpeed===k?' is-active':'')+'" data-action="set-bot-speed" data-value="'+k+'" aria-pressed="'+(curSpeed===k)+'">'+l+'</button>'
-  ).join('');
-  const diffBtns=[['calm','هادي'],['balanced','متوازن'],['gambler','مغامر ريسك']].map(([k,l])=>
-    '<button type="button" class="seg-btn'+(curDiff===k?' is-active':'')+'" data-action="set-bot-difficulty" data-value="'+k+'" aria-pressed="'+(curDiff===k)+'">'+l+'</button>'
-  ).join('');
-  const lenBtns=[['micro','مايكرو (٦)'],['mini','ميني (١١)'],['full','فول (١٩)']].map(([k,l])=>
-    '<button type="button" class="seg-btn'+(curLen===k?' is-active':'')+'" data-action="set-online-length" data-value="'+k+'" aria-pressed="'+(curLen===k)+'">'+l+'</button>'
-  ).join('');
-
-  const hasSavedDemo=Boolean(readLocalRawMatch('DEMO') && readLocalRawMatch('DEMO')?.stage==='playing');
-  const demoResumeBtn=hasSavedDemo
-    ?'<button type="button" class="btn quiet" data-action="resume-online-match" data-id="DEMO">'+icon('play',15)+'كمّل التدريب الجاري</button><button type="button" class="btn danger compact-danger" data-action="delete-online-match" data-id="DEMO" title="مسح التدريب الجاري">'+icon('trash',14)+'</button>'
-    :'';
-
-  const todayKey=currentCairoDateKey();
-  const board=dailyBoardForDate(state,todayKey);
-  const myIdent=currentOnlineIdentity(true);
-  const myEntry=myIdent?state.dailyChallenges?.[todayKey]?.[myIdent.id]:null;
-  const savedDaily=readLocalRawMatch('DAILY');
-  const hasSavedDaily=Boolean(!myEntry?.locked && savedDaily && savedDaily.stage==='playing' && savedDaily.dailyDateKey===todayKey && (!myIdent || savedDaily.seats?.[0]?.id===myIdent.id));
-  const winCounts=computeDailyWinCounts(state);
-  const myTotalDailyWins=myIdent?(winCounts[myIdent.id]||0):0;
-
-  const leaderRows=board.length
-    ?'<div class="daily-board-list">'+board.slice(0,5).map((e,idx)=>{
-      const isTop=e.score===board[0].score;
-      return '<div class="daily-board-row'+(isTop?' is-leader':'')+'">'+
-        '<span class="seat-num">'+(isTop?svgIcon('crown',13):fmt(idx+1))+'</span>'+
-        '<strong>'+esc(e.nickname||e.name)+'</strong>'+
-        '<small>'+esc(formatDailyCallBrief(e))+'</small>'+
-        '<b dir="ltr">'+signed(e.score)+'</b>'+
-      '</div>';
-    }).join('')+'</div>'
-    :'<p class="daily-empty-note">لسه محدش لعب تحدي النهاردة — ادخل أول واحد وسجّل أعلى سكور لليوم!</p>';
-
-  const dailyActionBtn=myEntry?.locked
-    ?'<span class="chip gold">'+svgIcon('check',13)+' لعبت تحدي النهاردة ('+signed(myEntry.score)+')</span>'
-    :(hasSavedDaily
-      ?'<button type="button" class="btn primary" data-action="resume-online-match" data-id="DAILY">'+icon('play',16)+'كمّل التحدي اليومي الجاري</button>'
-      :'<button type="button" class="btn primary" data-action="start-daily-challenge">'+icon('sparkle',16)+'العب التحدي اليومي ('+esc(todayKey)+')</button>');
-
-  return '<section class="panel training-top-hub" aria-label="قسم التدريب">'+
-    boxHead('تدريب','bot','<button type="button" class="btn quiet compact-btn" data-action="tut-open">'+icon('book',14)+'توتوريال سريع</button>')+
-    '<div class="training-split-grid">'+
-      '<div class="training-solo-box">'+
-        '<div class="tr-box-head"><strong>'+svgIcon('bot',17)+' العب لوحدك مع ٣ بوتات</strong><small>خارج كل الإحصائيات — اختار السرعة والصعوبة والحجم</small></div>'+
-        '<div class="tr-controls">'+
-          '<div class="tr-ctrl-row"><span>السرعة</span><div class="seg-group">'+speedBtns+'</div></div>'+
-          '<div class="tr-ctrl-row"><span>الصعوبة</span><div class="seg-group">'+diffBtns+'</div></div>'+
-          '<div class="tr-ctrl-row"><span>الحجم</span><div class="seg-group">'+lenBtns+'</div></div>'+
+function renderTopQuickModal(){
+  if(!topQuickModal)return '';
+  if(topQuickModal==='training'){
+    const prefs=readPrefs();
+    const curSpeed=prefs.botSpeed||'1x';
+    const curDiff=prefs.botDifficulty||'balanced';
+    const curLen=normalizeOnlineLength(onlineLengthDraft==='daily'?'full':onlineLengthDraft);
+    const speedBtns=[['1x','1x عادي'],['2x','2x سريع'],['instant','فوري']].map(([k,l])=>
+      '<button type="button" class="seg-btn'+(curSpeed===k?' is-active':'')+'" data-action="set-bot-speed" data-value="'+k+'" aria-pressed="'+(curSpeed===k)+'">'+l+'</button>'
+    ).join('');
+    const diffBtns=[['calm','هادي'],['balanced','متوازن'],['gambler','مغامر ريسك']].map(([k,l])=>
+      '<button type="button" class="seg-btn'+(curDiff===k?' is-active':'')+'" data-action="set-bot-difficulty" data-value="'+k+'" aria-pressed="'+(curDiff===k)+'">'+l+'</button>'
+    ).join('');
+    const lenBtns=[['micro','مايكرو (٦)'],['mini','ميني (١١)'],['full','فول (١٩)']].map(([k,l])=>
+      '<button type="button" class="seg-btn'+(curLen===k?' is-active':'')+'" data-action="set-online-length" data-value="'+k+'" aria-pressed="'+(curLen===k)+'">'+l+'</button>'
+    ).join('');
+    const savedDemo=readLocalRawMatch('DEMO');
+    const hasSavedDemo=Boolean(savedDemo && savedDemo.stage==='playing');
+    const resumeRow=hasSavedDemo
+      ?'<div class="top-modal-saved-row"><div><strong>تدريب جاري محفوظ</strong><small>راوند '+fmt((savedDemo.rounds?.length??0)+1)+' من '+fmt(savedDemo.plan?.length??19)+'</small></div>'+
+        '<div class="row-actions"><button type="button" class="btn primary compact-btn" data-action="resume-online-match" data-id="DEMO">'+icon('play',14)+'كمّل</button>'+
+        '<button type="button" class="btn danger compact-danger" data-action="delete-online-match" data-id="DEMO" title="مسح التدريب الجاري">'+icon('trash',14)+'</button></div></div>'
+      :'';
+    return '<div class="bola-modal-backdrop top-quick-backdrop" data-action="close-top-modal" role="dialog" aria-modal="true" aria-label="التدريب مع البوتات">'+
+      '<div class="bola-modal-card top-quick-card is-training-card" data-stop-modal>'+
+        '<div class="bola-modal-head"><div class="tq-head-title"><span class="tq-badge is-tr">'+bespokeTrainingTopSvg()+'</span><div><h2>التدريب مع ٣ بوتات</h2><small>سخّن إيدك وجرّب الكولات براحتك · خارج كل الإحصائيات</small></div></div>'+
+        '<button type="button" class="icon-nav-btn bola-modal-x" data-action="close-top-modal" aria-label="إغلاق">'+icon('close',18)+'</button></div>'+
+        '<div class="bola-modal-body">'+
+          resumeRow+
+          '<div class="tr-controls">'+
+            '<div class="tr-ctrl-row"><span>السرعة</span><div class="seg-group">'+speedBtns+'</div></div>'+
+            '<div class="tr-ctrl-row"><span>الصعوبة</span><div class="seg-group">'+diffBtns+'</div></div>'+
+            '<div class="tr-ctrl-row"><span>الحجم</span><div class="seg-group">'+lenBtns+'</div></div>'+
+          '</div>'+
+          '<div class="action-bar tq-actions"><button type="button" class="btn primary" data-action="start-practice-bots">'+icon('play',16)+(hasSavedDemo?'ابدأ تدريب جديد':'ابدأ التدريب دلوقتي')+'</button>'+
+          '<button type="button" class="btn quiet" data-action="tut-open">'+icon('book',15)+'توتوريال سريع</button></div>'+
         '</div>'+
-        '<div class="action-bar"><button type="button" class="btn primary" data-action="start-practice-bots">'+icon('play',16)+'ابدأ تدريب مع البوتات</button>'+demoResumeBtn+'</div>'+
-      '</div>'+
-      '<div class="training-daily-box">'+
-        '<div class="tr-box-head"><div><strong>'+svgIcon('crown',17)+' التحدي اليومي (نفس الـ ١٣ كارت)</strong><small>أعلى سكور بين اللي لعبوا النهاردة بيكسب اليوم · تروفي ٥ / ١٠ / ٥٠</small></div>'+(myIdent?'<span class="chip gold">مكسبك: '+fmt(myTotalDailyWins)+'</span>':'')+'</div>'+
-        leaderRows+
-        '<div class="action-bar">'+dailyActionBtn+'</div>'+
-      '</div>'+
-    '</div>'+
-  '</section>';
+      '</div></div>';
+  }
+  if(topQuickModal==='daily'){
+    const st=currentDailyClockStatus();
+    const {todayKey,myIdent,myEntry}=st;
+    const board=dailyBoardForDate(state,todayKey);
+    const savedDaily=readLocalRawMatch('DAILY');
+    const hasSavedDaily=Boolean(!myEntry?.locked && savedDaily && savedDaily.stage==='playing' && savedDaily.dailyDateKey===todayKey && (!myIdent || savedDaily.seats?.[0]?.id===myIdent.id));
+    const winCounts=computeDailyWinCounts(state);
+    const myTotalDailyWins=myIdent?(winCounts[myIdent.id]||0):0;
+
+    const clockStatusBanner=st.ready
+      ?'<div class="daily-clock-banner is-ready"><div class="dcb-row"><strong>'+svgIcon('sparkle',15)+' الفريم مكتمل — تحدي اليوم جاهز للعب!</strong><span class="chip gold">١٠٠٪</span></div><small>نفس الـ ١٣ كارت متوزعين للشلة كلها النهاردة — أعلى سكور بيكسب اليوم.</small></div>'
+      :'<div class="daily-clock-banner is-cooling"><div class="dcb-row"><strong>'+svgIcon('clock',15)+' لعبت تحدي النهاردة (<b dir="ltr">'+signed(myEntry.score)+'</b>)</strong><span class="chip">فاضل <b data-daily-modal-rem>'+st.remShort+'</b></span></div>'+
+        '<div class="dcb-bar" aria-hidden="true"><i data-daily-modal-fill style="width:'+st.pct+'%"></i></div>'+
+        '<small>الفريم بيلف مع الوقت زي الساعة ('+fmt(Math.round(st.pct))+'٪ مكتمل) لحد ما التحدي الجديد يفتح.</small></div>';
+
+    const leaderRows=board.length
+      ?'<div class="daily-board-list">'+board.slice(0,6).map((e,idx)=>{
+        const isTop=e.score===board[0].score;
+        return '<div class="daily-board-row'+(isTop?' is-leader':'')+(myIdent && e.playerId===myIdent.id?' is-me-daily':'')+'">'+
+          '<span class="seat-num">'+(isTop?svgIcon('crown',13):fmt(idx+1))+'</span>'+
+          '<strong>'+esc(e.nickname||e.name)+'</strong>'+
+          '<small>'+esc(formatDailyCallBrief(e))+'</small>'+
+          '<b dir="ltr">'+signed(e.score)+'</b>'+
+        '</div>';
+      }).join('')+'</div>'
+      :'<p class="daily-empty-note">لسه محدش لعب تحدي النهاردة — ادخل أول واحد وسجّل أعلى سكور لليوم!</p>';
+
+    const ctaBtn=myEntry?.locked
+      ?'<button type="button" class="btn quiet" data-action="close-top-modal">تمام</button>'
+      :(hasSavedDaily
+        ?'<button type="button" class="btn primary" data-action="resume-online-match" data-id="DAILY">'+icon('play',16)+'كمّل تحدي اليوم الجاري</button>'
+        :'<button type="button" class="btn primary" data-action="start-daily-challenge">'+icon('sparkle',16)+'العب تحدي اليوم ('+esc(todayKey)+')</button>');
+
+    return '<div class="bola-modal-backdrop top-quick-backdrop" data-action="close-top-modal" role="dialog" aria-modal="true" aria-label="تحدي اليوم">'+
+      '<div class="bola-modal-card top-quick-card is-daily-card" data-stop-modal>'+
+        '<div class="bola-modal-head"><div class="tq-head-title"><span class="tq-badge is-dy">'+bespokeDailyTopSvg()+'</span><div><h2>تحدي اليوم · <bdi dir="ltr" data-keep-digits>'+esc(todayKey)+'</bdi></h2><small>تروفي بطل اليوم: ٥ برونزي · ١٠ فضي · ٥٠ ذهبي وضهر خاص</small></div></div>'+
+        '<button type="button" class="icon-nav-btn bola-modal-x" data-action="close-top-modal" aria-label="إغلاق">'+icon('close',18)+'</button></div>'+
+        '<div class="bola-modal-body">'+
+          clockStatusBanner+
+          '<div class="daily-board-head"><strong>ترتيب تحدي النهاردة</strong>'+(myIdent?'<span class="chip gold">'+svgIcon('trophy',12)+' مكسبك: '+fmt(myTotalDailyWins)+'</span>':'')+'</div>'+
+          leaderRows+
+          '<div class="action-bar tq-actions">'+ctaBtn+'</div>'+
+        '</div>'+
+      '</div></div>';
+  }
+  return '';
 }
 
 function friendlyPage(){
@@ -3328,8 +3412,7 @@ function friendlyPage(){
     .filter(r=>r.games>0 || players.some(p=>p.id===r.id))
     .sort((a,b)=>b.finishes[0]-a.finishes[0] || (b.games?b.finishes[0]/b.games:0)-(a.games?a.finishes[0]/a.games:0) || b.games-a.games || a.finishes[3]-b.finishes[3]);
   const playedAny=fGames.length>0;
-  const trainingHub=renderFriendlyTrainingHub();
-  const hero=trainingHub+'<section class="friendly-hero"><div class="friendly-hero-copy"><span class="chip gold">بُولات ودّية · خارج حساب الدوري</span><h1>قعدة ودّية</h1><p>العب بُولة ودّية أونلاين أو حاضرين بين أي ٤ من اللعيبة أو مع ضيف من غير ما تأثّر على نقط الدوري، وبتتحفظ في السجل وتتحسب كفيصل أخير عند التعادل.</p><div class="friendly-hero-actions">'+
+  const hero='<section class="friendly-hero"><div class="friendly-hero-copy"><span class="chip gold">بُولات ودّية · خارج حساب الدوري</span><h1>قعدة ودّية</h1><p>العب بُولة ودّية أونلاين أو حاضرين بين أي ٤ من اللعيبة أو مع ضيف من غير ما تأثّر على نقط الدوري، وبتتحفظ في السجل وتتحسب كفيصل أخير عند التعادل.</p><div class="friendly-hero-actions">'+
     btn('new-friendly','ابدأ بُولة ودّية','primary','play')+
     btn('open-analytics','إحصائيات ومواجهات الودّي','quiet','chart','data-id="friendly" data-value="overview"')+
     '</div></div></section>';
@@ -4603,7 +4686,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v92</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v93</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+
@@ -5173,11 +5256,7 @@ function roundLedger(g){
     const label=roundName(entry.spec,colorReplayFactor(entry.spec,g.seats,g.rounds[i-1]));
     return opt(String(i),'راوند '+fmt(i+1)+' · '+label+(isSaeeda(g.seats,entry)?' · صعايدة (مشطوب)':''),String(rnum));
   });
-  const canDel=canDeleteRoundInGame(g);
-  const delBtn=canDel
-    ?'<button type="button" class="btn danger compact-danger ledger-del-round-btn" data-action="delete-round" data-id="'+esc(g.id)+'" data-value="'+rnum+'">'+icon('trash',14)+'شيل راوند '+fmt(rnum+1)+(rnum<g.rounds.length-1?' وترحيل الباقي':'')+'</button>'
-    :'';
-  return '<div class="ledger-select-bar"><label class="field ledger-select">تفاصيل الراوند<select data-field="ledger-round">'+options.join('')+'</select></label>'+delBtn+'</div>'+recordedTime(g,rnum)+roundAlert(g,rnum)+turn+changeInfo(r)+
+  return '<label class="field ledger-select">تفاصيل الراوند<select data-field="ledger-round">'+options.join('')+'</select></label>'+recordedTime(g,rnum)+roundAlert(g,rnum)+turn+changeInfo(r)+
     '<div class="table-wrap"><table class="ledger"><thead><tr><th>اللاعب</th><th>الطلب المثبّت</th>'+(hasOldConfirmation?'<th>التأكيد السابق</th>':'')+'<th>حالة الراوند</th><th>النقاط</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 
@@ -5309,16 +5388,18 @@ function scorecard(g){
   const selIdx=g.rounds.length?Math.max(0,Math.min(historyRound,g.rounds.length-1)):0;
   const selRound=g.rounds[selIdx];
   const selLabel=selRound?roundName(selRound.spec,colorReplayFactor(selRound.spec,g.seats,g.rounds[selIdx-1])):'';
-  const quickDeleteBar=canDel && selRound
-    ?'<div class="scorecard-round-tools">'+
-      '<span>المحدد: <strong>راوند '+fmt(selIdx+1)+'</strong> ('+esc(selLabel)+')</span>'+
-      '<button type="button" class="btn danger compact-danger" data-action="delete-round" data-id="'+esc(g.id)+'" data-value="'+selIdx+'">'+icon('trash',14)+'شيل راوند '+fmt(selIdx+1)+(selIdx<g.rounds.length-1?' وترحيل الباقي':'')+'</button>'+
+  const bottomRoundTools=canDel && selRound
+    ?'<div class="scorecard-foot-bar">'+
+      '<small class="sfb-hint">المحدد: <b>راوند '+fmt(selIdx+1)+'</b> · '+esc(selLabel)+'</small>'+
+      '<button type="button" class="round-del-mini-btn" data-action="delete-round" data-id="'+esc(g.id)+'" data-value="'+selIdx+'" title="حذف راوند '+fmt(selIdx+1)+' وترحيل باقي الراوندات">'+
+        svgIcon('trash',12)+'<span>حذف ر'+fmt(selIdx+1)+'</span>'+
+      '</button>'+
     '</div>'
     :'';
-  return panel('round-scorecard',boxHead('ورقة السكور','grid',jump)+'<p class="score-progress">'+progress+' · اضغط على أي راوند في الجدول لتحديده أو حذفه.</p>'+
-    quickDeleteBar+
+  return panel('round-scorecard',boxHead('ورقة السكور','grid',jump)+'<p class="score-progress">'+progress+' · اضغط على أي راوند لعرض تفاصيله.</p>'+
     '<div class="scorecard-scroll paper-scroll" role="region" aria-label="ورقة السكور والراوندات" tabindex="0"><table class="paper-sheet" dir="ltr" aria-label="راوندات البولة ونتايج كل لاعب">'+
-    colgroup+'<thead><tr><th scope="col" class="ps-corner">#</th>'+heads+'<th scope="col" class="ps-diff-th">+/-</th></tr></thead><tbody>'+rows+'</tbody>'+footer+'</table></div>');
+    colgroup+'<thead><tr><th scope="col" class="ps-corner">#</th>'+heads+'<th scope="col" class="ps-diff-th">+/-</th></tr></thead><tbody>'+rows+'</tbody>'+footer+'</table></div>'+
+    bottomRoundTools);
 }
 function revealCurrentScoreRow(){
   const view=document.querySelector('.scorecard-scroll'),row=view?.querySelector('[aria-current="step"]');
@@ -5841,6 +5922,12 @@ function render(options={}){
   else if(page==='ledger')view=ledgerPage(g,false);
   else if(page==='detail'){const past=completedLeagueGames(state).find(it=>it.id===pageId()||it.sourceGameId===pageId());view=past?ledgerPage(past,true):history();}
   else {page='menu';view=mainMenu();}
+  const isGlobalBotOverlay=Boolean(
+    onlinePreviewOpen && !onlineUserExited && liveOnlineMatch &&
+    (activeRoomCode==='DEMO' || activeRoomCode==='DAILY') &&
+    liveOnlineMatch.code===activeRoomCode
+  );
+  if(isGlobalBotOverlay)view=renderLiveOnlineTable(liveOnlineMatch);
   const scrollTop=window.scrollY;
   const priorNav=document.querySelector('.main-nav');
   const priorNavScroll=page===lastView && priorNav?priorNav.scrollLeft:null;
@@ -5851,13 +5938,14 @@ function render(options={}){
   const fieldToRestore=page===lastView&&document.activeElement?.matches('[data-field],#watch-log,#watch-link,[data-action="outcome"],[data-action="set-bid"],[data-action="step-bid"],[data-action="pick-call"],[data-action="pick-risk"],[data-action="avoid"],[data-action="pick-suit"],[data-action="pick-change-suit"],[data-action="color-holder"],[data-action="card-edition"],[data-action="trophy-style"]')?document.activeElement.id:'';
   const openRounds=watchRoute()?new Map(Array.from(app.querySelectorAll('[data-watch-round]'),el=>[el.dataset.watchRound,el.open])):null;
   if(previousTable?.open && typeof previousTable.close==='function')previousTable.close();
-  const isSplash=page==='menu';
+  const isSplash=page==='menu' && !isGlobalBotOverlay;
   const tutHtml=renderInteractiveTutorialModal(tutorialState);
+  const quickModalHtml=(isGlobalBotOverlay || tutHtml)?'':renderTopQuickModal();
   document.body.classList.toggle('is-splash-body',isSplash);
   app.classList.toggle('is-splash-app',isSplash);
 
   // B.4: Surgical Zone-by-Zone Live Online Table DOM Patching (zero SVG re-parse, zero card/sheet flicker!)
-  const existingOverlay=page===lastView && !tutHtml && !app.querySelector('.tut-backdrop') ? document.getElementById('pk-live-overlay') : null;
+  const existingOverlay=page===lastView && !tutHtml && !quickModalHtml && !app.querySelector('.tut-backdrop,.top-quick-backdrop') ? document.getElementById('pk-live-overlay') : null;
   let patchedTargeted=false;
   if(existingOverlay && view.includes('id="pk-live-overlay"')){
     const tmp=document.createElement('div');
@@ -5883,7 +5971,7 @@ function render(options={}){
   if(!patchedTargeted){
     app.innerHTML=navigation(page)+'<main id="main-content" class="wrap'+(isSplash?' is-splash-wrap':'')+'" tabindex="-1">'+view+'</main>'+
       '<footer class="foot'+(isSplash?' is-splash-foot':'')+'"><span>البولة</span><span id="league-save-status" role="status">'+leagueSaveStatus()+'</span></footer>'+
-      tutHtml;
+      quickModalHtml+tutHtml;
   }
   const table=document.getElementById('play-table');
   const onlineOverlay=document.getElementById('pk-live-overlay');
@@ -6013,7 +6101,7 @@ app.addEventListener('click',event=>{
   }
   if(event.target.closest('[data-stop-modal]') && !event.target.closest('[data-action]'))return;
   const b=event.target.closest('[data-action]');if(!b||b.disabled)return;
-  if(b.dataset.action==='close-league-modals' && event.target.closest('[data-stop-modal]') && !event.target.closest('.bola-modal-x'))return;
+  if((b.dataset.action==='close-league-modals' || b.dataset.action==='close-top-modal') && event.target.closest('[data-stop-modal]') && !event.target.closest('.bola-modal-x'))return;
   const action=b.dataset.action,id=b.dataset.id,v=b.dataset.value;
   if(action==='nav-back'){goBackPage();return;}
   if(action==='undo'){performUndo();return;}
@@ -6505,7 +6593,10 @@ app.addEventListener('click',event=>{
     });
     return;
   }
-  if(action==='tut-open'){tutorialState={open:true,stepIdx:0,picked:''};render();return;}
+  if(action==='open-daily-modal'){topQuickModal=topQuickModal==='daily'?'':'daily';playUiSound('click');haptic(6);render();return;}
+  if(action==='open-training-modal'){topQuickModal=topQuickModal==='training'?'':'training';playUiSound('click');haptic(6);render();return;}
+  if(action==='close-top-modal'){topQuickModal='';render();return;}
+  if(action==='tut-open'){topQuickModal='';tutorialState={open:true,stepIdx:0,picked:''};render();return;}
   if(action==='tut-close'){tutorialState={open:false,stepIdx:0,picked:''};render();return;}
   if(action==='tut-pick-choice'){
     tutorialState={...tutorialState,picked:String(v||'')};
@@ -6528,7 +6619,7 @@ app.addEventListener('click',event=>{
   }
   if(action==='tut-finish-play'){
     tutorialState={open:false,stepIdx:0,picked:''};
-    navPage('friendly');
+    topQuickModal='';
     startPracticeDemoMatch('micro');
     return;
   }
@@ -6546,6 +6637,7 @@ app.addEventListener('click',event=>{
     render();return;
   }
   if(action==='resume-online-match'){
+    topQuickModal='';
     const code=id||activeRoomCode||'DEMO';
     activeRoomCode=code;onlineUserExited=false;onlineSpectating=false;
     onlinePreviewOpen=true;onlineSheetOpen=false;onlineSettingsOpen=false;
@@ -7404,6 +7496,7 @@ setInterval(()=>{
     try{onlineWs.send(JSON.stringify({op:'ping',token:tok}));}catch{}
   }
 },20000);
+setInterval(()=>{if(!document.hidden)syncDailyClockFramesInDom();},15000);
 
 (()=>{
   let dragOrigin=null, cardSwipe=null, suppressNextClick=false;
@@ -7505,7 +7598,7 @@ setInterval(()=>{
 })();
 window.addEventListener('hashchange',()=>{
   errors='';
-  leagueCreatorOpen=false;leagueStartPrompt=null;friendlyStartPrompt=false;
+  leagueCreatorOpen=false;leagueStartPrompt=null;friendlyStartPrompt=false;topQuickModal='';
   if(pageName()==='menu'){playerHubTouched=false;trophyHubTouched=false;}
   if(pageName()==='trial' && !state?.active){pick=[];seatOrder=[];guestDraft='';}
   render({top:true});
@@ -7535,6 +7628,7 @@ if(hostedLeague){
   }
 }
 window.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape' && topQuickModal){topQuickModal='';render();return;}
   if((ev.ctrlKey||ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase()==='z'){
     if(document.activeElement?.matches('input,textarea'))return;
     if(document.querySelector('[data-action="undo"]:not(:disabled)')){ev.preventDefault();performUndo();}

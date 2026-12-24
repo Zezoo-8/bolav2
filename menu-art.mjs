@@ -1,4 +1,4 @@
-import { readPrefs, getTheme } from './prefs.mjs?v=92';
+import { readPrefs, getTheme } from './prefs.mjs?v=93';
 
 const SHEET_W = 680;
 const SHEET_H = 856;

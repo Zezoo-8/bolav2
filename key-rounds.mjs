@@ -1,5 +1,5 @@
-import { fmt, signed, isSaeeda, findOnlyOutcome, getSuit } from './game.mjs?v=92';
-import { svgIcon } from './icons.mjs?v=92';
+import { fmt, signed, isSaeeda, findOnlyOutcome, getSuit } from './game.mjs?v=93';
+import { svgIcon } from './icons.mjs?v=93';
 
 export function extractKeyRounds(game, playerNameFn) {
   if (!game || !Array.isArray(game.rounds) || !game.rounds.length || !Array.isArray(game.seats)) return [];

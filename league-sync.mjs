@@ -1,8 +1,8 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores, standardRounds, placementPoints, queueDeferredColor, queueColorReplay, syncPlannedSaeedaDoubles, prepareNextRound, useOutcomeScoring } from './game.mjs?v=92';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores, standardRounds, placementPoints, queueDeferredColor, queueColorReplay, syncPlannedSaeedaDoubles, prepareNextRound, useOutcomeScoring } from './game.mjs?v=93';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship, parkActiveTable, resumeLeagueGame } from './championship.mjs?v=92';
+import { syncChampionship, parkActiveTable, resumeLeagueGame } from './championship.mjs?v=93';
 import { resumeTableClock } from './timing.mjs?v=37';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=92';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=93';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){

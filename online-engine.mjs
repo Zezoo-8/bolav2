@@ -866,7 +866,7 @@ function commitCompletedRound(match, nowMs) {
   };
   match.rounds.push(roundRec);
 
-  if (roundRec.change && cur.spec.kind === 'color' && !cur.spec.saeedaReplay) {
+  if (roundRec.change && !saeeda && cur.spec.kind === 'color' && !cur.spec.saeedaReplay) {
     const origRisk = getColorOrder(match, cur.spec)[3];
     const insertAt = match.plan.findIndex((sp, k) => k >= match.rounds.length && (sp.kind === 'extra' || sp.afterColors));
     const defSpec = { kind: 'color', suit: cur.spec.suit, deferred: true, deferredFrom: match.rounds.length - 1, riskSeat: origRisk };
@@ -874,19 +874,19 @@ function commitCompletedRound(match, nowMs) {
   }
 
   if (cur.spec.kind === 'color' && saeeda && !match.plan[match.rounds.length]?.saeedaReplay) {
-    const playedSuit = roundRec.change ? roundRec.changeSuit : cur.spec.suit;
-    const riskIdx = roundRec.change ? ((cur.changeBy + 3) % 4) : getColorOrder(match, cur.spec)[3];
+    const baseSuit = cur.spec.suit;
+    const riskIdx = getColorOrder(match, cur.spec)[3];
     const bankAfter = onlineDoubleBankState(seatIds, match.rounds);
     const nextD = (bankAfter.lockedQueue[0] || 0) + bankAfter.unaskedCarry;
     const replaySpec = {
       ...cur.spec,
-      suit: playedSuit,
+      suit: baseSuit,
       saeedaReplay: true,
       replayFactor: nextD > 0 ? (2 ** nextD) : (cur.replayChoice === 'immediate' ? 4 : 2),
       riskSeat: riskIdx
     };
     delete replaySpec.carriedDouble;
-    if (playedSuit !== cur.spec.suit) replaySpec.rotationSuit = cur.spec.rotationSuit || cur.spec.suit;
+    delete replaySpec.rotationSuit;
     if (cur.replayChoice === 'next-color' && match.plan[match.rounds.length]?.kind === 'color') {
       match.plan[match.rounds.length].carriedDouble = true;
     }

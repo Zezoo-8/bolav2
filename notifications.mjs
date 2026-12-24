@@ -76,8 +76,8 @@ export async function dispatchBolaNotification({ title, body, tag = 'bola-alert'
 
   const payload = {
     body: body || '',
-    icon: './club-192.png?v=92',
-    badge: './club-192.png?v=92',
+    icon: './club-192.png?v=93',
+    badge: './club-192.png?v=93',
     dir: 'rtl',
     lang: 'ar-EG',
     tag,
