@@ -1,27 +1,27 @@
 import { players,allRoster,addRosterPlayer,updateRosterPlayer,removeRosterPlayer,restoreRosterPlayer,comb,seasonMembers,suits,roles,effectiveCallRole,idMap,guest,guestSeat,guestName,isGuestSeat,hasGuest,hasInitialBots,isFillerSeat,fillerSeasons,gameSeasons,gameSeasonEntry,seasonTitle,seasonShortTitle,lineupKey,roundRobin15Schedule,getSuit,integer,signedInteger,fmt,signed,localizeDigits,blankSettings,shuffled,
   currentSpec,roundSeats,setSeatOrder,canPickSuit,canChange,changeCaller,setChangeCaller,changeDetails,minChangeBid,playedColor,chooseColorRiskHolder,colorCallOrder,declaredColorOrder,roundStarter,roundFirstCaller,callsDisplayOrder,auctionOrder,leadGap,totals,scoreTimeline,setRole,toggleRisk,setRoundAvoid,lockCalls,reopenCalls,findOnlyOutcome,isSaeeda,isAllWon,roundWarnings,colorReplayFactor,
-  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=87';
-import { icon,svgIcon,bespokeGearSvg,bespokeChatSvg,banterStickerSvg,drawIcons } from './icons.mjs?v=87';
-import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=87';
-import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=87';
-import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync,queueDailySync } from './league-sync.mjs?v=87';
+  availableRoles,bidRisk,bidLimits,setBid,stepBid,previewCalls,outcomeScores,replayChoices,canDistributeDouble,carriesSplitDouble,needsDoubleChoice,doubleDistributionChoices,parseDoubleChoice,formatDoubleChoiceLabel,approveRound,endGameEarly,sortedSeats,placementDecision,finalise,completedLeagueGames,savedLeagueScores,groupMatchups,predictMatchup,roundName,placementNames,placementPoints,kingStreakTarget,uniqueId,hashPin,DEFAULT_PASS_CODE,registerGuestAlias } from './game.mjs?v=88';
+import { icon,svgIcon,bespokeGearSvg,bespokeChatSvg,banterStickerSvg,drawIcons } from './icons.mjs?v=88';
+import {currentSeason,getSeason,activeSeasons,archivedSeasons,seasonFormat,seasonPlayMode,seasonComboMeta,scheduleStatus,seasonTable,titleRace,titleCount,createCustomSeason,openConcurrentSeason,followingSeason,seasonLineupCheck,leagueLineup,startLeagueGame,parkActiveTable,continueSavedGame,recordPlayoffWinner} from './championship.mjs?v=88';
+import { readState,writeState,undoState,undoCount,lastUndoEntry,lastUndoLabel,pushUndo,popUndo,clearUndoForGame,getDeviceId,isOwnedByDevice,memoryKey,sharedLeagueAvailable,syncLeagueResults,pendingLeagueSave } from './storage.mjs?v=88';
+import { watchTables,runningWatchTables,deleteOngoingGame,queueAccountSync,queueRoomSync,queueDailySync } from './league-sync.mjs?v=88';
 import { leagueCards,deckEditions,savedCardEdition,chooseCardEdition } from './card-art.mjs?v=16';
-import { trophyGroups,playerTrophies } from './trophies.mjs?v=87';
-import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=87';
-import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=87';
-import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=87';
+import { trophyGroups,playerTrophies } from './trophies.mjs?v=88';
+import { artGroups,trophyStyles,trophyArtItems,artItem,selectedTrophyStyle,chooseTrophyStyle } from './trophy-art.mjs?v=88';
+import {mobilePlatform,watchMobileInstall,packMobileTables,readMobileTables,importMobileTables} from './mobile.mjs?v=88';
+import {statisticsGames,roundStatistics,leagueCallStatistics,callStatKinds,trendColors,plotScoreTrend} from './round-stats.mjs?v=88';
 import {elapsedTime,roundTiming,timingStatistics,clockLabel,durationLabel} from './timing.mjs?v=37';
-import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=87';
-import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=87';
-import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=87';
-import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=87';
-import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=87';
-import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=87';
-import { CARD_BACK_REWARDS,TROPHY_TITLE_REWARDS,unlockedCardBacksForReport,unlockedTrophyTitlesForReport,activeCardBackIdForAccount,renderBolaCardBackSvg } from './card-backs.mjs?v=87';
-import { currentCairoDateKey,buildDailySeededDeal,dailyBoardForDate,computeDailyWinCounts,formatDailyCallBrief } from './daily-challenge.mjs?v=87';
-import { extractKeyRounds,renderKeyRoundsScrubber,computeMatchHighlightsSummary } from './key-rounds.mjs?v=87';
-import { readNotifSettings,saveNotifSettings,notificationPermissionState,requestBolaNotificationPermission,notifyMyTurnBackground,notifyRoomFullBackground,sendTestBolaNotification,checkAndRecordAppVisit } from './notifications.mjs?v=87';
-import { TUTORIAL_STEPS,renderInteractiveTutorialModal,renderNewcomerRulesPage } from './rules-tutorial.mjs?v=87';
+import {matchCommentary,archivedStudio} from './match-commentary.mjs?v=88';
+import {appThemes,getTheme,readPrefs,savePrefs,resetPrefs,applyPrefs,setAmbientPaused,playUiSound,haptic,syncWakeLock} from './prefs.mjs?v=88';
+import {renderGameShareCard,renderSeasonShareCard} from './share-card.mjs?v=88';
+import {computeAnalytics,analyticsCallKinds,analyticsPhases} from './analytics.mjs?v=88';
+import {menuArt,menuHeroEmblem,menuSplashFrame} from './menu-art.mjs?v=88';
+import { ON_SUITS,ON_SUIT_INFO,ONLINE_BANTER_ITEMS,normalizeOnlineLength,makeSeatCommit,parseCard,sortHandCards,legalCardsForHand,tricksBidConstraints,isHigherAuctionCall,getAuctionStarter,getColorOrder,createOnlineMatch,applyOnlineAction,tickOnlineMatch,redactOnlineMatch } from './online-engine.mjs?v=88';
+import { CARD_BACK_REWARDS,TROPHY_TITLE_REWARDS,unlockedCardBacksForReport,unlockedTrophyTitlesForReport,activeCardBackIdForAccount,renderBolaCardBackSvg } from './card-backs.mjs?v=88';
+import { currentCairoDateKey,buildDailySeededDeal,dailyBoardForDate,computeDailyWinCounts,formatDailyCallBrief } from './daily-challenge.mjs?v=88';
+import { extractKeyRounds,renderKeyRoundsScrubber,computeMatchHighlightsSummary } from './key-rounds.mjs?v=88';
+import { readNotifSettings,saveNotifSettings,notificationPermissionState,requestBolaNotificationPermission,notifyMyTurnBackground,notifyRoomFullBackground,sendTestBolaNotification,checkAndRecordAppVisit } from './notifications.mjs?v=88';
+import { TUTORIAL_STEPS,renderInteractiveTutorialModal,renderNewcomerRulesPage } from './rules-tutorial.mjs?v=88';
 
 const app=document.getElementById('app');
 const toast=document.getElementById('toast');
@@ -785,7 +785,7 @@ function person(id,alias=true){
 function brand(atMenu){
   const theme=getTheme(readPrefs().theme);
   const caption=atMenu?'<small lang="en" dir="ltr">'+esc(theme.brandCaption)+'</small>':'<small class="brand-menu">'+icon('grid',13)+'القائمة الرئيسية</small>';
-  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=87" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
+  return '<a class="brand" href="#menu" aria-label="البولة، القائمة الرئيسية"><img class="brand-logo-img" width="42" height="42" src="./club-192.png?v=88" alt=""><span class="wordmark"><strong>البولة</strong>'+caption+'</span></a>';
 }
 function themeGarland(themeId){
   if(themeId==='standard')return '';
@@ -1645,7 +1645,7 @@ function applyIncomingOnlineMatch(match,{forceRender=false}={}){
   }
   if(match.stage==='done' && match.completedGame){
     ingestCompletedOnlineGame(match.completedGame,match.code);
-    if(onlineRealtimeMode==='do' && hostedLeague && match.code && match.(code!=='DEMO' && code!=='DAILY') && onlinePersistedDoneId!==match.id){
+    if(onlineRealtimeMode==='do' && hostedLeague && match.code && (match.code!=='DEMO' && match.code!=='DAILY') && onlinePersistedDoneId!==match.id){
       onlinePersistedDoneId=match.id;
       fetch('./api/online',{
         method:'POST',
@@ -1754,7 +1754,7 @@ function closeOnlineRoomSocket(){
 
 function ensureOnlineRoomSocket(code){
   const clean=String(code||'').trim().toUpperCase();
-  if(!clean || clean==='DEMO' || !hostedLeague || navigator.onLine===false || !onlinePreviewOpen || onlineUserExited || readLocalRawMatch(clean) || typeof WebSocket==='undefined'){
+  if(!clean || clean==='DEMO' || clean==='DAILY' || !hostedLeague || navigator.onLine===false || !onlinePreviewOpen || onlineUserExited || readLocalRawMatch(clean) || typeof WebSocket==='undefined'){
     if(onlineWs)closeOnlineRoomSocket();
     return;
   }
@@ -1826,7 +1826,7 @@ function ensureOnlineRoomSocket(code){
 async function onlineApiStart(room){
   const tok=getOnlineSeatToken();
   const cfg={extraRounds:state.settings.extraRounds!==false,streakBonus:state.settings.streakBonus};
-  if(hostedLeague && navigator.onLine!==false && room.(code!=='DEMO' && code!=='DAILY')){
+  if(hostedLeague && navigator.onLine!==false && (room.code!=='DEMO' && room.code!=='DAILY')){
     try{
       const res=await fetch('./api/online',{
         method:'POST',
@@ -2502,7 +2502,7 @@ function renderLiveOnlineTable(match){
     const studioQuote=kingLine?'<p class="pk-studio-headline">'+svgIcon('sparkle',14)+' <span>'+esc(kingLine)+'</span></p>':'';
     const canRematch=!onlineSpectating && (match.code==='DEMO' || match.viewerSeat>=0 || myClaimableSeat>=0);
     const rematchBtn=canRematch?'<button type="button" class="pk-btn-rematch" data-action="online-rematch">'+svgIcon('cycle',18)+'<span>بولة كمان بنفس القعدة</span></button>':'';
-    const sharePosterBtn=(match.(code!=='DEMO' && code!=='DAILY') && match.completedGame)?'<button type="button" class="pk-btn-poster" data-action="share-game" data-id="'+esc(match.id)+'">'+svgIcon('share',16)+'<span>بوستر النتيجة</span></button>':'';
+    const sharePosterBtn=((match.code!=='DEMO' && match.code!=='DAILY') && match.completedGame)?'<button type="button" class="pk-btn-poster" data-action="share-game" data-id="'+esc(match.id)+'">'+svgIcon('share',16)+'<span>بوستر النتيجة</span></button>':'';
     const detailBtn=match.code==='DEMO'?'':'<a class="pk-btn-yes" href="#detail/'+esc(match.id)+'">ورقة السكور واللقطات</a>';
     return '<div class="pk-live-overlay'+(onlineForceLandscape?' force-landscape':'')+'" id="pk-live-overlay"><div class="pk-rotator"><div class="pk-table-viewport">'+
       '<div class="pk-center-modal is-wide-modal pk-podium-modal"><div class="pk-modal-title">'+svgIcon('trophy',22)+' <span>منصّة التتويج · انتهت البولة</span></div>'+
@@ -2576,7 +2576,7 @@ function renderLiveOnlineTable(match){
   const pkRiskFlag=(lvl,force=false)=>lvl>0?'<span class="risk-flag">'+icon('flag',12)+'ريسك ×'+fmt(lvl)+'</span>':(force?'<span class="risk-flag">'+icon('flag',12)+'ريسك</span>':'');
   const pkAvoidFlag=on=>on?'<span class="avoid-flag">'+icon('warning',12)+'أفويد</span>':'';
 
-  const isRealRoom=Boolean(match.code && match.(code!=='DEMO' && code!=='DAILY') && match.code!=='DAILY');
+  const isRealRoom=Boolean(match.code && (match.code!=='DEMO' && match.code!=='DAILY'));
   const renderSeatHud=(actualIdx,posCls,isMe=false)=>{
     const s=match.seats[actualIdx];
     const call=cur?.calls?.[actualIdx];
@@ -2874,7 +2874,7 @@ function onlineLobbyHub(scope){
     }
   }
 
-  const currentRoom=activeRoomCode==='DEMO'?null:(activeRoomCode?state.onlineRooms?.[activeRoomCode]:null);
+  const currentRoom=(activeRoomCode==='DEMO' || activeRoomCode==='DAILY')?null:(activeRoomCode?state.onlineRooms?.[activeRoomCode]:null);
   if(onlinePreviewOpen && !onlineUserExited && liveOnlineMatch && (!activeRoomCode || liveOnlineMatch.code===activeRoomCode)){
     return renderLiveOnlineTable(liveOnlineMatch);
   }
@@ -4250,7 +4250,7 @@ function settings(){
         '<div class="data-row"><div><strong>إعادة ضبط المظهر والإعدادات</strong><small>يرجّع الثيم والخط والصوت للوضع الافتراضي من غير ما يلمس أي بولة.</small></div>'+btn('reset-prefs','إعادة الضبط','quiet','undo')+'</div>'+
         '<div class="data-row"><div><strong>تحديث الكاش وإعادة التحميل</strong><small>لو رفعت تحديث جديد ومحتاج تجبر المتصفح يجيب آخر نسخة فورًا.</small></div>'+btn('clear-cache','تحديث الكاش','quiet','cycle')+'</div>'+
       '</div>'+
-      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v87</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
+      '<p class="settings-version">تطبيق البولة · الإصدار <bdi dir="ltr" data-keep-digits>v88</bdi> · '+(offlineReady?'جاهز أوفلاين ✓':'أونلاين')+(hostedLeague?' · <a class="text-btn" href="#install">تثبيت على الموبايل</a>':'')+'</p>');
   }
 
   return title('الإعدادات','ظبّط الثيم، الصوت، اللعب، ومعطيات الدوري على مزاجك.')+

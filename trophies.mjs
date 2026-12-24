@@ -1,4 +1,4 @@
-import {roles,suits,hasGuest,hasInitialBots,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=87';
+import {roles,suits,hasGuest,hasInitialBots,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=88';
 
 export const trophyGroups={general:'الإنجازات العامة',wins:'نجاح الكولات',losses:'فشل الكولات'};
 const medals=['برونزي','فضي','ذهبي'];

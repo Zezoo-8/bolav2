@@ -1,4 +1,4 @@
-import { getTheme, readPrefs } from './prefs.mjs?v=87';
+import { getTheme, readPrefs } from './prefs.mjs?v=88';
 
 const themeBackAccents = Object.freeze({
   standard:         { bg1: '#14110b', bg2: '#090806', main: '#efc265', bright: '#fff3be', sub: '#c88d2e' },
