@@ -1,8 +1,8 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores, standardRounds, placementPoints, queueDeferredColor, queueColorReplay, syncPlannedSaeedaDoubles, prepareNextRound, useOutcomeScoring } from './game.mjs?v=91';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores, standardRounds, placementPoints, queueDeferredColor, queueColorReplay, syncPlannedSaeedaDoubles, prepareNextRound, useOutcomeScoring } from './game.mjs?v=92';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship, parkActiveTable, resumeLeagueGame } from './championship.mjs?v=91';
+import { syncChampionship, parkActiveTable, resumeLeagueGame } from './championship.mjs?v=92';
 import { resumeTableClock } from './timing.mjs?v=37';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=91';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=92';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -569,11 +569,30 @@ export function queueUndoChanges(state,before,at){
   }
   const removedRounds=[];
   for(const [id,prev] of beforeMap){
-    const prevCount=prev.rounds?.length??0;
-    const nextCount=afterMap.get(id)?.rounds?.length??0;
-    if(prevCount>nextCount)removedRounds.push({id,fromNumber:nextCount+1});
+    const prevRounds=prev.rounds??[];
+    const nextRounds=afterMap.get(id)?.rounds??[];
+    const prevCount=prevRounds.length;
+    const nextCount=nextRounds.length;
+    let firstDiff=prevCount;
+    for(let i=0;i<prevCount;i++){
+      if(i>=nextCount || JSON.stringify(prevRounds[i])!==JSON.stringify(nextRounds[i])){
+        firstDiff=i;
+        break;
+      }
+    }
+    if(firstDiff<prevCount){
+      removedRounds.push({id,fromNumber:firstDiff+1});
+    }
   }
-  const reopenedGames=(before.games??[]).filter(g=>g?.id && !g.placementsOnly && !state.games.some(x=>x.id===g.id)).map(g=>g.id);
+  const reopenedSet=new Set((before.games??[]).filter(g=>g?.id && !g.placementsOnly && !state.games.some(x=>x.id===g.id)).map(g=>g.id));
+  for(const prevG of (before.games??[])){
+    if(!prevG?.id || prevG.placementsOnly || reopenedSet.has(prevG.id))continue;
+    const nextG=state.games.find(x=>x.id===prevG.id);
+    if(nextG && JSON.stringify(prevG.rounds)!==JSON.stringify(nextG.rounds)){
+      reopenedSet.add(prevG.id);
+    }
+  }
+  const reopenedGames=[...reopenedSet];
   const removedAdjustments=(before.adjustments??[]).filter(a=>a?.key && !state.adjustments.some(x=>x.key===a.key)).map(a=>a.key);
   const liveIds=new Set([...removedRounds.map(r=>r.id),...reopenedGames]);
   for(const g of [...(before.paused??[]),before.active])if(g?.id)liveIds.add(g.id);

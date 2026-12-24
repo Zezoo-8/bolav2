@@ -1224,6 +1224,238 @@ export function approveRound(state,at=new Date().toISOString()) {
     if(decision.automatic)finalise(state,decision.order,at);
   }
 }
+export function deleteRecordedRound(state, gameId, roundIndex) {
+  const g = state.active?.id === gameId ? state.active
+    : (state.paused || []).find(x => x?.id === gameId)
+    || (state.games || []).find(x => x?.id === gameId && !x.placementsOnly);
+  if (!g || !Array.isArray(g.rounds)) throw Error('البولة دي مش متاحة لتعديل الراوندات.');
+  const idxToRemove = Number(roundIndex);
+  if (!Number.isInteger(idxToRemove) || idxToRemove < 0 || idxToRemove >= g.rounds.length) {
+    throw Error('اختار راوند صحيح عشان تشيله.');
+  }
+  const wasCompleted = Boolean(g.finalOrder) || g.stage === 'done';
+  if (wasCompleted && g.rounds.length <= 1) {
+    throw Error('ما ينفعش تشيل الراوند الوحيد في بولة مكتملة.');
+  }
+  const wasEndedEarly = Boolean(g.endedEarly);
+  const prevActiveSpec = !wasCompleted ? currentSpec(g) : null;
+  const prevStage = g.stage;
+  const prevDraft = (!wasCompleted && g.draft) ? JSON.parse(JSON.stringify(g.draft)) : null;
+
+  const baseNormals = (g.lengthMode === 'micro' || g.lengthMode === 'mini') ? 5 : 13;
+  const hasColors = g.lengthMode !== 'micro';
+  const baseColorSuits = hasColors ? suits.map(s => s.id) : [];
+
+  const kept = g.rounds
+    .filter((_, i) => i !== idxToRemove)
+    .map(r => JSON.parse(JSON.stringify(r)));
+
+  if (!kept.some(r => r.spec?.kind === 'color') && prevActiveSpec?.kind !== 'color') {
+    delete g.colorRiskHolder;
+  }
+
+  let seenDouble = false;
+  let highestBaseColorIdx = -1;
+  let normalCountBeforeDouble = 0;
+  const deferredQueue = [];
+  let deferredAfterColorsCount = 0;
+  let pendingNextColorCarriedDouble = false;
+
+  g.rounds = [];
+
+  for (const r of kept) {
+    const prev = g.rounds.at(-1) || null;
+    const origSpec = r.spec || { kind: 'normal' };
+    const priorBank = doubleBankState(g.seats, g.rounds);
+    let cleanSpec;
+
+    if (origSpec.kind === 'double') {
+      seenDouble = true;
+      pendingNextColorCarriedDouble = false;
+      cleanSpec = { kind: 'double' };
+    } else if (origSpec.kind === 'color') {
+      seenDouble = true;
+      const isReplayOfPrev = Boolean(
+        prev?.spec?.kind === 'color' &&
+        isSaeeda(g.seats, prev) &&
+        playedColor(prev.spec, prev) === origSpec.suit
+      );
+      if (isReplayOfPrev) {
+        cleanSpec = { ...prev.spec, suit: origSpec.suit, saeedaReplay: true };
+        delete cleanSpec.carriedDouble;
+        const nextD = (priorBank.lockedQueue[0] || 0) + priorBank.unaskedCarry;
+        cleanSpec.replayFactor = nextD > 0 ? (2 ** nextD) : (prev.replayChoice === 'immediate' ? 4 : 2);
+        const riskP = declaredColorOrder(g, prev.spec, prev, prev.seatOrder ?? g.seats).at(-1);
+        if (riskP) cleanSpec.riskSeat = riskP;
+        if (origSpec.suit !== prev.spec.suit) cleanSpec.rotationSuit = prev.spec.rotationSuit || prev.spec.suit;
+      } else if (origSpec.deferred && deferredQueue.some(d => d.suit === origSpec.suit)) {
+        const dPos = deferredQueue.findIndex(d => d.suit === origSpec.suit);
+        cleanSpec = { ...deferredQueue.splice(dPos, 1)[0] };
+        if (pendingNextColorCarriedDouble) {
+          cleanSpec.carriedDouble = true;
+          pendingNextColorCarriedDouble = false;
+        }
+      } else {
+        const baseSuit = origSpec.rotationSuit || origSpec.suit;
+        cleanSpec = { kind: 'color', suit: baseSuit };
+        if (pendingNextColorCarriedDouble) {
+          cleanSpec.carriedDouble = true;
+          pendingNextColorCarriedDouble = false;
+        }
+        const cIdx = baseColorSuits.indexOf(baseSuit);
+        if (cIdx > highestBaseColorIdx) highestBaseColorIdx = cIdx;
+      }
+    } else {
+      pendingNextColorCarriedDouble = false;
+      if (!seenDouble && highestBaseColorIdx < 0 && normalCountBeforeDouble < baseNormals) {
+        normalCountBeforeDouble++;
+        cleanSpec = { kind: 'normal' };
+      } else if (origSpec.afterColors && deferredAfterColorsCount > 0) {
+        deferredAfterColorsCount--;
+        cleanSpec = { kind: 'saeedaDouble', afterColors: true };
+      } else if (priorBank.lockedQueue.length > 0 || priorBank.unaskedCarry > 0) {
+        cleanSpec = { kind: 'saeedaDouble' };
+      } else {
+        cleanSpec = { kind: 'extra' };
+      }
+    }
+
+    r.spec = cleanSpec;
+    if (!canChange(cleanSpec)) {
+      r.change = false;
+      r.changeBy = '';
+      r.changeSuit = '';
+    }
+
+    if (r.scoring === 'outcomes') {
+      let ev = evaluateRoundDoubles(g.seats, r, cleanSpec, g.rounds);
+      if (!ev.canDistribute) {
+        delete r.doubleChoice;
+      } else if (r.doubleChoice && !parseDoubleChoice(r.doubleChoice, ev.totalPool)) {
+        const wasSplit = r.doubleChoice === 'split' || String(r.doubleChoice).includes('-');
+        r.doubleChoice = wasSplit ? [ev.totalPool - 1, 1].join('-') : String(ev.totalPool);
+      }
+      ev = evaluateRoundDoubles(g.seats, r, cleanSpec, g.rounds);
+      if (priorBank.lockedQueue.length > 0) r.splitFromDouble = true;
+      else delete r.splitFromDouble;
+      r.factor = ev.factor;
+
+      if (ev.saeeda && ev.allThree && ev.totalPool === 1) {
+        if (!['immediate', 'next-color', 'extra'].includes(r.replayChoice)) r.replayChoice = 'immediate';
+        if (r.replayChoice === 'next-color') pendingNextColorCarriedDouble = true;
+        else if (r.replayChoice === 'extra') deferredAfterColorsCount++;
+      } else {
+        delete r.replayChoice;
+      }
+
+      const totalBid = g.seats.reduce((sum, id) => sum + (integer(r.calls?.[id]?.bid) ?? 0), 0);
+      const only = findOnlyOutcome(g.seats, r.results);
+      const fixed = cleanSpec.kind === 'color' && !r.change;
+      for (const id of g.seats) {
+        const won = r.results?.[id]?.outcome === 'win';
+        const sign = won ? 1 : -1;
+        const call = r.calls[id];
+        const primary = primaryPoints(call, won, totalBid, fixed);
+        const risk = sign * 10 * (call.riskLevel || 0);
+        const onlyBonus = only?.playerId === id && !['dash', 'super'].includes(call.role) ? sign * 10 : 0;
+        const delta = ev.saeeda ? 0 : (primary + risk + onlyBonus) * ev.factor;
+        r.results[id] = { outcome: won ? 'win' : 'loss', amount: Math.abs(delta), delta };
+      }
+      r.onlyOutcome = only;
+    }
+
+    g.rounds.push(r);
+
+    if (r.change && canChange(cleanSpec)) {
+      const sourceIdx = g.rounds.length - 1;
+      const defSpec = { kind: 'color', suit: cleanSpec.suit, deferred: true, deferredFrom: sourceIdx };
+      if (r.scoring === 'outcomes') {
+        const riskHolder = colorCallOrder(g, cleanSpec, r.seatOrder ?? g.seats).at(-1);
+        if (riskHolder) defSpec.riskSeat = riskHolder;
+      }
+      deferredQueue.push(defSpec);
+    }
+  }
+
+  if (wasCompleted) {
+    g.plan = g.rounds.map(x => ({ ...x.spec }));
+    const decision = placementDecision(g, totals(g));
+    g.finalOrder = [...decision.order];
+    if (decision.wins) g.placementWins = decision.wins;
+    else delete g.placementWins;
+    delete g.middlePlaceWins;
+    g.tableRevision = (g.tableRevision || 0) + 1;
+    return g;
+  }
+
+  if (wasEndedEarly) {
+    if (!g.rounds.length) {
+      delete g.endedEarly;
+      delete g.partialRounds;
+    } else {
+      g.plan = g.rounds.map(x => ({ ...x.spec }));
+      g.stage = 'placement';
+      g.draft = null;
+      g.tableRevision = (g.tableRevision || 0) + 1;
+      return g;
+    }
+  }
+
+  const remainingTail = [];
+  if (!seenDouble && highestBaseColorIdx < 0) {
+    const remNormals = Math.max(0, baseNormals - normalCountBeforeDouble);
+    for (let k = 0; k < remNormals; k++) remainingTail.push({ kind: 'normal' });
+    remainingTail.push({ kind: 'double' });
+    for (const suit of baseColorSuits) remainingTail.push({ kind: 'color', suit });
+  } else if (seenDouble && highestBaseColorIdx < 0) {
+    for (const suit of baseColorSuits) remainingTail.push({ kind: 'color', suit });
+  } else {
+    for (const suit of baseColorSuits.slice(highestBaseColorIdx + 1)) {
+      remainingTail.push({ kind: 'color', suit });
+    }
+  }
+  if (pendingNextColorCarriedDouble && remainingTail[0]?.kind === 'color') {
+    remainingTail[0].carriedDouble = true;
+  }
+  for (const dq of deferredQueue) remainingTail.push({ ...dq });
+  for (let k = 0; k < deferredAfterColorsCount; k++) {
+    remainingTail.push({ kind: 'saeedaDouble', afterColors: true });
+  }
+
+  g.plan = [...g.rounds.map(x => ({ ...x.spec })), ...remainingTail];
+  queueColorReplay(g);
+  syncPlannedSaeedaDoubles(g);
+
+  const lastSeatOrd = g.rounds.at(-1)?.seatOrder;
+  if (lastSeatOrd && validSeatOrder(g.seats, lastSeatOrd)) {
+    if (lastSeatOrd.every((sid, i) => sid === g.seats[i])) delete g.seatOrder;
+    else g.seatOrder = [...lastSeatOrd];
+  } else if (!g.rounds.length) {
+    delete g.seatOrder;
+  }
+
+  prepareNextRound(g);
+
+  const nextSpec = currentSpec(g);
+  const sameNextKind = prevDraft && prevActiveSpec && nextSpec &&
+    prevActiveSpec.kind === nextSpec.kind &&
+    (prevActiveSpec.suit || '') === (nextSpec.suit || '') &&
+    Boolean(prevActiveSpec.saeedaReplay) === Boolean(nextSpec.saeedaReplay);
+
+  if (sameNextKind) {
+    const hasTypedDraft = prevStage === 'results' || prevDraft.change ||
+      Object.values(prevDraft.calls || {}).some(c => (c.role && c.role !== 'normal') || String(c.bid ?? '') !== '' || Boolean(c.suit));
+    if (hasTypedDraft) {
+      g.draft = prevDraft;
+      g.stage = prevStage === 'results' ? 'results' : 'calls';
+      useOutcomeScoring(g);
+    }
+  }
+
+  g.tableRevision = (g.tableRevision || 0) + 1;
+  return g;
+}
+
 export function endGameEarly(g) {
   if(!g || !['calls','results'].includes(g.stage))throw Error('إنهاء البولة متاح أثناء اللعب بس.');
   if(!g.rounds?.length)throw Error('لازم تعتمد راوند واحد على الأقل قبل إنهاء البولة.');

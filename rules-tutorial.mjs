@@ -1,6 +1,6 @@
-import { fmt, placementNames as placeLabels } from './game.mjs?v=91';
-import { icon, svgIcon } from './icons.mjs?v=91';
-import { parseCard } from './online-engine.mjs?v=91';
+import { fmt, placementNames as placeLabels } from './game.mjs?v=92';
+import { icon, svgIcon } from './icons.mjs?v=92';
+import { parseCard } from './online-engine.mjs?v=92';
 
 export const TUTORIAL_STEPS = Object.freeze([
   Object.freeze({
