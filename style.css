@@ -2421,3 +2421,57 @@ html.at-online-table .wrap{padding:0!important;margin:0!important;max-width:none
   .daily-board-row small{grid-column:2 / 4}
   .notif-settings-card{margin-inline:12px}
 }
+
+/* --- v89: Trial Best-Of (Sequential Bid Flash, 4 Visual Canvas Charts) + Comprehensive Mobile Dimensions & Display Audit Fixes --- */
+
+/* 1. Sequential Bid Flash Pill on Online Seats */
+.pk-bid-flash{position:absolute;bottom:105%;left:50%;transform:translateX(-50%);z-index:24;padding:2px 9px;border-radius:999px;background:rgba(250,204,21,.95);color:#111;border:1.5px solid #fff;font:900 2.75cqh/1.25 Cairo,Arial,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.55);pointer-events:none;animation:pkBanterPop .18s cubic-bezier(.18,1.25,.4,1) both}
+.pk-seat-tl .pk-bid-flash{bottom:auto;top:16%;left:106%;transform:none}
+.pk-seat-tc .pk-bid-flash{bottom:auto;top:105%;left:50%;transform:translateX(-50%)}
+
+/* 2. Visual Canvas Charts in Analytics Hub */
+.analytics-charts-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+.analytics-charts-grid.is-two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chart-panel{margin-bottom:16px;min-width:0}
+.analytics-charts-grid .chart-panel{margin-bottom:0}
+.stats-canvas-box{padding:12px 14px 10px;width:100%;min-width:0}
+.stats-canvas{display:block;width:100%;height:215px}
+.stats-canvas.suit-canvas{height:185px}
+.place-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:10px 16px 0;font-size:.78rem;font-weight:750;color:var(--muted)}
+.place-legend span{display:inline-flex;align-items:center;gap:5px}
+.place-legend i{display:inline-block;width:10px;height:10px;border-radius:3px}
+.chart-panel .trend-key{padding:4px 16px 14px;margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;list-style:none;font-size:.8rem}
+.chart-panel .trend-key li{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.chart-panel .trend-key li.is-me-key{color:var(--gold-bright);font-weight:850}
+.chart-panel .trend-key li i{display:inline-block;width:12px;height:3.5px;border-radius:2px;background:var(--series,var(--gold))}
+
+/* 3. Dimension & Display Audit Fixes Across Mobile Portrait & Landscape */
+.page-title{flex-wrap:wrap}
+.page-title>div{min-width:0;flex:1 1 210px}
+.history-row{flex-wrap:wrap}
+.history-row>div:first-child{min-width:0;flex:1 1 185px}
+.online-room-panel>.action-bar,.create-room-panel>.action-bar,.join-code-panel>.action-bar{padding:0 18px 18px}
+
+/* Prevent Online Table Banners, Pills, Gear Menu, & Podium Modal from overflowing short landscape screens */
+.pk-gear-popup{top:8%;max-height:86cqh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pk-live-banner,.pk-rejoin-pill,.pk-center-pill{max-width:86cqw;white-space:normal;text-align:center;line-height:1.3}
+.pk-center-modal.pk-podium-modal{left:17%;right:17%;top:50%;max-width:66cqw;max-height:92cqh;overflow-y:auto;padding:2.4cqh 2cqw}
+.pk-podium-modal .pk-modal-title{font-size:4.8cqh;margin-bottom:1.1cqh;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.pk-podium-modal .pk-done-list{max-height:38cqh;margin:.9cqh 0 1.1cqh;gap:.85cqh}
+.pk-podium-modal .pk-done-row{padding:.9cqh 1.1cqw;font-size:3cqh;flex-wrap:wrap}
+.pk-podium-modal .pk-btn-rematch{min-height:8.6cqh;font-size:3.5cqh;margin-bottom:1cqh}
+.pk-podium-modal .pk-modal-btns{flex-wrap:wrap;gap:1cqw}
+.pk-podium-modal .pk-btn-yes,.pk-podium-modal .pk-btn-no,.pk-podium-modal .pk-btn-poster{min-height:8.4cqh;font-size:3.25cqh;padding:1cqh 1.2cqw}
+
+@media(max-width:860px){
+  .analytics-charts-grid.is-two-col{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .page-title{gap:10px}
+  .page-title>.btn{width:100%;justify-content:center}
+  .history-row{padding:13px 14px;gap:10px}
+  .history-row .row-actions{width:100%;justify-content:flex-end}
+  .online-room-panel>.action-bar{padding:0 14px 14px}
+  .online-room-panel>.action-bar .btn{flex:1 1 calc(50% - 6px);justify-content:center}
+  .hub-tab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}

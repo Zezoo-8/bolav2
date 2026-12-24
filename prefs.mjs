@@ -423,6 +423,16 @@ export function playUiSound(kind = 'click', param = 0) {
       beep(f1, now, 0.026, urgentLast ? 0.12 : 0.085, 'triangle');
       beep(f1 * 0.62, now + 0.004, 0.018, 0.05, 'sine');
       if (urgentLast) beep(1620, now + 0.075, 0.028, 0.11, 'triangle');
+    } else if (kind === 'sweep') {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.075, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.185);
     } else if (kind === 'banter') {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'sine';

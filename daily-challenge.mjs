@@ -1,5 +1,5 @@
-import { ON_SUIT_INFO, sortHandCards } from './online-engine.mjs?v=88';
-import { fmt } from './game.mjs?v=88';
+import { ON_SUIT_INFO, sortHandCards } from './online-engine.mjs?v=89';
+import { fmt } from './game.mjs?v=89';
 
 export function currentCairoDateKey(now = new Date()) {
   try {

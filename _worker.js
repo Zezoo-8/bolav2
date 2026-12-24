@@ -135,6 +135,31 @@ const ONLINE_BANTER_ITEMS = Object.freeze([
 ]);
 const ONLINE_BANTER_MAP = Object.freeze(Object.fromEntries(ONLINE_BANTER_ITEMS.map(item => [item.key, item])));
 
+const SAIDI_BOT_NAMES = Object.freeze([
+  'هريدي', 'محمدين', 'صميدة', 'عوضين', 'حسانين', 'بكري',
+  'شحتة', 'زناتي', 'مغاوري', 'عتريس', 'همّام', 'خلف', 'فرغلي', 'دسوقي'
+]);
+
+function pickRandomSaidiNames(count, usedNames = new Set()) {
+  const pool = shuffleArray(SAIDI_BOT_NAMES.filter(n => !usedNames.has(n)));
+  const out = [];
+  for (let i = 0; i < count; i++) out.push(pool[i] || ('بوت ' + (i + 1)));
+  return out;
+}
+
+function pushOnlineEvent(match, ev) {
+  if (!match) return;
+  match.eventSeq = (match.eventSeq || 0) + 1;
+  if (!Array.isArray(match.events)) match.events = [];
+  match.events.push({
+    seq: match.eventSeq,
+    roundIndex: match.cur?.roundIndex ?? match.rounds.length,
+    at: Date.now(),
+    ...ev
+  });
+  if (match.events.length > 32) match.events = match.events.slice(-32);
+}
+
 const ONLINE_LENGTH_MODES = ['daily', 'micro', 'mini', 'full'];
 
 function normalizeOnlineLength(mode) {
@@ -317,9 +342,16 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
   }
   const startedWithBots = room.seats.some(s => s?.kind === 'bot');
   const tintPool = shuffleArray([0, 1, 2, 3, 4, 5]);
+  const existingNames = new Set(room.seats.filter(Boolean).map(s => s.nickname || s.name).filter(Boolean));
+  const saidiPool = pickRandomSaidiNames(4, existingNames);
+  let saidiCursor = 0;
   const usedIds = new Set();
   const seats = room.seats.map((s, idx) => {
     let id = s.id;
+    const isGenericBotName = !s.nickname || /^BOT(\s*\d+)?$/i.test(String(s.nickname).trim()) || /^Bot\s*\d*$/i.test(String(s.name || '').trim());
+    const botFunName = s.kind === 'bot'
+      ? (isGenericBotName ? saidiPool[saidiCursor++] : (s.nickname || s.name))
+      : '';
     if (s.kind === 'bot') id = 'guest:' + encodeURIComponent('BOT-' + (idx + 1));
     else if (s.kind === 'guest' && !String(id).startsWith('guest:')) {
       id = 'guest:' + encodeURIComponent(s.nickname || s.name || ('GUEST-' + (idx + 1)));
@@ -330,8 +362,8 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
       index: idx,
       id,
       kind: s.kind || 'member',
-      name: s.name || ('لاعب ' + (idx + 1)),
-      nickname: (s.kind === 'bot' && (!s.nickname || s.nickname === 'BOT')) ? ('BOT ' + (idx + 1)) : (s.nickname || s.name || ('P' + (idx + 1))),
+      name: s.kind === 'bot' ? botFunName : (s.name || ('لاعب ' + (idx + 1))),
+      nickname: s.kind === 'bot' ? botFunName : (s.nickname || s.name || ('P' + (idx + 1))),
       tokenCommit: s.tokenCommit || '',
       seatToken: s.seatToken || '',
       botTint: Number.isInteger(s.botTint) ? s.botTint : tintPool[idx % tintPool.length],
@@ -368,6 +400,8 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     totals: [0, 0, 0, 0],
     banter: [null, null, null, null],
     crowdFx: [],
+    eventSeq: 0,
+    events: [],
     seatLastSeen: [nowMs, nowMs, nowMs, nowMs],
     colorRiskHolder: -1,
     finalOrder: null,
@@ -1655,6 +1689,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       } else {
         cur.passed[seatIdx] = true;
         cur.acted[seatIdx] = true;
+        pushOnlineEvent(match, { type: 'bid', seat: seatIdx, label: 'Pass', kind: 'pass' });
         advanceAuctionTurn(match, seatIdx, nowMs);
       }
       match.revision += 1;
@@ -1666,6 +1701,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       if (!cur.highCall || cur.highCall.seat === seatIdx) throw Error('مفيش كول تدخل معاه With دلوقتي.');
       cur.withJoin[seatIdx] = { minBid: cur.highCall.bid, suit: cur.highCall.suit };
       cur.acted[seatIdx] = true;
+      pushOnlineEvent(match, { type: 'bid', seat: seatIdx, label: 'With ' + cur.highCall.bid, kind: 'with' });
       advanceAuctionTurn(match, seatIdx, nowMs);
       match.revision += 1;
       match.updatedAt = new Date(nowMs).toISOString();
@@ -1682,6 +1718,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       if (cur.change) { cur.changeBy = seatIdx; cur.changeSuit = suit; }
       cur.acted = [false, false, false, false];
       cur.acted[seatIdx] = true;
+      pushOnlineEvent(match, { type: 'bid', seat: seatIdx, label: bid + ' ' + (ON_SUIT_INFO[suit]?.mark || ''), kind: bid >= 8 ? 'super' : 'call' });
       advanceAuctionTurn(match, seatIdx, nowMs);
       match.revision += 1;
       match.updatedAt = new Date(nowMs).toISOString();
@@ -1713,6 +1750,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
     if (!allowed.includes(bid)) throw Error('عدد اللمّات ده غير مسموح (راجع سقف الكول وممنوع مجموع ١٣).');
     const role = (hasWith || bid === callerBid) ? 'with' : 'normal';
     cur.calls[seatIdx] = { role, bid, suit: '' };
+    pushOnlineEvent(match, { type: 'bid', seat: seatIdx, label: (role === 'with' ? 'W ' : '') + bid, kind: role });
     cur.tricksPos += 1;
     if (cur.tricksPos >= cur.tricksOrder.length) {
       finalizeCallsAndStartPlay(match, cur.tricksOrder.at(-1), nowMs);
@@ -1790,6 +1828,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
 
     cur.hands[seatIdx] = hand.filter(c => c !== card);
     cur.trick.push({ seat: seatIdx, card });
+    pushOnlineEvent(match, { type: 'play', seat: seatIdx, card, trickNum: cur.trickNum });
 
     if (cur.trick.length < 4) {
       setPhaseTurn(match, 'playing', (seatIdx + 1) % 4, nowMs);
@@ -1798,6 +1837,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       cur.trickWinnerSeat = winner;
       cur.trickPauseUntil = nowMs + botDelayForSpeed(match.botSpeed).trickPauseMs;
       cur.turnSeat = -1;
+      pushOnlineEvent(match, { type: 'trick_win', winnerSeat: winner, trickNum: cur.trickNum, plays: [...cur.trick] });
     }
     match.revision += 1;
     match.updatedAt = new Date(nowMs).toISOString();
@@ -2046,6 +2086,8 @@ function redactOnlineMatch(match, seatToken = '') {
       return (b && b.until > nowTs) ? { id: b.id, key: b.key, text: b.text, icon: b.icon || '', isEmoji: Boolean(b.isEmoji), until: b.until } : null;
     }),
     crowdFx: Array.isArray(match.crowdFx) ? match.crowdFx.filter(fx => fx && fx.until > nowTs) : [],
+    eventSeq: match.eventSeq || 0,
+    events: Array.isArray(match.events) ? match.events.slice(-24) : [],
     colorRiskHolder: match.colorRiskHolder,
     finalOrder: match.finalOrder,
     completedGame: match.completedGame,
