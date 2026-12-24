@@ -2252,18 +2252,43 @@ html.at-online-table .wrap{padding:0!important;margin:0!important;max-width:none
 
 /* --- v87: All-in-One Gameplay Juice, Training & Daily Challenge Hub, El-Bola Card Backs, Key Rounds, Notifications & Interactive Tutorial --- */
 
-/* A.1: Exact 0.75 Dimming for Unplayable Cards in Hand */
-.pk-card.is-unplayable{opacity:.75;filter:saturate(.78) brightness(.86);bottom:calc(var(--arc,0px) - 2.3cqh)}
+/* Zone wrapper with zero layout box so absolute children keep exact viewport coordinates */
+.pk-zone-contents{display:contents}
+.pk-trick-layer{display:contents}
 
-/* A.2: Directional Trick-Sweep Animation Toward Winning Seat */
-.pk-played-card.is-sweeping-tl{animation:pkSweepTL 380ms cubic-bezier(.32,0,.67,0) 420ms forwards}
-.pk-played-card.is-sweeping-mr{animation:pkSweepMR 380ms cubic-bezier(.32,0,.67,0) 420ms forwards}
-.pk-played-card.is-sweeping-tc{animation:pkSweepTC 380ms cubic-bezier(.32,0,.67,0) 420ms forwards}
-.pk-played-card.is-sweeping-bl{animation:pkSweepBL 380ms cubic-bezier(.32,0,.67,0) 420ms forwards}
-@keyframes pkSweepTL{to{top:10%;left:14%;transform:translate(-50%,0) scale(.42) rotate(-18deg);opacity:.15}}
-@keyframes pkSweepMR{to{top:45%;left:86%;transform:translate(-50%,0) scale(.42) rotate(20deg);opacity:.15}}
-@keyframes pkSweepTC{to{top:10%;left:50%;transform:translate(-50%,0) scale(.42) rotate(8deg);opacity:.15}}
-@keyframes pkSweepBL{to{top:45%;left:15%;transform:translate(-50%,0) scale(.42) rotate(-20deg);opacity:.15}}
+/* GPU-composited card glide & hand transitions (60/120fps silky-smooth on mobile Safari/Chrome) */
+.pk-card{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity;transition:transform .16s cubic-bezier(.22,1,.36,1),opacity .16s ease,box-shadow .14s,border-color .14s}
+.pk-card.is-unplayable{opacity:.75;transform:translate3d(0,.85cqh,0)}
+.pk-card.is-armed{transform:translate3d(0,-4.6cqh,0) scale(1.035)!important}
+
+.pk-played-card{backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform,opacity}
+.pk-played-card.is-throwing{animation:pkCardGlide3d 245ms cubic-bezier(.18,.88,.24,1) both}
+@keyframes pkCardGlide3d{
+  0%{transform:translate3d(calc(-50% + var(--throw-dx,0px)),var(--throw-dy,28cqh),0) rotate(var(--throw-rot,0deg)) scale(1.05)}
+  100%{transform:translate3d(-50%,0,0) rotate(var(--base-rot,0deg)) scale(1)}
+}
+
+/* Pure GPU translate3d Trick-Sweep Toward Winning Seat (fires only in final 315ms after 4th card lands & is read!) */
+.pk-played-card.is-sweeping-tl{animation:pkSweepTL 305ms cubic-bezier(.32,0,.67,0) both}
+.pk-played-card.is-sweeping-mr{animation:pkSweepMR 305ms cubic-bezier(.32,0,.67,0) both}
+.pk-played-card.is-sweeping-tc{animation:pkSweepTC 305ms cubic-bezier(.32,0,.67,0) both}
+.pk-played-card.is-sweeping-bl{animation:pkSweepBL 305ms cubic-bezier(.32,0,.67,0) both}
+@keyframes pkSweepTL{
+  0%{transform:translate3d(-50%,0,0) rotate(var(--base-rot,0deg)) scale(1);opacity:1}
+  100%{transform:translate3d(calc(-50% - 35cqw),-26cqh,0) rotate(-18deg) scale(.36);opacity:0}
+}
+@keyframes pkSweepMR{
+  0%{transform:translate3d(-50%,0,0) rotate(var(--base-rot,0deg)) scale(1);opacity:1}
+  100%{transform:translate3d(calc(-50% + 36cqw),8cqh,0) rotate(20deg) scale(.36);opacity:0}
+}
+@keyframes pkSweepTC{
+  0%{transform:translate3d(-50%,0,0) rotate(var(--base-rot,0deg)) scale(1);opacity:1}
+  100%{transform:translate3d(-50%,-27cqh,0) rotate(8deg) scale(.36);opacity:0}
+}
+@keyframes pkSweepBL{
+  0%{transform:translate3d(-50%,0,0) rotate(var(--base-rot,0deg)) scale(1);opacity:1}
+  100%{transform:translate3d(calc(-50% - 35cqw),8cqh,0) rotate(-20deg) scale(.36);opacity:0}
+}
 
 /* A.3: Escalating Multiplier & Only-Win Table Drama */
 .pk-ring-mult{position:absolute;bottom:-3.6cqh;left:50%;transform:translateX(-50%);padding:1px 8px;border-radius:999px;background:rgba(15,23,42,.9);border:1.5px solid #facc15;color:#fde047;font:900 3cqh/1.2 Cairo,Arial,sans-serif;font-style:normal;letter-spacing:.4px;box-shadow:0 0 12px rgba(250,204,21,.55)}

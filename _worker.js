@@ -167,9 +167,9 @@ function normalizeOnlineLength(mode) {
 }
 
 function botDelayForSpeed(speed) {
-  if (speed === 'instant') return { actMs: 45, dashMs: 40, trickPauseMs: 520 };
-  if (speed === '2x') return { actMs: 360, dashMs: 320, trickPauseMs: 820 };
-  return { actMs: 900, dashMs: 850, trickPauseMs: 1250 };
+  if (speed === 'instant') return { actMs: 115, dashMs: 75, trickPauseMs: 960 };
+  if (speed === '2x') return { actMs: 380, dashMs: 310, trickPauseMs: 1150 };
+  return { actMs: 850, dashMs: 780, trickPauseMs: 1380 };
 }
 
 function buildOnlinePlan(lengthMode = 'full') {
@@ -1828,7 +1828,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
 
     cur.hands[seatIdx] = hand.filter(c => c !== card);
     cur.trick.push({ seat: seatIdx, card });
-    pushOnlineEvent(match, { type: 'play', seat: seatIdx, card, trickNum: cur.trickNum });
+    pushOnlineEvent(match, { type: 'play', seat: seatIdx, card, trickNum: cur.trickNum, plays: [...cur.trick] });
 
     if (cur.trick.length < 4) {
       setPhaseTurn(match, 'playing', (seatIdx + 1) % 4, nowMs);
