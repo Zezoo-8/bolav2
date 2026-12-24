@@ -66,6 +66,8 @@ export const defaultPrefs = Object.freeze({
   wakeLock: true,
   wakeLockExplicit: false,
   cardPlayMode: 'double',
+  botSpeed: '1x',
+  botDifficulty: 'balanced',
   muteBanter: false,
   fourColor: false,
   sortAsc: false,
@@ -94,6 +96,8 @@ export function readPrefs() {
       out.wakeLock = true;
     }
     if (['double', 'swipe', 'single'].includes(raw.cardPlayMode)) out.cardPlayMode = raw.cardPlayMode;
+    if (['1x', '2x', 'instant'].includes(raw.botSpeed)) out.botSpeed = raw.botSpeed;
+    if (['calm', 'balanced', 'gambler'].includes(raw.botDifficulty)) out.botDifficulty = raw.botDifficulty;
     if (['ar', 'en'].includes(raw.numerals)) out.numerals = raw.numerals;
     if (['normal', 'large', 'xlarge'].includes(raw.fontSize)) out.fontSize = raw.fontSize;
     return out;

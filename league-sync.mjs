@@ -1,7 +1,7 @@
-import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=86';
+import { idMap, isValidMemberId, syncRosterRegistry, isGuestSeat, roles, suits, hasGuest, validSeatOrder, validAvoidSeats, roundSeats, roundStarter, currentSpec, integer, changeDetails, effectiveCallRole, uniqueId, savedLeagueScores, needsDoubleChoice, roundWarnings, outcomeScores } from './game.mjs?v=87';
 import {savedCardEdition,deckEditions} from './card-art.mjs?v=16';
-import { syncChampionship } from './championship.mjs?v=86';
-import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=86';
+import { syncChampionship } from './championship.mjs?v=87';
+import { leagueRoundRestart,applyRoundRestart,isSupersededEvent } from './round-restart.mjs?v=87';
 
 const validSeatId = id => typeof id==='string' && (isValidMemberId(id) || (isGuestSeat(id) && /^guest(?::[A-Za-z0-9%_.!~*'()-]{0,900})?$/.test(id) && safeGuest(id)));
 function safeGuest(id){
@@ -53,9 +53,15 @@ export function validLeagueEvent(event){
       (p.bio==null || (typeof p.bio==='string' && p.bio.length<=60)) &&
       (p.title==null || (typeof p.title==='string' && p.title.length<=40)) &&
       (p.frame==null || ['gold','neon','frost','royal'].includes(p.frame)) &&
+      (p.cardBack==null || (typeof p.cardBack==='string' && p.cardBack.length<=40)) &&
       (p.fourColor==null || typeof p.fourColor==='boolean') &&
       (p.sortAsc==null || typeof p.sortAsc==='boolean') &&
       validDate(p.updatedAt);
+  }
+  if(event.kind==='daily'){
+    return typeof p.dateKey==='string' && /^\d{4}-\d{2}-\d{2}$/.test(p.dateKey) &&
+      isValidMemberId(p.playerId) && typeof event.key==='string' && event.key.startsWith('daily:'+p.dateKey+':'+p.playerId+':') &&
+      Number.isFinite(p.score) && typeof p.won==='boolean' && validDate(p.at);
   }
   if(event.kind==='room'){
     return typeof p.code==='string' && /^[A-Z0-9]{4,8}$/.test(p.code) && typeof event.key==='string' && event.key.startsWith('room:'+p.code+':') &&
@@ -251,6 +257,7 @@ export function pendingLeagueEvents(state){
   for(const d of sync.deletes??[])if(!sent.has(d.key))records.push(d);
   records.push(...Object.values(sync.accountsOut??{}));
   records.push(...Object.values(sync.roomsOut??{}));
+  records.push(...Object.values(sync.dailyOut??{}));
   records.push(...Object.values(sync.liveOut??{}));
   return records;
 }
@@ -266,6 +273,17 @@ export function queueAccountSync(state,account,at=new Date().toISOString()){
     kind:'account',
     at,
     payload:{...account,updatedAt:at}
+  };
+}
+export function queueDailySync(state,entry,at=new Date().toISOString()){
+  if(!entry?.dateKey || !entry?.playerId)return;
+  state.leagueSync??={};
+  const dKey=entry.dateKey+':'+entry.playerId;
+  (state.leagueSync.dailyOut??={})[dKey]={
+    key:'daily:'+dKey+':'+uniqueId(),
+    kind:'daily',
+    at,
+    payload:{...entry,at}
   };
 }
 export function queueRoomSync(state,room,at=new Date().toISOString()){
@@ -424,6 +442,15 @@ export function applyLeaguePage(state,records){
       const cur=state.accounts[p.id];
       if(!cur || !cur.updatedAt || Date.parse(p.updatedAt)>=Date.parse(cur.updatedAt)){
         state.accounts[p.id]={...p};
+      }
+    }else if(event.kind==='daily' && validLeagueEvent(event)){
+      const dKey=p.dateKey+':'+p.playerId;
+      if(sync.dailyOut?.[dKey]?.key===event.key)delete sync.dailyOut[dKey];
+      state.dailyChallenges??={};
+      state.dailyChallenges[p.dateKey]??={};
+      const cur=state.dailyChallenges[p.dateKey][p.playerId];
+      if(!cur || (cur.attemptId===p.attemptId) || (!cur.locked && p.locked)){
+        state.dailyChallenges[p.dateKey][p.playerId]={...p};
       }
     }else if(event.kind==='room'){
       if(sync.roomsOut?.[p.code]?.key===event.key)delete sync.roomsOut[p.code];

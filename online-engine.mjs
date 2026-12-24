@@ -126,14 +126,23 @@ const ONLINE_BANTER_ITEMS = Object.freeze([
 ]);
 const ONLINE_BANTER_MAP = Object.freeze(Object.fromEntries(ONLINE_BANTER_ITEMS.map(item => [item.key, item])));
 
-const ONLINE_LENGTH_MODES = ['micro', 'mini', 'full'];
+const ONLINE_LENGTH_MODES = ['daily', 'micro', 'mini', 'full'];
 
 function normalizeOnlineLength(mode) {
   return ONLINE_LENGTH_MODES.includes(mode) ? mode : 'full';
 }
 
+function botDelayForSpeed(speed) {
+  if (speed === 'instant') return { actMs: 45, dashMs: 40, trickPauseMs: 520 };
+  if (speed === '2x') return { actMs: 360, dashMs: 320, trickPauseMs: 820 };
+  return { actMs: 900, dashMs: 850, trickPauseMs: 1250 };
+}
+
 function buildOnlinePlan(lengthMode = 'full') {
   const mode = normalizeOnlineLength(lengthMode);
+  if (mode === 'daily') {
+    return [{ kind: 'normal' }];
+  }
   if (mode === 'micro') {
     return [
       ...Array.from({ length: 5 }, () => ({ kind: 'normal' })),
@@ -197,14 +206,22 @@ function activeHumanIndices(match) {
   return [0, 1, 2, 3].filter(i => !isSeatBot(match.seats[i]));
 }
 
+function curRedealCount(match) {
+  return match?._redealsOnRound0 || 0;
+}
+
 function dealCurrentRound(match, nowMs = Date.now(), banner = '') {
+  if (match.rounds.length === 0 && match.cur) {
+    match._redealsOnRound0 = (match._redealsOnRound0 || 0) + 1;
+  }
   const idx = match.rounds.length;
   const spec = match.plan[idx];
   if (!spec) {
     finalizeOnlineMatch(match, nowMs);
     return match;
   }
-  const deck = shuffleArray(buildDeck52());
+  const useSeeded = idx === 0 && Array.isArray(match.seededDeck) && match.seededDeck.length === 52 && !curRedealCount(match);
+  const deck = useSeeded ? [...match.seededDeck] : shuffleArray(buildDeck52());
   const hands = [
     sortHandCards(deck.slice(0, 13)),
     sortHandCards(deck.slice(13, 26)),
@@ -234,7 +251,7 @@ function dealCurrentRound(match, nowMs = Date.now(), banner = '') {
     phase: spec.kind === 'color' ? 'color_bid' : 'dash_prompt',
     dashAnswers: [null, null, null, null],
     dashed: [false, false, false, false],
-    auctionStarter: isAuctionSpec(spec) ? getAuctionStarter(match, idx) : 0,
+    auctionStarter: (idx === 0 && Number.isInteger(match.seededStarter)) ? (match.seededStarter % 4) : (isAuctionSpec(spec) ? getAuctionStarter(match, idx) : 0),
     colorOrder: spec.kind === 'color' ? getColorOrder(match, spec) : [],
     highCall: null,
     passed: [false, false, false, false],
@@ -324,9 +341,14 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     ...(room.leaguePlayers ? { leaguePlayers: [...room.leaguePlayers] } : (room.scope === 'league' ? { leaguePlayers: seats.map(s => s.id) } : {})),
     ...(room.titlePlayoff ? { titlePlayoff: [...room.titlePlayoff] } : {}),
     ...(room.seasonEntries ? { seasonEntries: room.seasonEntries } : {}),
-    extraRounds: cfg.extraRounds !== false,
+    extraRounds: room.lengthMode === 'daily' ? false : (cfg.extraRounds !== false),
     streakBonus: Number(cfg.streakBonus ?? 1),
     lengthMode: normalizeOnlineLength(room.lengthMode),
+    botSpeed: ['1x', '2x', 'instant'].includes(cfg.botSpeed) ? cfg.botSpeed : '1x',
+    botDifficulty: ['calm', 'balanced', 'gambler'].includes(cfg.botDifficulty) ? cfg.botDifficulty : 'balanced',
+    ...(cfg.dailyDateKey ? { dailyDateKey: String(cfg.dailyDateKey) } : {}),
+    ...(Array.isArray(cfg.seededDeck) && cfg.seededDeck.length === 52 ? { seededDeck: [...cfg.seededDeck] } : {}),
+    ...(Number.isInteger(cfg.seededStarter) ? { seededStarter: cfg.seededStarter } : {}),
     timerSec: [10, 15, 20].includes(Number(room.timerSec)) ? Number(room.timerSec) : 15,
     startedAt: new Date(nowMs).toISOString(),
     updatedAt: new Date(nowMs).toISOString(),
@@ -336,6 +358,8 @@ function createOnlineMatch(room, cfg = {}, nowMs = Date.now()) {
     rounds: [],
     totals: [0, 0, 0, 0],
     banter: [null, null, null, null],
+    crowdFx: [],
+    seatLastSeen: [nowMs, nowMs, nowMs, nowMs],
     colorRiskHolder: -1,
     finalOrder: null,
     completedGame: null,
@@ -803,7 +827,8 @@ function commitCompletedRound(match, nowMs) {
     ...(cur.doubleChoice ? { doubleChoice: cur.doubleChoice } : {}),
     ...(priorBank.lockedQueue.length > 0 ? { splitFromDouble: true } : {}),
     ...(cur.replayChoice ? { replayChoice: cur.replayChoice } : {}),
-    ...(avoidIds.length ? { avoidSeats: avoidIds } : {})
+    ...(avoidIds.length ? { avoidSeats: avoidIds } : {}),
+    _tricksWonBySeat: [...cur.tricksWon]
   };
   match.rounds.push(roundRec);
 
@@ -1285,10 +1310,16 @@ function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
     }
   }
   const hand = cur.hands[seatIdx] || [];
+  const diffMode = match.botDifficulty || 'balanced';
+  const bidBias = diffMode === 'gambler' ? 0.44 : (diffMode === 'calm' ? -0.36 : 0);
+  const callMargin = diffMode === 'gambler' ? 0.54 : (diffMode === 'calm' ? 0.12 : 0.32);
+  const withMargin = diffMode === 'gambler' ? 0.42 : (diffMode === 'calm' ? -0.05 : 0.18);
   const est = estimateHandStrength(hand, cur.trumpSuit || cur.spec?.suit);
+  const gambleDash = diffMode === 'gambler' && (hand.filter(c => parseCard(c).rank === 14).length === 0) && est.bestTricksFloat <= 2.85;
+  const calmDash = diffMode === 'calm' ? (est.canDash && est.bestTricksFloat <= 1.75) : est.canDash;
 
   if (cur.phase === 'dash_prompt' || cur.phase === 'change_dash_prompt') {
-    const wantDash = isHumanTimeout ? false : est.canDash;
+    const wantDash = isHumanTimeout ? false : (diffMode === 'gambler' ? (est.canDash || gambleDash) : calmDash);
     applyOnlineAction(match, seatIdx, { type: 'dash', yes: wantDash }, nowMs, true);
     return;
   }
@@ -1305,9 +1336,9 @@ function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
       let bestCall = null;
       for (const s of ['clubs', 'diamonds', 'hearts', 'spades', 'sans']) {
         if (cur.change && s === cur.spec.suit) continue;
-        const rawFloat = est.bySuitTricks[s] ?? 0;
+        const rawFloat = (est.bySuitTricks[s] ?? 0) + bidBias;
         const bidVal = Math.min(maxAllowed, Math.round(rawFloat));
-        if (bidVal >= minNeeded && rawFloat >= bidVal - 0.32 && isHigherAuctionCall(bidVal, s, cur.highCall)) {
+        if (bidVal >= minNeeded && rawFloat >= bidVal - callMargin && isHigherAuctionCall(bidVal, s, cur.highCall)) {
           if (!bestCall || rawFloat > bestCall.score + 0.15 || (Math.abs(rawFloat - bestCall.score) <= 0.15 && !isHigherAuctionCall(bestCall.bid, bestCall.suit, { bid: bidVal, suit: s }))) {
             bestCall = { bid: bidVal, suit: s, score: rawFloat };
           }
@@ -1315,8 +1346,8 @@ function executeAutoOrBotAction(match, seatIdx, isHumanTimeout, nowMs) {
       }
 
       if (cur.highCall && cur.highCall.bid <= 7 && cur.highCall.bid <= maxAllowed) {
-        const fitInHigh = est.bySuitTricks[cur.highCall.suit] ?? 0;
-        const wantsWith = fitInHigh >= cur.highCall.bid - 0.18 && (!bestCall || bestCall.score < cur.highCall.bid + 1.15);
+        const fitInHigh = (est.bySuitTricks[cur.highCall.suit] ?? 0) + (bidBias * 0.5);
+        const wantsWith = fitInHigh >= cur.highCall.bid - withMargin && (!bestCall || bestCall.score < cur.highCall.bid + 1.15);
         if (wantsWith) {
           applyOnlineAction(match, seatIdx, { type: 'auction_bid', kind: 'with' }, nowMs, true);
           return;
@@ -1427,6 +1458,39 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       match.revision += 1;
       match.updatedAt = new Date(nowMs).toISOString();
     }
+    return match;
+  }
+
+  if (seatIdx >= 0 && seatIdx <= 3 && !internal) {
+    if (!Array.isArray(match.seatLastSeen)) match.seatLastSeen = [nowMs, nowMs, nowMs, nowMs];
+    match.seatLastSeen[seatIdx] = nowMs;
+  }
+
+  if (action.type === 'set_bot_prefs') {
+    if (['1x', '2x', 'instant'].includes(action.botSpeed)) match.botSpeed = action.botSpeed;
+    if (['calm', 'balanced', 'gambler'].includes(action.botDifficulty)) match.botDifficulty = action.botDifficulty;
+    match.revision += 1;
+    match.updatedAt = new Date(nowMs).toISOString();
+    return match;
+  }
+
+  if (action.type === 'spectator_react') {
+    const item = ONLINE_BANTER_MAP[String(action.key || '')];
+    if (!item || !item.isEmoji) return match;
+    if (!Array.isArray(match.crowdFx)) match.crowdFx = [];
+    match.crowdFx = match.crowdFx.filter(fx => fx && fx.until > nowMs);
+    if (match.crowdFx.length >= 8) return match;
+    const sender = String(action.sender || 'متفرج').slice(0, 14);
+    const xPct = 14 + ((nowMs * 17 + match.crowdFx.length * 23) % 72);
+    match.crowdFx.push({
+      id: 'cr-' + nowMs.toString(36) + '-' + match.crowdFx.length,
+      key: item.key,
+      sender,
+      xPct,
+      until: nowMs + 3400
+    });
+    match.revision += 1;
+    match.updatedAt = new Date(nowMs).toISOString();
     return match;
   }
 
@@ -1723,7 +1787,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
     } else {
       const winner = evaluateTrickWinner(cur.trick, cur.trumpSuit);
       cur.trickWinnerSeat = winner;
-      cur.trickPauseUntil = nowMs + 1250;
+      cur.trickPauseUntil = nowMs + botDelayForSpeed(match.botSpeed).trickPauseMs;
       cur.turnSeat = -1;
     }
     match.revision += 1;
@@ -1832,7 +1896,7 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
 
     if (cur.phase === 'dash_prompt' || cur.phase === 'change_dash_prompt') {
       let actedAny = false;
-      if (nowMs >= cur.turnStartedAt + 850) {
+      if (nowMs >= cur.turnStartedAt + botDelayForSpeed(match.botSpeed).dashMs) {
         for (let i = 0; i < 4; i++) {
           if (cur.dashAnswers[i] === null && isSeatBot(match.seats[i])) {
             executeAutoOrBotAction(match, i, false, nowMs);
@@ -1859,7 +1923,7 @@ function tickOnlineMatch(match, nowMs = Date.now()) {
     if (cur.turnSeat >= 0) {
       const seat = match.seats[cur.turnSeat];
       if (isSeatBot(seat)) {
-        if (nowMs >= cur.turnStartedAt + 900) {
+        if (nowMs >= cur.turnStartedAt + botDelayForSpeed(match.botSpeed).actMs) {
           executeAutoOrBotAction(match, cur.turnSeat, false, nowMs);
           mutated = true;
           continue;
@@ -1894,10 +1958,10 @@ function nextOnlineWakeAt(match, nowMs = Date.now()) {
     if (cur.deadline > 0) candidates.push(cur.deadline);
   } else if (cur.phase === 'dash_prompt' || cur.phase === 'change_dash_prompt') {
     const hasPendingBot = [0, 1, 2, 3].some(i => cur.dashAnswers[i] === null && isSeatBot(match.seats[i]));
-    if (hasPendingBot) candidates.push((cur.turnStartedAt || nowMs) + 860);
+    if (hasPendingBot) candidates.push((cur.turnStartedAt || nowMs) + botDelayForSpeed(match.botSpeed).dashMs + 15);
     if (cur.deadline > 0) candidates.push(cur.deadline);
   } else if (cur.turnSeat >= 0) {
-    if (isSeatBot(match.seats[cur.turnSeat])) candidates.push((cur.turnStartedAt || nowMs) + 910);
+    if (isSeatBot(match.seats[cur.turnSeat])) candidates.push((cur.turnStartedAt || nowMs) + botDelayForSpeed(match.botSpeed).actMs + 15);
     else if (cur.deadline > 0) candidates.push(cur.deadline);
   }
   if (!candidates.length) return 0;
@@ -1908,16 +1972,27 @@ function nextOnlineWakeAt(match, nowMs = Date.now()) {
 function redactOnlineMatch(match, seatToken = '') {
   if (!match) return null;
   const viewerSeat = matchSeatByToken(match, seatToken);
-  const publicSeats = match.seats.map(s => ({
-    index: s.index,
-    id: s.id,
-    kind: s.kind,
-    name: s.name,
-    nickname: s.nickname,
-    botTint: Number.isInteger(s.botTint) ? s.botTint : (s.index % 6),
-    strikes: s.strikes || 0,
-    botReplaced: Boolean(s.botReplaced)
-  }));
+  const nowTs = Date.now();
+  const connectedSet = match._connectedSeats instanceof Set ? match._connectedSeats : null;
+  const publicSeats = match.seats.map((s, idx) => {
+    const isBot = s.kind === 'bot' || Boolean(s.botReplaced);
+    const lastSeen = match.seatLastSeen?.[idx] || Date.parse(match.startedAt || '') || nowTs;
+    let presence = 'online';
+    if (isBot) presence = 'bot';
+    else if (connectedSet) presence = connectedSet.has(idx) ? 'online' : ((nowTs - lastSeen < 22000) ? 'idle' : 'offline');
+    else presence = (nowTs - lastSeen < 28000) ? 'online' : 'idle';
+    return {
+      index: s.index,
+      id: s.id,
+      kind: s.kind,
+      name: s.name,
+      nickname: s.nickname,
+      botTint: Number.isInteger(s.botTint) ? s.botTint : (s.index % 6),
+      strikes: s.strikes || 0,
+      botReplaced: Boolean(s.botReplaced),
+      presence
+    };
+  });
   let publicCur = null;
   if (match.cur) {
     const c = match.cur;
@@ -1945,6 +2020,9 @@ function redactOnlineMatch(match, seatToken = '') {
     exhibition: match.exhibition,
     withBots: Boolean(match.withBots),
     lengthMode: normalizeOnlineLength(match.lengthMode),
+    botSpeed: match.botSpeed || '1x',
+    botDifficulty: match.botDifficulty || 'balanced',
+    dailyDateKey: match.dailyDateKey || '',
     timerSec: match.timerSec,
     startedAt: match.startedAt,
     updatedAt: match.updatedAt,
@@ -1956,8 +2034,9 @@ function redactOnlineMatch(match, seatToken = '') {
     totals: match.totals,
     banter: Array.from({ length: 4 }, (_, i) => {
       const b = match.banter?.[i];
-      return (b && b.until > Date.now()) ? { id: b.id, key: b.key, text: b.text, icon: b.icon || '', isEmoji: Boolean(b.isEmoji), until: b.until } : null;
+      return (b && b.until > nowTs) ? { id: b.id, key: b.key, text: b.text, icon: b.icon || '', isEmoji: Boolean(b.isEmoji), until: b.until } : null;
     }),
+    crowdFx: Array.isArray(match.crowdFx) ? match.crowdFx.filter(fx => fx && fx.until > nowTs) : [],
     colorRiskHolder: match.colorRiskHolder,
     finalOrder: match.finalOrder,
     completedGame: match.completedGame,

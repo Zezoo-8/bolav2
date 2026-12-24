@@ -1,4 +1,4 @@
-import {trophyDefinitions,trophyGroups} from './trophies.mjs?v=86';
+import {trophyDefinitions,trophyGroups} from './trophies.mjs?v=87';
 
 export const artGroups={...trophyGroups,league:'ألقاب الدوري'};
 export const trophyStyles=[
@@ -19,6 +19,7 @@ const artCaptions={
   allRounder:['وردة الكولات','مروحة الورق','عجلة الكولات'],
   trick:['إيد بتلمّ الورق','آس فوق تلات ورقات','قبعة الساحر'],
   colors:['وردة الألوان','مروحة الألوان الخمسة','قوس الألوان'],
+  daily:['شمس التحدي','تاج اليوم','نجمة الـ ٥٠ يوم'],
   legendary:['خاتم الترابيزة','الكينج وإكليل الغار','ملك النيون'],
   'wins-normal':['التريفل','لمسة الواثق','الكارت في مكانه'],
   'wins-main':['الآس المتصدّر','أول ورقة على الترابيزة','مايك المين'],
@@ -39,7 +40,8 @@ const artCaptions={
 };
 
 const artDefinitions=new Map([...trophyDefinitions,...leagueHonours].map(item=>[item.id,item]));
-export const trophyArtItems=Object.entries(artCaptions).map(([id,captions],slot)=>{
+export const trophyArtItems=Object.entries(artCaptions).map(([id,captions],idx)=>{
+  const slot=id==='daily'?0:(idx>7 && id!=='daily' && idx<=25 ? idx-1 : Math.min(24,idx));
   const {title,group,rule}=artDefinitions.get(id);
   return {id,title,group,rule,slot,captions};
 });

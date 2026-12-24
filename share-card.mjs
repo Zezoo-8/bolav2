@@ -1,8 +1,8 @@
-import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=86';
-import { roundStatistics } from './round-stats.mjs?v=86';
-import { titleCount } from './championship.mjs?v=86';
-import { getTheme, readPrefs } from './prefs.mjs?v=86';
-import { iconPaths } from './icons.mjs?v=86';
+import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=87';
+import { roundStatistics } from './round-stats.mjs?v=87';
+import { titleCount } from './championship.mjs?v=87';
+import { getTheme, readPrefs } from './prefs.mjs?v=87';
+import { iconPaths } from './icons.mjs?v=87';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();

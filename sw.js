@@ -1,35 +1,40 @@
-const CACHE = 'el-bola-v86';
+const CACHE = 'el-bola-v87';
 const MEDIA_CACHE = 'el-bola-media-v1';
+const META_CACHE = 'el-bola-meta-v1';
+const SEVEN_DAYS_MS = 7 * 24 * 3600 * 1000;
 
-// Core app shell + default theme ONLY (~750 KB compressed vs 7.7 MB previously).
-// Other themes, card art sheets, and trophy sheets load lazily on demand into MEDIA_CACHE.
 const CORE_PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './style.css?v=86',
-  './app.mjs?v=86',
-  './game.mjs?v=86',
-  './icons.mjs?v=86',
-  './championship.mjs?v=86',
-  './storage.mjs?v=86',
-  './league-sync.mjs?v=86',
+  './style.css?v=87',
+  './app.mjs?v=87',
+  './game.mjs?v=87',
+  './icons.mjs?v=87',
+  './championship.mjs?v=87',
+  './storage.mjs?v=87',
+  './league-sync.mjs?v=87',
   './card-art.mjs?v=16',
-  './trophies.mjs?v=86',
-  './trophy-art.mjs?v=86',
-  './mobile.mjs?v=86',
-  './round-stats.mjs?v=86',
+  './card-backs.mjs?v=87',
+  './daily-challenge.mjs?v=87',
+  './key-rounds.mjs?v=87',
+  './notifications.mjs?v=87',
+  './rules-tutorial.mjs?v=87',
+  './trophies.mjs?v=87',
+  './trophy-art.mjs?v=87',
+  './mobile.mjs?v=87',
+  './round-stats.mjs?v=87',
   './timing.mjs?v=37',
-  './match-commentary.mjs?v=86',
-  './round-restart.mjs?v=86',
-  './prefs.mjs?v=86',
-  './share-card.mjs?v=86',
-  './analytics.mjs?v=86',
-  './menu-art.mjs?v=86',
-  './online-engine.mjs?v=86',
+  './match-commentary.mjs?v=87',
+  './round-restart.mjs?v=87',
+  './prefs.mjs?v=87',
+  './share-card.mjs?v=87',
+  './analytics.mjs?v=87',
+  './menu-art.mjs?v=87',
+  './online-engine.mjs?v=87',
   './cairo.ttf',
-  './club-192.png?v=86',
-  './apple-touch-icon.png?v=86',
+  './club-192.png?v=87',
+  './apple-touch-icon.png?v=87',
   './menu-sheet-christmas.webp',
   './table-cards-christmas.webp'
 ];
@@ -50,6 +55,46 @@ async function warmMediaUrls(urls) {
   }));
 }
 
+async function readSwActivityMeta() {
+  try {
+    const c = await caches.open(META_CACHE);
+    const res = await c.match('https://bola.meta/activity');
+    if (!res) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function writeSwActivityMeta(meta) {
+  try {
+    const c = await caches.open(META_CACHE);
+    await c.put('https://bola.meta/activity', new Response(JSON.stringify(meta), {
+      headers: { 'content-type': 'application/json' }
+    }));
+  } catch {}
+}
+
+async function maybeShowWeeklyInactivityReminder() {
+  const meta = await readSwActivityMeta();
+  if (!meta || meta.weeklyReminder === false) return;
+  const now = Date.now();
+  const lastOpen = Number(meta.lastOpenedAt) || now;
+  const lastShown = Number(meta.lastWeeklyShownAt) || 0;
+  if (now - lastOpen >= SEVEN_DAYS_MS && now - lastShown >= SEVEN_DAYS_MS) {
+    await writeSwActivityMeta({ ...meta, lastWeeklyShownAt: now });
+    await self.registration.showNotification('البولة · الكوتشينة وحشتها قعدتكم!', {
+      body: meta.line || 'بقالك ٧ أيام مفتحتش البولة.. التحدي اليومي وترابيزة الشلة مستنيينك!',
+      icon: './club-192.png?v=87',
+      badge: './club-192.png?v=87',
+      dir: 'rtl',
+      lang: 'ar-EG',
+      tag: 'bola-weekly-reminder',
+      data: { url: './#friendly' }
+    });
+  }
+}
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
@@ -61,16 +106,52 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== MEDIA_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== MEDIA_CACHE && k !== META_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('message', event => {
   const data = event.data;
-  if (data && data.type === 'WARM_THEME' && Array.isArray(data.urls)) {
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'WARM_THEME' && Array.isArray(data.urls)) {
     event.waitUntil(warmMediaUrls(data.urls));
+  } else if (data.type === 'SYNC_ACTIVITY_PING') {
+    event.waitUntil((async () => {
+      const prev = (await readSwActivityMeta()) || {};
+      await writeSwActivityMeta({
+        ...prev,
+        lastOpenedAt: Number(data.lastOpenedAt) || Date.now(),
+        weeklyReminder: data.weeklyReminder !== false,
+        line: data.line || prev.line || ''
+      });
+    })());
   }
+});
+
+self.addEventListener('periodicsync', event => {
+  if (event.tag === 'bola-weekly-check') {
+    event.waitUntil(maybeShowWeeklyInactivityReminder());
+  }
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || './#menu';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          client.focus();
+          if (targetUrl && 'navigate' in client) {
+            try { client.navigate(targetUrl); } catch {}
+          }
+          return;
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+    })
+  );
 });
 
 self.addEventListener('fetch', event => {
@@ -78,7 +159,6 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || url.pathname.includes('/api/')) return;
   if (url.origin !== self.location.origin) return;
 
-  // Lazy Cache-First for static media (.webp themes/cards/trophies, font, icons)
   if (isStaticMedia(url.pathname)) {
     event.respondWith(
       caches.open(MEDIA_CACHE).then(async mediaCache => {
@@ -97,7 +177,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network-First with offline fallback for HTML/JS/CSS app shell
   event.respondWith(
     fetch(event.request, { cache: 'no-cache' })
       .then(res => {

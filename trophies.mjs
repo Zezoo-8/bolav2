@@ -1,4 +1,4 @@
-import {roles,suits,hasGuest,hasInitialBots,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=86';
+import {roles,suits,hasGuest,hasInitialBots,isFillerSeat,recordedCallTypes,findOnlyOutcome,isSaeeda} from './game.mjs?v=87';
 
 export const trophyGroups={general:'الإنجازات العامة',wins:'نجاح الكولات',losses:'فشل الكولات'};
 const medals=['برونزي','فضي','ذهبي'];
@@ -9,7 +9,8 @@ const generalTrophies=[
   ['flawless','Flawless Būla','اكسب الراوندات الـ١٩ كلها في بولة واحدة.',[1]],
   ['allRounder','All-Rounder','اكسب مرة على الأقل بكل واحد من أنواع الكولات السبعة في نفس البولة، بما فيها Change.',[5,10,20]],
   ['trick','Trick Master','كل Only Win يتحسب مرة لما تكون الوحيد اللي كسب الراوند.',[10,50,100]],
-  ['colors','Color Conqueror','اكسب الألوان الإجبارية الخمسة في نفس البولة. اللون المؤجّل يتحسب لما يتلعب.',[1,5,10]]
+  ['colors','Color Conqueror','اكسب الألوان الإجبارية الخمسة في نفس البولة. اللون المؤجّل يتحسب لما يتلعب.',[1,5,10]],
+  ['daily','Daily Champion','اكسب التحدي اليومي بأعلى سكور بين اللي لعبوه في نفس اليوم (٥ برونزي · ١٠ فضي · ٥٠ ذهبي يفتح لقب وضهر خاص).',[5,10,50]]
 ];
 const callTargets={normal:[50,100,200],main:[50,100,200],with:[50,100,200],risk:[15,50,100],dash:[10,50,100],change:[10,50,100],super:[25,50,100]};
 const trophyCatalog=generalTrophies.map(([id,title,rule,levels])=>({id,title,rule,levels,group:'general'}));
@@ -90,8 +91,9 @@ function allTrophyLevels(counts){
   trophies.splice(generalTrophies.length,0,trophyStatus(legendary,completed));
   return trophies;
 }
-export function playerTrophies(id,games,ongoing=[],withHistory=false){
+export function playerTrophies(id,games,ongoing=[],withHistory=false,extraCounts=null){
   const counts=Object.fromEntries(trophyCatalog.map(t=>[t.id,0]));
+  if(extraCounts && Number.isFinite(extraCounts.daily))counts.daily=Math.max(0,Math.floor(extraCounts.daily));
   const seen=new Set();
   const levels=new Map(),milestones={};
   let placementsOnly=0;

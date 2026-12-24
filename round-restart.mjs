@@ -1,4 +1,4 @@
-import {callDraft,standardRounds} from './game.mjs?v=86';
+import {callDraft,standardRounds} from './game.mjs?v=87';
 
 // A league-approved repair. The revision distinguishes replayed rounds from uploads by older phones.
 export const leagueRoundRestart=Object.freeze({
