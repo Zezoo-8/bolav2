@@ -13,7 +13,7 @@ const extraPalettes = [
 ];
 export const players = defaultPlayers.map(p => ({ ...p, active: true }));
 export const suits = [
-  { id: 'sans', name: 'صنز', mark: '☀️' }, { id: 'spades', name: 'سبيد', mark: '♠' },
+  { id: 'sans', name: 'صنز', mark: '☀' }, { id: 'spades', name: 'سبيد', mark: '♠' },
   { id: 'hearts', name: 'هارت', mark: '♥' }, { id: 'diamonds', name: 'كارو', mark: '♦' },
   { id: 'clubs', name: 'تريفل', mark: '♣' }
 ];

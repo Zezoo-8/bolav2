@@ -2,57 +2,57 @@ const PREFS_KEY = 'el-bola.prefs.v1';
 
 export const appThemes = Object.freeze([
   Object.freeze({
-    id: 'standard', name: 'ستاندارد (الكلاسيكي)', emoji: '♠', desc: 'الأسود والأصفر الدهبي الأصلي',
+    id: 'standard', name: 'ستاندارد (الكلاسيكي)', iconName: 'cards', desc: 'الأسود والأصفر الدهبي الأصلي',
     swatches: ['#0c0e0d', '#efc265', '#ffd47a'], themeColor: '#101211',
-    brandCaption: 'ESTIMATION CLUB', heroBadge: 'دوري الاستيميشن', heroIcon: '♠',
+    brandCaption: 'ESTIMATION CLUB', heroBadge: 'دوري الاستيميشن', heroIcon: 'cards',
     garland: false, fx: 'none', celebrationPalette: ['#ffe28a','#f4c86c','#fff6cc','#49bc76','#72d8d1','#f472b6','#b98eff']
   }),
   Object.freeze({
-    id: 'christmas', name: 'كريسماس وشتاء', emoji: '🎄', desc: 'ثلج نازل وحبل نور وألوان شتوية',
+    id: 'christmas', name: 'كريسماس وشتاء', iconName: 'tree', desc: 'ثلج نازل وحبل نور وألوان شتوية',
     swatches: ['#081016', '#7dd3fc', '#e24b59'], themeColor: '#091117',
-    brandCaption: '❄ WINTER EDITION 🎄', heroBadge: 'موسم الشتاء · كريسماس', heroIcon: '❄',
+    brandCaption: 'WINTER EDITION', heroBadge: 'موسم الشتاء · كريسماس', heroIcon: 'snow',
     garland: true, fx: 'snow', celebrationPalette: ['#ffffff','#bae6fd','#7dd3fc','#f5cf70','#ff5c6c','#3fd182']
   }),
   Object.freeze({
-    id: 'ramadan', name: 'رمضان كريم', emoji: '🌙', desc: 'كحلي ليلي ملكي ودهبي فوانيس وهلال',
+    id: 'ramadan', name: 'رمضان كريم', iconName: 'moon', desc: 'كحلي ليلي ملكي ودهبي فوانيس وهلال',
     swatches: ['#0a0d1c', '#f5c65c', '#5e7ce2'], themeColor: '#0b0e1f',
-    brandCaption: '🌙 RAMADAN NIGHTS ✨', heroBadge: 'ليالي رمضان · سهرة الاستيميشن', heroIcon: '🌙',
+    brandCaption: 'RAMADAN NIGHTS', heroBadge: 'ليالي رمضان · سهرة الاستيميشن', heroIcon: 'moon',
     garland: true, fx: 'ramadan', celebrationPalette: ['#f5c65c','#ffeaa7','#6c8cff','#ffffff','#ffd166','#38d9a9']
   }),
   Object.freeze({
-    id: 'eid-fitr', name: 'العيد الصغير (الفطر)', emoji: '✨', desc: 'أخضر زمردي مبهج ودهبي احتفالي',
+    id: 'eid-fitr', name: 'العيد الصغير (الفطر)', iconName: 'sparkle', desc: 'أخضر زمردي مبهج ودهبي احتفالي',
     swatches: ['#071611', '#45d996', '#ffd166'], themeColor: '#081812',
-    brandCaption: '✨ EID AL-FITR ✨', heroBadge: 'عيد سعيد · قعدة العيد', heroIcon: '✨',
+    brandCaption: 'EID AL-FITR', heroBadge: 'عيد سعيد · قعدة العيد', heroIcon: 'sparkle',
     garland: true, fx: 'sparkle', celebrationPalette: ['#45d996','#ffd166','#a7f3d0','#ffffff','#f59e0b','#6ee7b7']
   }),
   Object.freeze({
-    id: 'eid-adha', name: 'العيد الكبير (الأضحى)', emoji: '🐑', desc: 'عنّابي قرمزي فخم ودهبي دافي',
+    id: 'eid-adha', name: 'العيد الكبير (الأضحى)', iconName: 'lantern', desc: 'عنّابي قرمزي فخم ودهبي دافي',
     swatches: ['#180b0f', '#f0a854', '#d94b62'], themeColor: '#1a0c10',
-    brandCaption: '✨ EID AL-ADHA ✨', heroBadge: 'عيد أضحى مبارك · قعدة الشلة', heroIcon: '★',
+    brandCaption: 'EID AL-ADHA', heroBadge: 'عيد أضحى مبارك · قعدة الشلة', heroIcon: 'lantern',
     garland: true, fx: 'embers', celebrationPalette: ['#f0a854','#ffd89b','#e65c70','#ffffff','#f59e0b','#fca5a5']
   }),
   Object.freeze({
-    id: 'halloween', name: 'هالويين', emoji: '🎃', desc: 'أسود ليلي مع برتقالي قرع وبنفسجي غامض',
+    id: 'halloween', name: 'هالويين', iconName: 'pumpkin', desc: 'أسود ليلي مع برتقالي قرع وبنفسجي غامض',
     swatches: ['#110b17', '#ff8c38', '#a855f7'], themeColor: '#120c18',
-    brandCaption: '🎃 SPOOKY NIGHT 👻', heroBadge: 'ليلة الهالويين · ترابيزة الأشباح', heroIcon: '🎃',
+    brandCaption: 'NIGHT EDITION', heroBadge: 'ليلة الهالويين · ترابيزة الليل', heroIcon: 'pumpkin',
     garland: true, fx: 'halloween', celebrationPalette: ['#ff8c38','#ffb978','#a855f7','#4ade80','#facc15','#e879f9']
   }),
   Object.freeze({
-    id: 'sham-el-nessim', name: 'شم النسيم', emoji: '🌸', desc: 'ربيع منتعش وبتلات أزهار ملوّنة',
+    id: 'sham-el-nessim', name: 'شم النسيم', iconName: 'flower', desc: 'ربيع منتعش وبتلات أزهار ملوّنة',
     swatches: ['#0c1713', '#f48fb1', '#81e6b8'], themeColor: '#0d1915',
-    brandCaption: '🌸 SPRING EDITION 🌿', heroBadge: 'شم النسيم · نسيم الربيع', heroIcon: '🌸',
+    brandCaption: 'SPRING EDITION', heroBadge: 'شم النسيم · نسيم الربيع', heroIcon: 'flower',
     garland: true, fx: 'petals', celebrationPalette: ['#f48fb1','#fde047','#81e6b8','#93c5fd','#fbcfe8','#ffffff']
   }),
   Object.freeze({
-    id: 'summer', name: 'الصيف والبحر', emoji: '☀️', desc: 'أزرق بحري وتوركواز وشمس دافية',
+    id: 'summer', name: 'الصيف والبحر', iconName: 'sun', desc: 'أزرق بحري وتوركواز وشمس دافية',
     swatches: ['#07141c', '#38d9e6', '#fbbf24'], themeColor: '#07151f',
-    brandCaption: '☀️ SUMMER VIBES 🌊', heroBadge: 'قعدة الصيف · سهرة البحر', heroIcon: '☀',
+    brandCaption: 'SUMMER VIBES', heroBadge: 'قعدة الصيف · سهرة البحر', heroIcon: 'sun',
     garland: true, fx: 'sparkle', celebrationPalette: ['#38d9e6','#fbbf24','#7dd3fc','#fef08a','#ffffff','#2dd4bf']
   }),
   Object.freeze({
-    id: 'neon', name: 'الليل النيون', emoji: '⚡', desc: 'أسود سايبر مع سيان وماجنتا نيون',
+    id: 'neon', name: 'الليل النيون', iconName: 'bolt', desc: 'أسود سايبر مع سيان وماجنتا نيون',
     swatches: ['#090812', '#22f0ff', '#f447b6'], themeColor: '#090812',
-    brandCaption: '⚡ CYBER CLUB ⚡', heroBadge: 'الوضع الليلي النيون', heroIcon: '⚡',
+    brandCaption: 'CYBER CLUB', heroBadge: 'الوضع الليلي النيون', heroIcon: 'bolt',
     garland: true, fx: 'sparkle', celebrationPalette: ['#22f0ff','#f447b6','#a78bfa','#4ade80','#ffffff','#facc15']
   })
 ]);

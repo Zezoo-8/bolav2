@@ -1,7 +1,8 @@
-import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=85';
-import { roundStatistics } from './round-stats.mjs?v=85';
-import { titleCount } from './championship.mjs?v=85';
-import { getTheme, readPrefs } from './prefs.mjs?v=85';
+import { players, idMap, hasGuest, isFillerSeat, gameSeasons, seasonTitle, totals, scoreTimeline, placementNames, findOnlyOutcome, isSaeeda, recordedCallTypes, fmt, signed } from './game.mjs?v=86';
+import { roundStatistics } from './round-stats.mjs?v=86';
+import { titleCount } from './championship.mjs?v=86';
+import { getTheme, readPrefs } from './prefs.mjs?v=86';
+import { iconPaths } from './icons.mjs?v=86';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -67,13 +68,56 @@ function drawBackdrop(ctx, W, H, c) {
   ctx.stroke();
 }
 
+function drawCanvasVecIcon(ctx, name, cx, cy, size, color, strokeW = 2.1) {
+  const paths = iconPaths[name] || iconPaths.sparkle;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(size / 24, size / 24);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = strokeW;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const d of paths) ctx.stroke(new Path2D(d));
+  ctx.restore();
+}
+
+function drawRankEmblem(ctx, place, cx, cy) {
+  const colors = [
+    { bg: '#422006', ring: '#facc15', fg: '#fef08a' },
+    { bg: '#1e293b', ring: '#cbd5e1', fg: '#f8fafc' },
+    { bg: '#431407', ring: '#d97706', fg: '#fed7aa' },
+    { bg: '#3b0a12', ring: '#ef4444', fg: '#fecaca' }
+  ];
+  const st = colors[place] || colors[2];
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+  ctx.fillStyle = st.bg;
+  ctx.fill();
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = st.ring;
+  ctx.stroke();
+  if (place === 0) {
+    drawCanvasVecIcon(ctx, 'crown', cx, cy, 24, st.fg, 2.2);
+  } else if (place === 3) {
+    drawCanvasVecIcon(ctx, 'skull', cx, cy, 23, st.fg, 2.1);
+  } else {
+    ctx.fillStyle = st.fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 24px Cairo, Tahoma, Arial, sans-serif';
+    ctx.fillText(fmt(place + 1), cx, cy + 1);
+  }
+  ctx.restore();
+}
+
 function drawFooter(ctx, W, H, c) {
   ctx.save();
   ctx.direction = 'rtl';
   ctx.textAlign = 'center';
   ctx.fillStyle = c.muted;
   ctx.font = '600 22px Cairo, Tahoma, Arial, sans-serif';
-  ctx.fillText('البولة · دوري استميشان · ' + c.theme.emoji, W / 2, H - 66);
+  ctx.fillText('البولة · دوري استميشان', W / 2, H - 66);
   ctx.restore();
 }
 
@@ -112,20 +156,20 @@ function gameHighlights(game, playerName) {
     else if (winsMap[id] === maxWins) winLeaders.push(id);
   }
   if (bestRound && bestRound.delta > 0) {
-    out.push({ icon: '⚡', label: 'أعلى راوند', value: playerName(bestRound.id) + ' (' + signed(bestRound.delta) + ' · ر' + fmt(bestRound.num) + ')' });
+    out.push({ icon: 'bolt', label: 'أعلى راوند', value: playerName(bestRound.id) + ' (' + signed(bestRound.delta) + ' · ر' + fmt(bestRound.num) + ')' });
   }
   if (maxWins > 0) {
-    out.push({ icon: '🔥', label: 'أكتر راوندات كسبانة', value: winLeaders.map(playerName).join(' و') + ' (' + fmt(maxWins) + ')' });
+    out.push({ icon: 'flame', label: 'أكتر راوندات كسبانة', value: winLeaders.map(playerName).join(' و') + ' (' + fmt(maxWins) + ')' });
   }
   const topMap = m => {
     const e = Object.entries(m).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
     return e.length ? e[0] : null;
   };
   const topSuper = topMap(superCalls), topDash = topMap(dashWins), topOnly = topMap(onlyWins), topRisk = topMap(riskCount);
-  if (topSuper) out.push({ icon: '🚀', label: 'ملك السوبر', value: playerName(topSuper[0]) + ' (' + fmt(topSuper[1]) + ' ناجح)' });
-  if (topOnly && out.length < 4) out.push({ icon: '🎯', label: 'قناص Only Win', value: playerName(topOnly[0]) + ' (' + fmt(topOnly[1]) + ')' });
-  if (topDash && out.length < 4) out.push({ icon: '🕶️', label: 'ملك الداش', value: playerName(topDash[0]) + ' (' + fmt(topDash[1]) + ')' });
-  if (topRisk && out.length < 4) out.push({ icon: '🎲', label: 'أكتر ريسكات', value: playerName(topRisk[0]) + ' (' + fmt(topRisk[1]) + ')' });
+  if (topSuper) out.push({ icon: 'rocket', label: 'ملك السوبر', value: playerName(topSuper[0]) + ' (' + fmt(topSuper[1]) + ' ناجح)' });
+  if (topOnly && out.length < 4) out.push({ icon: 'target', label: 'قناص Only Win', value: playerName(topOnly[0]) + ' (' + fmt(topOnly[1]) + ')' });
+  if (topDash && out.length < 4) out.push({ icon: 'shades', label: 'ملك الداش', value: playerName(topDash[0]) + ' (' + fmt(topDash[1]) + ')' });
+  if (topRisk && out.length < 4) out.push({ icon: 'dice', label: 'أكتر ريسكات', value: playerName(topRisk[0]) + ' (' + fmt(topRisk[1]) + ')' });
   return out.slice(0, 4);
 }
 
@@ -163,12 +207,13 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
 
   ctx.fillStyle = c.accentBright;
   ctx.font = '700 24px Cairo, Tahoma, Arial, sans-serif';
-  ctx.fillText(c.theme.emoji + '  ملخّص القعدة  ·  البولة', W / 2, 99);
+  drawCanvasVecIcon(ctx, c.theme.iconName || 'cards', W / 2 + 132, 99, 22, c.accentBright, 2);
+  ctx.fillText('ملخّص القعدة  ·  البولة', W / 2 - 12, 99);
 
   ctx.fillStyle = c.type;
   ctx.font = '800 50px Cairo, Tahoma, Arial, sans-serif';
   const order = game.finalOrder || game.seats;
-  ctx.fillText('👑 ' + playerName(order[0]) + ' كينج القعدة', W / 2, 174);
+  ctx.fillText(playerName(order[0]) + ' · كينج القعدة', W / 2, 174);
 
   ctx.fillStyle = c.muted;
   ctx.font = '600 24px Cairo, Tahoma, Arial, sans-serif';
@@ -176,7 +221,6 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
 
   // 4-Player Standings Cards
   const sums = game.rounds?.length ? totals(game) : null;
-  const medals = ['👑', '🥈', '🥉', '💀'];
   let y = 278;
   for (let i = 0; i < order.length; i++) {
     const id = order[i];
@@ -190,10 +234,8 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
     ctx.lineWidth = isKing ? 2.5 : 1.5;
     ctx.stroke();
 
-    // Rank medal on right (RTL)
-    ctx.textAlign = 'center';
-    ctx.font = '700 34px Cairo, Tahoma, Arial, sans-serif';
-    ctx.fillText(medals[i] || fmt(i + 1), W - 124, y + cardH / 2);
+    // Custom Vector Rank Emblem on right (RTL)
+    drawRankEmblem(ctx, i, W - 124, y + cardH / 2);
 
     // Player Name & Placement
     ctx.textAlign = 'right';
@@ -239,10 +281,11 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
+      drawCanvasVecIcon(ctx, item.icon, bx + boxW - 28, by + 29, 20, c.accentBright, 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = c.muted;
       ctx.font = '600 20px Cairo, Tahoma, Arial, sans-serif';
-      ctx.fillText(item.icon + ' ' + item.label, bx + boxW - 20, by + 29);
+      ctx.fillText(item.label, bx + boxW - 46, by + 29);
 
       ctx.fillStyle = c.type;
       ctx.font = '700 23px Cairo, Tahoma, Arial, sans-serif';
@@ -313,9 +356,9 @@ export async function renderGameShareCard(game, state, { playerName, dateText, d
   drawFooter(ctx, W, H, c);
 
   const textLines = [
-    c.theme.emoji + ' *ملخّص قعدة البولة* (' + scopeLabel + ')',
-    ...order.map((id, i) => medals[i] + ' ' + playerName(id) + ' (' + placementNames[i] + ')' + (sums ? ': ' + fmt(sums[id]) : '')),
-    ...(awards.length ? ['', ...awards.map(a => a.icon + ' ' + a.label + ': ' + a.value)] : [])
+    '*ملخّص قعدة البولة* (' + scopeLabel + ')',
+    ...order.map((id, i) => fmt(i + 1) + '. ' + playerName(id) + ' (' + placementNames[i] + ')' + (sums ? ': ' + fmt(sums[id]) : '')),
+    ...(awards.length ? ['', ...awards.map(a => '• ' + a.label + ': ' + a.value)] : [])
   ];
   return canvasToResult(canvas, textLines.join('\n'), 'El-Bola-Game-Summary.png');
 }
@@ -348,7 +391,7 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
 
   ctx.fillStyle = c.accentBright;
   ctx.font = '700 24px Cairo, Tahoma, Arial, sans-serif';
-  ctx.fillText(c.theme.emoji + '  ملخّص ' + seasonTitle(season, state) + '  ·  البولة', W / 2, 93);
+  ctx.fillText('ملخّص ' + seasonTitle(season, state) + '  ·  البولة', W / 2, 93);
 
   // Champion Banner
   roundRect(ctx, 76, 138, W - 152, 224, 22);
@@ -368,7 +411,8 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
 
   ctx.fillStyle = c.accentBright;
   ctx.font = '900 54px Cairo, Tahoma, Arial, sans-serif';
-  ctx.fillText('👑 ' + playerName(champId), W / 2, 246);
+  drawCanvasVecIcon(ctx, 'crown', W / 2, 154, 28, '#ffd877', 2.2);
+  ctx.fillText(playerName(champId), W / 2, 246);
 
   ctx.fillStyle = c.type;
   ctx.font = '700 25px Cairo, Tahoma, Arial, sans-serif';
@@ -452,18 +496,18 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
   const awards = [];
   const topKings = [...rows].sort((a, b) => (b.kings ?? b.finishes[0]) - (a.kings ?? a.finishes[0]))[0];
   if (topKings && (topKings.kings ?? topKings.finishes[0]) > 0) {
-    awards.push({ icon: '👑', label: 'ملك الكينجات', value: playerName(topKings.id) + ' (' + fmt(topKings.kings ?? topKings.finishes[0]) + ')' });
+    awards.push({ icon: 'crown', label: 'ملك الكينجات', value: playerName(topKings.id) + ' (' + fmt(topKings.kings ?? topKings.finishes[0]) + ')' });
   }
   const bestWinRate = stats.rows
     .filter(r => r.wins + r.losses >= 10)
     .sort((a, b) => (b.wins / (b.wins + b.losses)) - (a.wins / (a.wins + a.losses)))[0];
   if (bestWinRate) {
     const pct = Math.round(bestWinRate.wins / (bestWinRate.wins + bestWinRate.losses) * 100);
-    awards.push({ icon: '🎯', label: 'أعلى نسبة كسب راوندات', value: playerName(bestWinRate.id) + ' (' + fmt(pct) + '٪)' });
+    awards.push({ icon: 'target', label: 'أعلى نسبة كسب راوندات', value: playerName(bestWinRate.id) + ' (' + fmt(pct) + '٪)' });
   }
   const topSuper = [...stats.rows].sort((a, b) => b.winsByRole.super - a.winsByRole.super)[0];
   if (topSuper && topSuper.winsByRole.super > 0) {
-    awards.push({ icon: '🚀', label: 'ملك السوبر', value: playerName(topSuper.id) + ' (' + fmt(topSuper.winsByRole.super) + ' ناجح)' });
+    awards.push({ icon: 'rocket', label: 'ملك السوبر', value: playerName(topSuper.id) + ' (' + fmt(topSuper.winsByRole.super) + ' ناجح)' });
   }
   let topGame = null;
   for (const g of sGames) {
@@ -475,11 +519,11 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
     }
   }
   if (topGame) {
-    awards.push({ icon: '⚡', label: 'أعلى سكور في بولة', value: playerName(topGame.id) + ' (' + fmt(topGame.score) + ')' });
+    awards.push({ icon: 'bolt', label: 'أعلى سكور في بولة', value: playerName(topGame.id) + ' (' + fmt(topGame.score) + ')' });
   }
   const topKooz = [...rows].sort((a, b) => (b.finishes?.[3] ?? 0) - (a.finishes?.[3] ?? 0))[0];
   if (awards.length < 4 && topKooz && (topKooz.finishes?.[3] ?? 0) > 0) {
-    awards.push({ icon: '💀', label: 'أكتر كوز في الموسم', value: playerName(topKooz.id) + ' (' + fmt(topKooz.finishes[3]) + ')' });
+    awards.push({ icon: 'skull', label: 'أكتر كوز في الموسم', value: playerName(topKooz.id) + ' (' + fmt(topKooz.finishes[3]) + ')' });
   }
 
   if (awards.length) {
@@ -500,10 +544,11 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
+      drawCanvasVecIcon(ctx, item.icon, bx + boxW - 28, by + 29, 20, c.accentBright, 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = c.muted;
       ctx.font = '600 20px Cairo, Tahoma, Arial, sans-serif';
-      ctx.fillText(item.icon + ' ' + item.label, bx + boxW - 20, by + 29);
+      ctx.fillText(item.label, bx + boxW - 46, by + 29);
 
       ctx.fillStyle = c.type;
       ctx.font = '700 23px Cairo, Tahoma, Arial, sans-serif';
@@ -514,11 +559,11 @@ export async function renderSeasonShareCard(season, rows, state, { playerName, d
   drawFooter(ctx, W, H, c);
 
   const textLines = [
-    c.theme.emoji + ' *ملخّص ' + seasonTitle(season, state) + ' · البولة*',
-    '👑 البطل: *' + playerName(champId) + '* (' + fmt(champRow.points) + ' نقطة · ' + '★'.repeat(stars) + ')',
+    '*ملخّص ' + seasonTitle(season, state) + ' · البولة*',
+    'البطل: *' + playerName(champId) + '* (' + fmt(champRow.points) + ' نقطة · ' + '★'.repeat(stars) + ')',
     '',
     ...rows.map((r, i) => fmt(r.rank ?? (i + 1)) + '. ' + playerName(r.id) + ' — ' + fmt(r.points) + ' ن (' + fmt(r.games) + ' بولة)'),
-    ...(awards.length ? ['', ...awards.slice(0, 4).map(a => a.icon + ' ' + a.label + ': ' + a.value)] : [])
+    ...(awards.length ? ['', ...awards.slice(0, 4).map(a => '• ' + a.label + ': ' + a.value)] : [])
   ];
   return canvasToResult(canvas, textLines.join('\n'), 'El-Bola-Season-' + season.number + '.png');
 }

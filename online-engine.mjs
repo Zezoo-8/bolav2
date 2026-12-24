@@ -1,7 +1,7 @@
 const ON_SUITS = ['sans', 'spades', 'hearts', 'diamonds', 'clubs'];
 const ON_CARD_SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const ON_SUIT_INFO = {
-  sans:     { id: 'sans',     code: 'N', mark: '☀️', name: 'صنز',   rank: 4, warm: false },
+  sans:     { id: 'sans',     code: 'N', mark: '☀',  name: 'صنز',   rank: 4, warm: false },
   spades:   { id: 'spades',   code: 'S', mark: '♠',  name: 'سبيد',  rank: 3, warm: false },
   hearts:   { id: 'hearts',   code: 'H', mark: '♥',  name: 'هارت',  rank: 2, warm: true  },
   diamonds: { id: 'diamonds', code: 'D', mark: '♦',  name: 'كارو',  rank: 1, warm: true  },
@@ -109,20 +109,20 @@ function sortHandCards(cards, sortAsc = false) {
 }
 
 const ONLINE_BANTER_ITEMS = Object.freeze([
-  Object.freeze({ key: 'e_laugh', text: '😂', isEmoji: true }),
-  Object.freeze({ key: 'e_fire', text: '🔥', isEmoji: true }),
-  Object.freeze({ key: 'e_cry', text: '😭', isEmoji: true }),
-  Object.freeze({ key: 'e_skull', text: '💀', isEmoji: true }),
-  Object.freeze({ key: 'e_crown', text: '👑', isEmoji: true }),
-  Object.freeze({ key: 'e_eyes', text: '👀', isEmoji: true }),
-  Object.freeze({ key: 'hurry', text: 'انجز يا عم! ⏱️', isEmoji: false }),
-  Object.freeze({ key: 'dash', text: 'داش مستريح 😎', isEmoji: false }),
-  Object.freeze({ key: 'busted', text: 'بلعت! 💥', isEmoji: false }),
-  Object.freeze({ key: 'saeeda', text: 'صعايدة يا رجالة 🔥', isEmoji: false }),
-  Object.freeze({ key: 'kooz', text: 'منوّر يا كوز 🪣', isEmoji: false }),
-  Object.freeze({ key: 'risk', text: 'ريسك عالي! 🎲', isEmoji: false }),
-  Object.freeze({ key: 'satr', text: 'يا ساتر! 😱', isEmoji: false }),
-  Object.freeze({ key: 'gg', text: 'لعيب والله 👏', isEmoji: false })
+  Object.freeze({ key: 'e_laugh', text: 'ضحك', isEmoji: true, icon: 'e_laugh' }),
+  Object.freeze({ key: 'e_fire', text: 'نار', isEmoji: true, icon: 'e_fire' }),
+  Object.freeze({ key: 'e_cry', text: 'دموع', isEmoji: true, icon: 'e_cry' }),
+  Object.freeze({ key: 'e_skull', text: 'كوز', isEmoji: true, icon: 'e_skull' }),
+  Object.freeze({ key: 'e_crown', text: 'كينج', isEmoji: true, icon: 'e_crown' }),
+  Object.freeze({ key: 'e_eyes', text: 'مراقبك', isEmoji: true, icon: 'e_eyes' }),
+  Object.freeze({ key: 'hurry', text: 'انجز يا عم!', isEmoji: false, icon: 'clock' }),
+  Object.freeze({ key: 'dash', text: 'داش مستريح', isEmoji: false, icon: 'shades' }),
+  Object.freeze({ key: 'busted', text: 'بلعت!', isEmoji: false, icon: 'bolt' }),
+  Object.freeze({ key: 'saeeda', text: 'صعايدة يا رجالة', isEmoji: false, icon: 'flame' }),
+  Object.freeze({ key: 'kooz', text: 'منوّر يا كوز', isEmoji: false, icon: 'skull' }),
+  Object.freeze({ key: 'risk', text: 'ريسك عالي!', isEmoji: false, icon: 'dice' }),
+  Object.freeze({ key: 'satr', text: 'يا ساتر!', isEmoji: false, icon: 'warning' }),
+  Object.freeze({ key: 'gg', text: 'لعيب والله', isEmoji: false, icon: 'crown' })
 ]);
 const ONLINE_BANTER_MAP = Object.freeze(Object.fromEntries(ONLINE_BANTER_ITEMS.map(item => [item.key, item])));
 
@@ -1440,6 +1440,7 @@ function applyOnlineAction(match, seatIdx, action, nowMs = Date.now(), internal 
       id: nowMs.toString(36) + '-' + seatIdx,
       key: item.key,
       text: item.text,
+      icon: item.icon || '',
       isEmoji: item.isEmoji,
       sentAt: nowMs,
       until: nowMs + 3800
@@ -1955,7 +1956,7 @@ function redactOnlineMatch(match, seatToken = '') {
     totals: match.totals,
     banter: Array.from({ length: 4 }, (_, i) => {
       const b = match.banter?.[i];
-      return (b && b.until > Date.now()) ? { id: b.id, key: b.key, text: b.text, isEmoji: Boolean(b.isEmoji), until: b.until } : null;
+      return (b && b.until > Date.now()) ? { id: b.id, key: b.key, text: b.text, icon: b.icon || '', isEmoji: Boolean(b.isEmoji), until: b.until } : null;
     }),
     colorRiskHolder: match.colorRiskHolder,
     finalOrder: match.finalOrder,

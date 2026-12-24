@@ -1,4 +1,4 @@
-import { players, idMap, suits, hasGuest, hasInitialBots, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=85';
+import { players, idMap, suits, hasGuest, hasInitialBots, isFillerSeat, gameSeasons, totals, findOnlyOutcome, isSaeeda, recordedCallTypes, playedColor, changeDetails, integer } from './game.mjs?v=86';
 import { elapsedTime } from './timing.mjs?v=37';
 
 export const analyticsCallKinds = ['main', 'with', 'super', 'dash', 'risk', 'normal', 'change'];
@@ -254,25 +254,25 @@ export function computeAnalytics(games, { seasonNumber = null, includeFriendly =
   };
   const awards = [];
   const k1 = topBy(p => p.finishes[0]);
-  if (k1) awards.push({ icon: '👑', title: 'ملك الكينجات', id: k1.p.id, value: k1.v + ' كينج' });
+  if (k1) awards.push({ icon: 'crown', title: 'ملك الكينجات', id: k1.p.id, value: k1.v + ' كينج' });
   const k2 = topBy(p => p.totalRounds >= 15 ? Math.round(p.roundWinRate * 1000) : 0);
-  if (k2) awards.push({ icon: '🎯', title: 'الثابت (أعلى كسب راوندات)', id: k2.p.id, value: (k2.v / 10).toFixed(1) + '٪' });
+  if (k2) awards.push({ icon: 'target', title: 'الثابت (أعلى كسب راوندات)', id: k2.p.id, value: (k2.v / 10).toFixed(1) + '٪' });
   const k3 = topBy(p => p.winsByRole.super);
-  if (k3) awards.push({ icon: '🚀', title: 'ملك السوبر', id: k3.p.id, value: k3.v + ' سوبر ناجح' });
+  if (k3) awards.push({ icon: 'rocket', title: 'ملك السوبر', id: k3.p.id, value: k3.v + ' سوبر ناجح' });
   const k4 = topBy(p => p.winsByRole.dash);
-  if (k4) awards.push({ icon: '🕶️', title: 'ملك الداش', id: k4.p.id, value: k4.v + ' داش ناجح' });
+  if (k4) awards.push({ icon: 'shades', title: 'ملك الداش', id: k4.p.id, value: k4.v + ' داش ناجح' });
   const k5 = topBy(p => p.onlyWins);
-  if (k5) awards.push({ icon: '⚡', title: 'قناص Only Win', id: k5.p.id, value: k5.v + ' مرة' });
+  if (k5) awards.push({ icon: 'bolt', title: 'قناص Only Win', id: k5.p.id, value: k5.v + ' مرة' });
   const k6 = topBy(p => p.onlyLosses);
-  if (k6) awards.push({ icon: '💔', title: 'ضحية Only Lose', id: k6.p.id, value: k6.v + ' مرة' });
+  if (k6) awards.push({ icon: 'heartCrack', title: 'ضحية Only Lose', id: k6.p.id, value: k6.v + ' مرة' });
   const k7 = topBy(p => p.roles.risk);
-  if (k7) awards.push({ icon: '🎲', title: 'مغامر الريسك', id: k7.p.id, value: k7.v + ' ريسك' });
+  if (k7) awards.push({ icon: 'dice', title: 'مغامر الريسك', id: k7.p.id, value: k7.v + ' ريسك' });
   const k8 = topBy(p => p.roles.change);
-  if (k8) awards.push({ icon: '🔄', title: 'عاشق الـ Change', id: k8.p.id, value: k8.v + ' مرة' });
+  if (k8) awards.push({ icon: 'cycle', title: 'عاشق الـ Change', id: k8.p.id, value: k8.v + ' مرة' });
   const k9 = topBy(p => p.finishes[3]);
-  if (k9) awards.push({ icon: '💀', title: 'صاحب الكوز الذهبي', id: k9.p.id, value: k9.v + ' كوز' });
+  if (k9) awards.push({ icon: 'skull', title: 'صاحب الكوز الذهبي', id: k9.p.id, value: k9.v + ' كوز' });
   const k10 = topBy(p => p.maxRoundStreak, 4);
-  if (k10) awards.push({ icon: '🔥', title: 'أطول سلسلة راوندات', id: k10.p.id, value: k10.v + ' ورا بعض' });
+  if (k10) awards.push({ icon: 'flame', title: 'أطول سلسلة راوندات', id: k10.p.id, value: k10.v + ' ورا بعض' });
 
   return {
     totalGames,
